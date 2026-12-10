@@ -134,25 +134,31 @@ class FSMOrder(models.Model):
                 )
             )
         product = self.env.ref("pan_field_service.product_field_service_hour")
-        move = self.env["account.move"].create(
-            {
-                "move_type": "out_invoice",
-                "partner_id": self.location_id.owner_id.id,
-                "invoice_origin": self.name,
-                "invoice_line_ids": [
-                    Command.create(
-                        {
-                            "product_id": product.id,
-                            "name": self.env._(
-                                "%(product)s, work order %(order)s",
-                                product=product.name,
-                                order=self.name,
-                            ),
-                            "quantity": round(self.pan_duration, 2),
-                        }
-                    )
-                ],
-            }
+        company = self.company_id or self.env.company
+        move = (
+            self.env["account.move"]
+            .with_company(company)
+            .create(
+                {
+                    "move_type": "out_invoice",
+                    "company_id": company.id,
+                    "partner_id": self.location_id.owner_id.id,
+                    "invoice_origin": self.name,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "product_id": product.id,
+                                "name": self.env._(
+                                    "%(product)s, work order %(order)s",
+                                    product=product.name,
+                                    order=self.name,
+                                ),
+                                "quantity": round(self.pan_duration, 2),
+                            }
+                        )
+                    ],
+                }
+            )
         )
         self.invoice_lines = [Command.link(line.id) for line in move.invoice_line_ids]
         return self.action_view_invoices()

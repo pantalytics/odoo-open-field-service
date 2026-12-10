@@ -60,13 +60,13 @@
                         <field name="description" readonly="1" nolabel="1" colspan="2" />
                         <field name="todo" readonly="1" nolabel="1" colspan="2" />
                     </group>
-                    <group string="Work notes">
+                    <group string="What was done (on the customer's report)">
                         <field
                             name="resolution"
                             nolabel="1"
                             colspan="2"
                             readonly="is_closed"
-                            placeholder="What did you do? Parts used, what is left to do..."
+                            placeholder="What you did and the parts you used. The customer reads this on their report."
                         />
                     </group>
                     <group string="Photos">
@@ -177,8 +177,14 @@
                     invisible="not is_closed or invoice_count"
                 />
             </xpath>
+            <!-- OCA's Actual duration runs from the first start to the last
+                 stop, breaks included. With the clock used, Time worked is
+                 the number that is billed, so only that one shows. -->
+            <xpath expr="//field[@name='duration']" position="attributes">
+                <attribute name="invisible">pan_duration</attribute>
+            </xpath>
             <xpath expr="//group[@id='execution-right']" position="inside">
-                <field name="pan_duration" widget="float_time" />
+                <field name="pan_duration" widget="float_time" string="Time worked (billed)" />
                 <field name="pan_timer_running" />
             </xpath>
             <xpath expr="//page[@name='execution_page']" position="after">

@@ -40,7 +40,7 @@
                     </tr>
                     <tr>
                         <th>Time worked</th>
-                        <td><span t-field="doc.pan_duration" t-options="{'widget': 'float_time'}" /> hours</td>
+                        <td><span t-field="doc.pan_duration" t-options="{'widget': 'float_time'}" /></td>
                     </tr>
                 </table>
                 <div t-if="not is_html_empty(doc.description)">

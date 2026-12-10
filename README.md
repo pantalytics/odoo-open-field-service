@@ -13,6 +13,8 @@ customer's signature, and the report in the customer's mailbox.
 
 ![The same work order on a desktop](docs/screenshots/desktop-work-order.png)
 
+![My work today on a desktop](docs/screenshots/desktop-my-work-today.png)
+
 ## What you get
 
 From OCA, as is:
@@ -41,7 +43,10 @@ Added here:
   photos as a gallery, and the signature pad.
 - **Start and Stop.** Start sets the actual start and moves the order to In
   progress; Stop records the end and adds the time to Time worked, so a
-  break in between does not count. With `hr_timesheet` installed, every
+  break in between does not count. Only Start and Stop set the time: a
+  technician cannot write hours onto an order, and an order closed any
+  other way (OCA's Complete, Cancel, a drag on the kanban) stops a running
+  clock first. With `hr_timesheet` installed, every
   Stop also writes a timesheet line for the technician's employee, on the
   order's project (OCA `fieldservice_project`) or a Field Service project
   made the first time it is needed. Without `hr_timesheet` nothing changes.
@@ -87,6 +92,17 @@ Two fresh databases: one with only this module and its dependencies (with
 OCA fieldservice's own tests), one with `hr_timesheet` and OCA
 `helpdesk_mgmt` added, so the timesheet line and the helpdesk action are
 tested both ways.
+
+## What the tests do not cover
+
+- The PDF itself. In test mode Odoo renders reports as HTML (no
+  wkhtmltopdf on the test image), so the tests check that Finish attaches
+  the report and mails it, not how the PDF with photos and signature looks.
+- The timesheet line on the order's own project with OCA
+  `fieldservice_project`, and the `ticket_id` link with OCA
+  `helpdesk_mgmt_fieldservice`. Neither module is installed in the CI
+  databases; the tests cover the Field Service project and the plain
+  helpdesk seam.
 
 ## Licence
 

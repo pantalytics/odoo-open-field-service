@@ -3,7 +3,7 @@
 {
     "name": "Field Service Pro",
     "summary": "The technician's day on a phone: today's work orders, start and stop with the time recorded, notes and photos, the customer's signature, a report mailed to the customer, an invoice from the order",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Services/Field Service",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-field-service",
