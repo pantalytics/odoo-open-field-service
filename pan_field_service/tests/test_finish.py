@@ -1,0 +1,99 @@
+# Copyright 2026 Pantalytics
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import datetime
+
+from odoo.exceptions import UserError
+
+from .common import PNG, FieldServiceCase
+
+
+class TestFinish(FieldServiceCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if "project_id" in cls.env["account.analytic.line"]._fields:
+            cls.env["hr.employee"].create({"name": "Tess", "user_id": cls.tech_user.id})
+
+    def started(self):
+        order = self.as_tech(self.order(person=self.tech))
+        with self.at("2026-12-10 08:00:00"):
+            order.pan_action_start()
+        return order
+
+    def test_finish_needs_signature_and_name(self):
+        order = self.started()
+        with self.assertRaisesRegex(UserError, "sign"):
+            order.pan_action_finish()
+        order.signature = PNG
+        with self.assertRaisesRegex(UserError, "sign"):
+            order.pan_action_finish()
+        order.signed_by = "   "
+        with self.assertRaisesRegex(UserError, "sign"):
+            order.pan_action_finish()
+        self.assertFalse(order.is_closed)
+
+    def test_finish_closes_and_mails_the_report(self):
+        order = self.started()
+        order.resolution = "<p>Replaced the pump seal.</p>"
+        order.pan_photo_ids = [(0, 0, {"name": "The old seal", "image_1920": PNG})]
+        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
+        with self.at("2026-12-10 09:45:00"):
+            order.with_context(tracking_disable=False).pan_action_finish()
+        self.assertEqual(
+            order.stage_id, self.env.ref("fieldservice.fsm_stage_completed")
+        )
+        self.assertTrue(order.is_closed)
+        # A running timer stops at Finish.
+        self.assertFalse(order.pan_timer_running)
+        self.assertAlmostEqual(order.pan_duration, 1.75)
+        self.assertEqual(order.signed_on, datetime(2026, 12, 10, 9, 45))
+
+        message = order.message_ids.filtered(lambda m: m.attachment_ids)[:1]
+        self.assertTrue(message, "The report is posted on the order.")
+        self.assertEqual(message.partner_ids, self.customer)
+        self.assertEqual(message.message_type, "comment")
+        self.assertIn("Ada Lovelace", message.body)
+        self.assertEqual(message.attachment_ids.name, f"Work order {order.name}.pdf")
+        mail = (
+            self.env["mail.mail"].sudo().search([("mail_message_id", "=", message.id)])
+        )
+        self.assertTrue(mail, "The customer gets the report by mail.")
+        self.assertIn(self.customer, mail.recipient_ids)
+        self.assertEqual(mail.attachment_ids, message.attachment_ids)
+
+    def test_report_holds_the_work(self):
+        order = self.started()
+        order.resolution = "<p>Replaced the pump seal.</p>"
+        order.pan_photo_ids = [(0, 0, {"name": "The old seal", "image_1920": PNG})]
+        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
+        with self.at("2026-12-10 09:30:00"):
+            order.pan_action_stop()
+        html, _ = self.env["ir.actions.report"]._render_qweb_html(
+            "pan_field_service.action_report_work_order", order.ids
+        )
+        html = html.decode()
+        for text in (
+            "Replaced the pump seal.",
+            "The old seal",
+            "Ada Lovelace",
+            "01:30",
+            order.name,
+        ):
+            self.assertIn(text, html)
+        self.assertIn("o_pan_signature", html)
+
+    def test_customer_without_email_is_told(self):
+        self.customer.email = False
+        order = self.started()
+        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
+        order.pan_action_finish()
+        message = order.message_ids.filtered(lambda m: m.attachment_ids)[:1]
+        self.assertFalse(message.partner_ids)
+        self.assertIn("no email address", message.body)
+
+    def test_cannot_finish_twice(self):
+        order = self.started()
+        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
+        order.pan_action_finish()
+        with self.assertRaises(UserError):
+            order.pan_action_finish()

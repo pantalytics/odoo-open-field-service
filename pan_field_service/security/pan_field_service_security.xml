@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="privilege_field_service_pro" model="res.groups.privilege">
+        <field name="name">Field Service technicians</field>
+        <field name="sequence">51</field>
+    </record>
+    <!-- A technician sees and works on their own orders only. Not an OCA
+         group on purpose: the OCA user groups see every order of the
+         company, and record rules of a user's groups add up. -->
+    <record id="group_technician" model="res.groups">
+        <field name="name">Technician</field>
+        <field name="privilege_id" ref="privilege_field_service_pro" />
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]" />
+    </record>
+
+    <record id="rule_fsm_order_technician" model="ir.rule">
+        <field name="name">Work orders: a technician's own</field>
+        <field name="model_id" ref="fieldservice.model_fsm_order" />
+        <field name="domain_force">['|', ('person_id.partner_id.user_ids', 'in', user.id), ('person_ids.partner_id.user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_technician'))]" />
+    </record>
+    <record id="rule_photo_technician" model="ir.rule">
+        <field name="name">Work order photos: a technician's own orders</field>
+        <field name="model_id" ref="model_pan_fsm_photo" />
+        <field name="domain_force">['|', ('order_id.person_id.partner_id.user_ids', 'in', user.id), ('order_id.person_ids.partner_id.user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_technician'))]" />
+    </record>
+    <!-- Photos follow their order's company, for everybody: the model has
+         no company of its own, so without this a user of one company reads
+         and changes the photos of another's orders. -->
+    <record id="rule_photo_company" model="ir.rule">
+        <field name="name">Work order photos: the order's company</field>
+        <field name="model_id" ref="model_pan_fsm_photo" />
+        <field name="domain_force">[('order_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_photo_fsm_user" model="ir.rule">
+        <field name="name">Work order photos: field service users</field>
+        <field name="model_id" ref="model_pan_fsm_photo" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('fieldservice.group_fsm_user_own'))]" />
+    </record>
+</odoo>

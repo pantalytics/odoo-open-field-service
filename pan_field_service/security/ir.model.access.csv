@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_fsm_photo_technician,pan.fsm.photo technician,model_pan_fsm_photo,group_technician,1,1,1,1
+access_pan_fsm_photo_fsm_user,pan.fsm.photo user,model_pan_fsm_photo,fieldservice.group_fsm_user_own,1,1,1,1
+access_fsm_order_technician,fsm.order technician,fieldservice.model_fsm_order,group_technician,1,1,0,0
+access_fsm_location_technician,fsm.location technician,fieldservice.model_fsm_location,group_technician,1,0,0,0
+access_fsm_person_technician,fsm.person technician,fieldservice.model_fsm_person,group_technician,1,0,0,0
+access_fsm_stage_technician,fsm.stage technician,fieldservice.model_fsm_stage,group_technician,1,0,0,0
+access_fsm_team_technician,fsm.team technician,fieldservice.model_fsm_team,group_technician,1,0,0,0
+access_fsm_tag_technician,fsm.tag technician,fieldservice.model_fsm_tag,group_technician,1,0,0,0
+access_fsm_category_technician,fsm.category technician,fieldservice.model_fsm_category,group_technician,1,0,0,0
+access_fsm_template_technician,fsm.template technician,fieldservice.model_fsm_template,group_technician,1,0,0,0
+access_fsm_order_type_technician,fsm.order.type technician,fieldservice.model_fsm_order_type,group_technician,1,0,0,0
+access_fsm_equipment_technician,fsm.equipment technician,fieldservice.model_fsm_equipment,group_technician,1,0,0,0
+access_fsm_location_person_technician,fsm.location.person technician,fieldservice.model_fsm_location_person,group_technician,1,0,0,0

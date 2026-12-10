@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="menu_my_work_root"
+        name="My Work"
+        sequence="9"
+        web_icon="fieldservice,static/description/icon.png"
+        groups="group_technician,fieldservice.group_fsm_user_own"
+    />
+    <menuitem
+        id="menu_my_work_today"
+        name="My work today"
+        parent="menu_my_work_root"
+        action="action_my_work_today"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_fsm_my_work_today"
+        name="My work today"
+        parent="fieldservice.operations"
+        action="action_my_work_today"
+        sequence="10"
+    />
+</odoo>
