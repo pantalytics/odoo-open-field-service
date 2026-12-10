@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <!-- The stages: OCA's New, Completed (here called Done) and Cancelled,
+         with Scheduled and In progress between them. -->
+    <record id="fsm_stage_scheduled" model="fsm.stage">
+        <field name="name">Scheduled</field>
+        <field name="sequence">30</field>
+        <field name="stage_type">order</field>
+        <field name="custom_color">#D6EAF8</field>
+    </record>
+    <record id="fsm_stage_in_progress" model="fsm.stage">
+        <field name="name">In progress</field>
+        <field name="sequence">50</field>
+        <field name="stage_type">order</field>
+        <field name="custom_color">#FCF3CF</field>
+    </record>
+    <record id="fieldservice.fsm_stage_completed" model="fsm.stage">
+        <field name="name">Done</field>
+        <field name="is_invoiceable" eval="True" />
+    </record>
+    <record id="fieldservice.fsm_team_default" model="fsm.team">
+        <field name="name">Field Service</field>
+    </record>
+
+    <!-- What Create invoice puts on the invoice: the hours worked. Set
+         the price to your hourly rate. -->
+    <record id="product_field_service_hour" model="product.product">
+        <field name="name">Field service work</field>
+        <field name="type">service</field>
+        <field name="uom_id" ref="uom.product_uom_hour" />
+        <field name="list_price">0.0</field>
+        <field name="sale_ok" eval="True" />
+        <field name="purchase_ok" eval="False" />
+    </record>
+</odoo>

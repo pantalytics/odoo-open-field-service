@@ -1,0 +1,40 @@
+# pan_field_service
+
+Field Service for Odoo 19 Community, the module `pan_field_service` ("Field
+Service Pro"), on top of OCA's `fieldservice` and `fieldservice_account`
+(`OCA/field-service`, branch 19.0). One of the gap apps (odoo-mcp-pro-admin
+`docs/plans/gap-apps.md`): depend on the OCA, never copy it; read Odoo
+Enterprise if useful, never copy it (OEEL-1). Future public repository:
+`pantalytics/odoo-open-field-service`.
+
+## Checks
+
+```bash
+tools/ci_test.sh                         # Docker: official odoo:19.0 image, two databases
+OCA_FIELD_SERVICE=/path/to/oca/field-service OCA_HELPDESK=/path/to/oca/helpdesk \
+  ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python tools/ci_test.sh   # no Docker
+BASE_REF=origin/main tools/ci_version_bump.sh
+ruff check . && ruff format --check .
+```
+
+`tools/ci_test.sh` installs twice: `alone` (the module and its
+dependencies, plus OCA fieldservice's own tests) and `with` (plus
+`hr_timesheet` and OCA `helpdesk_mgmt`). Tests that depend on an optional
+module branch on whether it is there and log
+`pan_field_service branch: <name> on|off`; the script fails when a branch
+did not run in the database that should have run it.
+
+## Rules
+
+- Fields we add to OCA or Odoo models carry the `pan_` prefix. Reuse OCA's
+  fields where they exist: `signature`, `signed_by`, `signed_on` for the
+  sign-off, `resolution` for the work notes, `date_start` / `date_end` for
+  the actual start and end, `invoice_lines` for the invoice link.
+- Timesheets and the helpdesk are seams, never dependencies: check the
+  model or field (`env.get(...)`, `"project_id" in ..._fields`).
+- Bump `version` in `pan_field_service/__manifest__.py` on every change to
+  the module.
+- Tests that depend on time freeze both clocks (`FieldServiceCase.at`):
+  freezegun for Python, `cr._now` for the database.
+- English for code, commits and docs. No em-dashes in user-facing text.
+  Public repository: no customer names.

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The technician's screen: one order on a phone. -->
+    <record id="fsm_order_form_mobile" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.mobile</field>
+        <field name="model">fsm.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Work order" class="o_pan_fsm_mobile" create="0" delete="0">
+                <field name="is_closed" invisible="1" />
+                <field name="pan_timer_running" invisible="1" />
+                <field name="company_id" invisible="1" />
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" /></h1>
+                        <field name="stage_id" readonly="1" options="{'no_open': True}" />
+                    </div>
+                    <div class="d-grid gap-2 my-3" name="pan_actions">
+                        <button
+                            name="pan_action_start"
+                            type="object"
+                            string="Start"
+                            icon="fa-play"
+                            class="btn btn-primary btn-lg py-3"
+                            invisible="is_closed or pan_timer_running"
+                        />
+                        <button
+                            name="pan_action_stop"
+                            type="object"
+                            string="Stop"
+                            icon="fa-pause"
+                            class="btn btn-warning btn-lg py-3"
+                            invisible="not pan_timer_running"
+                        />
+                        <button
+                            name="pan_action_finish"
+                            type="object"
+                            string="Finish"
+                            icon="fa-check"
+                            class="btn btn-success btn-lg py-3"
+                            invisible="is_closed"
+                        />
+                    </div>
+                    <group>
+                        <group string="Customer" name="pan_customer">
+                            <field name="pan_customer_id" options="{'no_open': True}" />
+                            <field name="pan_customer_phone" widget="phone" />
+                            <field name="location_id" readonly="1" options="{'no_open': True}" />
+                            <field name="pan_address" />
+                            <field name="pan_maps_url" widget="url" text="Open the route" invisible="not pan_maps_url" />
+                        </group>
+                        <group string="Time" name="pan_time">
+                            <field name="scheduled_date_start" readonly="1" string="Planned" />
+                            <field name="pan_started_at" invisible="not pan_started_at" />
+                            <field name="pan_stopped_at" invisible="not pan_stopped_at" />
+                            <field name="pan_duration" widget="float_time" />
+                        </group>
+                    </group>
+                    <group string="The request" invisible="not description and not todo">
+                        <field name="description" readonly="1" nolabel="1" colspan="2" />
+                        <field name="todo" readonly="1" nolabel="1" colspan="2" />
+                    </group>
+                    <group string="Work notes">
+                        <field
+                            name="resolution"
+                            nolabel="1"
+                            colspan="2"
+                            readonly="is_closed"
+                            placeholder="What did you do? Parts used, what is left to do..."
+                        />
+                    </group>
+                    <group string="Photos">
+                        <field
+                            name="pan_photo_ids"
+                            mode="kanban"
+                            nolabel="1"
+                            colspan="2"
+                            readonly="is_closed"
+                            context="{'default_order_id': id}"
+                        >
+                            <kanban class="o_pan_photo_gallery">
+                                <field name="id" />
+                                <field name="name" />
+                                <templates>
+                                    <t t-name="card" class="p-0">
+                                        <field name="image_512" widget="image" options="{'size': [0, 160], 'img_class': 'object-fit-cover w-100'}" />
+                                        <field name="name" class="small px-2" />
+                                    </t>
+                                </templates>
+                            </kanban>
+                            <form string="Photo">
+                                <field name="image_1920" widget="image" options="{'preview_image': 'image_512'}" />
+                                <field name="name" placeholder="Caption" />
+                            </form>
+                        </field>
+                    </group>
+                    <group string="Customer signature" name="pan_signature">
+                        <field name="signed_by" string="Name" readonly="is_closed" required="0" placeholder="The customer's name" />
+                        <field
+                            name="signature"
+                            widget="signature"
+                            options="{'full_name': 'signed_by'}"
+                            readonly="is_closed"
+                        />
+                        <field name="signed_on" invisible="not signed_on" />
+                    </group>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="fsm_order_kanban_today" model="ir.ui.view">
+        <field name="name">fsm.order.kanban.pan.today</field>
+        <field name="model">fsm.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban class="o_pan_fsm_today" create="0" group_create="0" default_order="scheduled_date_start">
+                <field name="pan_timer_running" />
+                <field name="is_closed" />
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <field name="name" class="fw-bold fs-5" />
+                            <field name="scheduled_date_start" />
+                        </div>
+                        <field name="pan_customer_id" class="fw-semibold" />
+                        <field name="pan_address" class="text-muted" />
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <field name="stage_id" />
+                            <span t-if="record.pan_timer_running.raw_value" class="badge text-bg-warning">Working now</span>
+                            <span t-elif="record.is_closed.raw_value" class="badge text-bg-success">Done</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_my_work_today_window" model="ir.actions.act_window">
+        <field name="name">My work today</field>
+        <field name="res_model">fsm.order</field>
+        <field name="view_mode">kanban,form</field>
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                   (0, 0, {'view_mode': 'kanban', 'view_id': ref('fsm_order_kanban_today')}),
+                   (0, 0, {'view_mode': 'form', 'view_id': ref('fsm_order_form_mobile')})]"
+        />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing planned for you today.</p>
+        </field>
+    </record>
+
+    <record id="action_my_work_today" model="ir.actions.server">
+        <field name="name">My work today</field>
+        <field name="model_id" ref="fieldservice.model_fsm_order" />
+        <field name="state">code</field>
+        <field name="code">action = model.pan_action_my_work_today()</field>
+    </record>
+
+    <!-- The office's form: the technician's time, photos and an invoice. -->
+    <record id="fsm_order_form_inherit" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="fieldservice.fsm_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@id='action_complete']" position="before">
+                <field name="pan_timer_running" invisible="1" />
+                <field name="is_closed" invisible="1" />
+                <button
+                    name="pan_action_create_invoice"
+                    type="object"
+                    string="Create invoice"
+                    class="oe_highlight"
+                    groups="account.group_account_invoice"
+                    invisible="not is_closed or invoice_count"
+                />
+            </xpath>
+            <xpath expr="//group[@id='execution-right']" position="inside">
+                <field name="pan_duration" widget="float_time" />
+                <field name="pan_timer_running" />
+            </xpath>
+            <xpath expr="//page[@name='execution_page']" position="after">
+                <page string="Photos" name="pan_photos">
+                    <field name="pan_photo_ids" mode="kanban" context="{'default_order_id': id}">
+                        <kanban>
+                            <templates>
+                                <t t-name="card" class="p-0">
+                                    <field name="image_512" widget="image" options="{'size': [0, 160], 'img_class': 'object-fit-cover w-100'}" />
+                                    <field name="name" class="small px-2" />
+                                </t>
+                            </templates>
+                        </kanban>
+                        <form string="Photo">
+                            <field name="image_1920" widget="image" options="{'preview_image': 'image_512'}" />
+                            <field name="name" placeholder="Caption" />
+                        </form>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

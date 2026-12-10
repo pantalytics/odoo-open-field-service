@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="action_report_work_order" model="ir.actions.report">
+        <field name="name">Work order report</field>
+        <field name="model">fsm.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pan_field_service.report_work_order</field>
+        <field name="report_file">pan_field_service.report_work_order</field>
+        <field name="print_report_name">'Work order %s' % object.name</field>
+        <field name="binding_model_id" ref="fieldservice.model_fsm_order" />
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_work_order_document">
+        <t t-call="web.external_layout">
+            <t t-set="address">
+                <div
+                    t-field="doc.location_id.owner_id"
+                    t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone', 'email']}"
+                />
+            </t>
+            <div class="page">
+                <h2>Work order <span t-field="doc.name" /></h2>
+                <table class="table table-sm o_pan_work_order_facts">
+                    <tr>
+                        <th>Location</th>
+                        <td><span t-field="doc.location_id" /><br /><span t-field="doc.pan_address" /></td>
+                    </tr>
+                    <tr t-if="doc.person_id">
+                        <th>Technician</th>
+                        <td><span t-field="doc.person_id" /></td>
+                    </tr>
+                    <tr t-if="doc.date_start">
+                        <th>Started</th>
+                        <td><span t-field="doc.date_start" /></td>
+                    </tr>
+                    <tr t-if="doc.date_end">
+                        <th>Finished</th>
+                        <td><span t-field="doc.date_end" /></td>
+                    </tr>
+                    <tr>
+                        <th>Time worked</th>
+                        <td><span t-field="doc.pan_duration" t-options="{'widget': 'float_time'}" /> hours</td>
+                    </tr>
+                </table>
+                <div t-if="not is_html_empty(doc.description)">
+                    <h4>The request</h4>
+                    <div t-field="doc.description" />
+                </div>
+                <div t-if="not is_html_empty(doc.resolution)" class="o_pan_work_done">
+                    <h4>What was done</h4>
+                    <div t-field="doc.resolution" />
+                </div>
+                <div t-if="doc.pan_photo_ids" class="o_pan_photos">
+                    <h4>Photos</h4>
+                    <div class="row">
+                        <div t-foreach="doc.pan_photo_ids" t-as="photo" class="col-4 mb-3">
+                            <img t-att-src="image_data_uri(photo.image_1024)" style="max-width: 100%;" />
+                            <div t-if="photo.name" class="small" t-field="photo.name" />
+                        </div>
+                    </div>
+                </div>
+                <div t-if="doc.signature" class="o_pan_signature mt-4" style="page-break-inside: avoid;">
+                    <h4>Signed for the customer</h4>
+                    <img t-att-src="image_data_uri(doc.signature)" style="max-height: 4cm; max-width: 8cm;" />
+                    <p>
+                        <span t-field="doc.signed_by" />
+                        <t t-if="doc.signed_on">, <span t-field="doc.signed_on" /></t>
+                    </p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_work_order">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="pan_field_service.report_work_order_document" />
+            </t>
+        </t>
+    </template>
+</odoo>
