@@ -33,6 +33,10 @@ const until = async (fn, ms = 15000) => {
     return false;
 };
 const sign = async (page, name) => {
+    if (await page.locator("button[name=pan_action_sign]:visible").count()) {
+        await press(page, "pan_action_sign");  // the clock stops, and the time is there to read
+        await page.waitForSelector("div[name=signature]:visible");
+    }
     await page.locator("div[name=signed_by] input").fill(name);
     await page.locator("div[name=signature] .o_signature, div[name=signature] img").first().tap();
     await page.waitForSelector(".modal canvas");
@@ -308,6 +312,8 @@ L.run([
         await tess.waitForSelector("div[name=resolution] .odoo-editor-editable");
         const r = await s.read(id, ["signature", "signed_by"]);
         ok(!r.signature && !r.signed_by, "removed");
+        await press(tess, "pan_action_start");
+        await tess.waitForSelector("button[name=pan_action_stop]:visible");
         await sign(tess, "Ada Again");
         await press(tess, "pan_action_finish");
         await tess.waitForSelector(".o_pan_fsm_today", { timeout: 30000 });
@@ -325,6 +331,39 @@ L.run([
         const r = await s.read(id, ["stage_id", "person_id", "pan_timer_running"]);
         ok(r.stage_id[1] === "New" && !r.person_id && !r.pan_timer_running, JSON.stringify(r));
         ok(!(await tess.locator(".o_kanban_record", { hasText: `Part missing ${L.RUN}` }).count()), "off the list");
+    }],
+    ["E22", "the customer signs for the time: Sign stops the clock and shows it", async (ok) => {
+        if (!process.env.ODOO_PSQL) return ok(false, "needs ODOO_PSQL");
+        const id = await fresh("Time");
+        const back = async (hours) => {
+            await press(tess, "pan_action_start");
+            await tess.waitForSelector("button[name=pan_action_stop]:visible");
+            execSync(`${process.env.ODOO_PSQL} "update pan_fsm_clock set started_at = started_at - interval '${hours} hours' where order_id=${id}"`);
+        };
+        await back(2);
+        ok(!(await tess.locator("div[name=signature]:visible").count()), "nothing to sign while the clock runs");
+        await press(tess, "pan_action_sign");
+        await tess.waitForSelector("div[name=signature]:visible");
+        const shown = await tess.locator("div[name=pan_duration]").last().innerText();
+        ok(shown.trim() === "02:00", `shows ${shown}`);
+        await back(16);
+        await press(tess, "pan_action_sign");
+        const text = await dialog(tess);
+        ok(text.includes("When did you stop?"), "a forgotten clock is asked about first");
+        await tess.keyboard.press("Escape");
+        await tess.waitForSelector(".modal", { state: "detached" });
+        ok((await s.read(id, ["pan_timer_running"])).pan_timer_running, "Esc leaves it running");
+        await stopAll();
+    }],
+    ["E23", "the bin in the chatter does not take the report of a signed order", async (ok) => {
+        const id = await fresh("Report");
+        await sign(tess, "Ada");
+        await press(tess, "pan_action_finish");
+        await tess.waitForSelector(".o_pan_fsm_today", { timeout: 30000 });
+        const [m] = await admin.rpc("mail.message", "search_read", [[["model", "=", "fsm.order"], ["res_id", "=", id], ["attachment_ids", "!=", false]], ["attachment_ids"]]);
+        const r = await (await tess.context().request.post(`${L.U}/mail/attachment/delete`, { data: { jsonrpc: "2.0", method: "call", params: { attachment_id: m.attachment_ids[0] } } })).json();
+        const there = await admin.rpc("ir.attachment", "search_count", [[["id", "=", m.attachment_ids[0]]]]);
+        ok(there === 1 && r.error?.data?.message.includes("customer signed"), r.error?.data?.message);
     }],
     ["E19", "no script errors on the way", async (ok) => ok(!tess.errors.length, tess.errors.join(" "))],
 ]);
