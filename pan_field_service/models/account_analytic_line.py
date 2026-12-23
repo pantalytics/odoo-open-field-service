@@ -7,6 +7,8 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare
 
 CLOCK_FIELDS = ("pan_fsm_order_id", "pan_from_clock")
+# Of a line that is on a signed order. Billing it writes others.
+SIGNED = {"unit_amount", "date", "employee_id", "user_id", "product_uom_id"}
 
 
 class AccountAnalyticLine(models.Model):
@@ -48,6 +50,8 @@ class AccountAnalyticLine(models.Model):
     def write(self, vals):
         if not self.env.su and any(name in vals for name in CLOCK_FIELDS):
             self._pan_refuse_clock_fields()
+        if SIGNED & set(vals):
+            self._pan_check_not_signed_off()
         lines = self.sudo().filtered("pan_from_clock")
         if not lines and not vals.get("pan_from_clock"):
             return super().write(vals)
@@ -59,7 +63,16 @@ class AccountAnalyticLine(models.Model):
         invoiced._pan_keep_from_sales_orders()
         return res
 
+    def _pan_check_not_signed_off(self):
+        """Who approves everybody's timesheets is the office here."""
+        orders = self.sudo().filtered("pan_from_clock").pan_fsm_order_id
+        if orders:
+            approver = "hr_timesheet.group_hr_timesheet_approver"
+            office = self.env.user.has_group(approver)
+            orders.with_env(self.env)._pan_check_not_signed_off(office=office)
+
     def unlink(self):
+        self._pan_check_not_signed_off()
         lines = self.sudo()
         before = lines._pan_clock_hours()
         res = super().unlink()

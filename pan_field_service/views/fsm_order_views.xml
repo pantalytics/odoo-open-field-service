@@ -8,7 +8,9 @@
         <field name="arch" type="xml">
             <form string="Work order" class="o_pan_fsm_mobile" create="0" delete="0">
                 <field name="is_closed" invisible="1" />
-                <field name="pan_timer_running" invisible="1" />
+                <field name="pan_my_clock" invisible="1" />
+                <field name="pan_signed" invisible="1" />
+                <field name="pan_on_order" invisible="1" />
                 <field name="company_id" invisible="1" />
                 <sheet>
                     <div class="oe_title">
@@ -23,7 +25,7 @@
                             string="Start"
                             icon="fa-play"
                             class="btn btn-primary btn-lg py-3"
-                            invisible="is_closed or pan_timer_running"
+                            invisible="is_closed or pan_my_clock or pan_signed"
                         />
                         <button
                             name="pan_action_stop"
@@ -31,7 +33,7 @@
                             string="Stop"
                             icon="fa-pause"
                             class="btn btn-warning btn-lg py-3"
-                            invisible="not pan_timer_running"
+                            invisible="not pan_my_clock"
                         />
                     </div>
                     <group>
@@ -43,6 +45,8 @@
                             <field name="pan_maps_url" widget="url" text="Open the route" invisible="not pan_maps_url" />
                         </group>
                         <group string="Time" name="pan_time">
+                            <field name="pan_timer_running" invisible="1" />
+                            <field name="pan_working_names" invisible="not pan_working_names" />
                             <field name="scheduled_date_start" readonly="1" string="Planned" />
                             <field name="pan_started_at" invisible="not pan_started_at" />
                             <field name="pan_stopped_at" invisible="not pan_stopped_at or pan_timer_running" />
@@ -58,9 +62,24 @@
                             name="resolution"
                             nolabel="1"
                             colspan="2"
-                            readonly="is_closed"
+                            readonly="is_closed or pan_signed"
                             placeholder="The customer reads this on the report"
                         />
+                    </group>
+                    <group string="Materials" name="pan_materials">
+                        <field
+                            name="pan_material_ids"
+                            mode="list"
+                            nolabel="1"
+                            colspan="2"
+                            readonly="is_closed or pan_signed"
+                        >
+                            <list editable="bottom">
+                                <field name="company_id" column_invisible="1" />
+                                <field name="product_id" options="{'no_create': True, 'no_open': True}" />
+                                <field name="quantity" width="80px" />
+                            </list>
+                        </field>
                     </group>
                     <group string="Photos">
                         <field
@@ -68,7 +87,7 @@
                             mode="kanban"
                             nolabel="1"
                             colspan="2"
-                            readonly="is_closed"
+                            readonly="is_closed or pan_signed"
                             context="{'default_order_id': id}"
                         >
                             <kanban class="o_pan_photo_gallery">
@@ -82,20 +101,41 @@
                                 </templates>
                             </kanban>
                             <form string="Photo">
-                                <field name="image_1920" widget="image" options="{'preview_image': 'image_512'}" />
+                                <field name="image_1920" widget="image" required="1" options="{'preview_image': 'image_512'}" />
                                 <field name="name" placeholder="Caption" />
                             </form>
                         </field>
                     </group>
                     <group string="Customer signature" name="pan_signature">
-                        <field name="signed_by" string="Name" readonly="is_closed" required="0" placeholder="The customer's name" />
+                        <!-- The time first: that is what they sign for. -->
+                        <button
+                            name="pan_action_sign"
+                            type="object"
+                            string="Sign"
+                            icon="fa-pencil"
+                            class="btn btn-primary btn-lg py-3 w-100"
+                            colspan="2"
+                            invisible="is_closed or pan_signed or not pan_timer_running"
+                        />
+                        <field name="pan_duration" widget="float_time" readonly="1" invisible="pan_timer_running" />
+                        <field name="signed_by" string="Name" invisible="pan_timer_running and not pan_signed" readonly="is_closed or (pan_signed and signed_by)" required="0" placeholder="The customer's name" />
                         <field
                             name="signature"
                             widget="signature"
                             options="{'full_name': 'signed_by'}"
-                            readonly="is_closed"
+                            invisible="pan_timer_running and not pan_signed"
+                            readonly="is_closed or pan_signed"
                         />
                         <field name="signed_on" invisible="not signed_on" />
+                        <field name="pan_unsigned_reason" invisible="not pan_unsigned_reason" />
+                        <button
+                            name="pan_action_remove_signature"
+                            type="object"
+                            string="Remove signature"
+                            class="btn btn-link px-0"
+                            colspan="2"
+                            invisible="is_closed or not pan_signed"
+                        />
                     </group>
                     <div class="d-grid my-3" name="pan_finish">
                         <button
@@ -105,6 +145,20 @@
                             icon="fa-check"
                             class="btn btn-success btn-lg py-3"
                             invisible="is_closed"
+                        />
+                        <button
+                            name="pan_action_finish_unsigned"
+                            type="object"
+                            string="Finish without signature"
+                            class="btn btn-link btn-lg mt-2"
+                            invisible="is_closed or signature or pan_signed"
+                        />
+                        <button
+                            name="pan_action_cant_do"
+                            type="object"
+                            string="Can't do"
+                            class="btn btn-link btn-lg"
+                            invisible="is_closed or signature or pan_signed or not pan_on_order"
                         />
                     </div>
                 </sheet>
@@ -118,8 +172,8 @@
         <field name="model">fsm.order</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <kanban class="o_pan_fsm_today" create="0" group_create="0" default_order="scheduled_date_start">
-                <field name="pan_timer_running" />
+            <kanban class="o_pan_fsm_today" create="0" records_draggable="0" group_create="0" default_order="scheduled_date_start">
+                <field name="pan_my_clock" />
                 <templates>
                     <t t-name="card">
                         <div class="d-flex justify-content-between align-items-baseline">
@@ -131,7 +185,7 @@
                         <field name="pan_address" class="text-muted" />
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <field name="stage_id" />
-                            <span t-if="record.pan_timer_running.raw_value" class="badge text-bg-warning">Working now</span>
+                            <span t-if="record.pan_my_clock.raw_value" class="badge text-bg-warning">Working now</span>
                         </div>
                     </t>
                 </templates>
@@ -192,6 +246,7 @@
             <xpath expr="//header/button[@id='action_complete']" position="before">
                 <field name="pan_timer_running" invisible="1" />
                 <field name="pan_to_invoice" invisible="1" />
+                <field name="pan_signed" invisible="1" />
                 <button
                     name="pan_action_create_invoice"
                     type="object"
@@ -200,6 +255,29 @@
                     groups="account.group_account_invoice"
                     invisible="not pan_to_invoice"
                 />
+            </xpath>
+            <xpath expr="//header/button[@id='action_complete']" position="attributes">
+                <attribute name="name">pan_action_complete</attribute>
+                <attribute name="groups">fieldservice.group_fsm_user_own</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='action_sign_1']" position="attributes">
+                <attribute name="name">pan_action_sign_office</attribute>
+                <attribute name="type">object</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='action_sign_2']" position="attributes">
+                <attribute name="name">pan_action_sign_office</attribute>
+                <attribute name="type">object</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="groups">fieldservice.group_fsm_user_own</attribute>
+            </xpath>
+            <xpath expr="//field[@name='resolution']" position="attributes">
+                <attribute name="readonly">pan_signed and not is_closed</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not pan_plan_warning">
+                    <field name="pan_plan_warning" readonly="1" nolabel="1" />
+                </div>
             </xpath>
             <xpath expr="//div[hasclass('oe_title')]" position="inside">
                 <h3><field name="pan_title" placeholder="What is the work?" /></h3>
@@ -215,7 +293,7 @@
                     name="pan_duration"
                     widget="float_time"
                     string="Time worked (billed)"
-                    readonly="pan_timer_running"
+                    readonly="pan_timer_running or (pan_signed and not is_closed)"
                     groups="fieldservice.group_fsm_dispatcher"
                 />
                 <field
@@ -225,11 +303,34 @@
                     readonly="1"
                     groups="!fieldservice.group_fsm_dispatcher"
                 />
-                <field name="pan_timer_running" />
+                <field name="pan_working_names" invisible="not pan_working_names" />
+            </xpath>
+            <xpath expr="//page[@name='customer_signature']/group" position="inside">
+                <field name="pan_unsigned_reason" invisible="not pan_unsigned_reason" />
+                <button
+                    name="pan_action_remove_signature"
+                    type="object"
+                    string="Remove signature"
+                    class="btn-secondary"
+                    invisible="is_closed or not pan_signed"
+                />
+            </xpath>
+            <xpath expr="//page[@name='customer_signature']" position="attributes">
+                <attribute name="invisible">not require_signature and not signed_by and not signature and not signed_on and not pan_unsigned_reason</attribute>
             </xpath>
             <xpath expr="//page[@name='execution_page']" position="after">
+                <page string="Materials" name="pan_materials">
+                    <field name="pan_material_ids" readonly="pan_signed and not is_closed">
+                        <list editable="bottom">
+                            <field name="company_id" column_invisible="1" />
+                            <field name="product_id" />
+                            <field name="quantity" />
+                            <field name="uom_id" groups="uom.group_uom" />
+                        </list>
+                    </field>
+                </page>
                 <page string="Photos" name="pan_photos">
-                    <field name="pan_photo_ids" mode="kanban" context="{'default_order_id': id}">
+                    <field name="pan_photo_ids" mode="kanban" readonly="pan_signed and not is_closed" context="{'default_order_id': id}">
                         <kanban>
                             <templates>
                                 <t t-name="card" class="p-0">
@@ -239,7 +340,7 @@
                             </templates>
                         </kanban>
                         <form string="Photo">
-                            <field name="image_1920" widget="image" options="{'preview_image': 'image_512'}" />
+                            <field name="image_1920" widget="image" required="1" options="{'preview_image': 'image_512'}" />
                             <field name="name" placeholder="Caption" />
                         </form>
                     </field>
@@ -278,6 +379,43 @@
         <field name="model">fsm.order</field>
         <field name="inherit_id" ref="fieldservice.fsm_order_search_view" />
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="string">Order</attribute>
+                <attribute
+                    name="filter_domain"
+                >['|', '|', ('name', 'ilike', self), ('pan_title', 'ilike', self), ('location_id', 'ilike', self)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="pan_title" />
+            </xpath>
+            <xpath expr="//filter[@name='done']" position="after">
+                <separator />
+                <filter
+                    string="Late"
+                    name="pan_late"
+                    domain="[('scheduled_date_start', '&lt;', 'today'), ('is_closed', '=', False)]"
+                />
+                <filter string="Working now" name="pan_working" domain="[('pan_timer_running', '=', True)]" />
+                <separator />
+                <filter string="To invoice" name="pan_to_invoice" domain="[('pan_to_invoice', '=', True)]" />
+                <filter
+                    string="Done without time"
+                    name="pan_no_time"
+                    domain="[('stage_id.is_invoiceable', '=', True), ('pan_duration', '=', 0), ('pan_timesheet_ids', '=', False)]"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The small dialog asks a name, and that became the order's number. -->
+    <record id="fsm_order_calendar_inherit" model="ir.ui.view">
+        <field name="name">fsm.order.calendar.pan</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="fieldservice.fsm_order_calendar_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//calendar" position="attributes">
+                <attribute name="quick_create">0</attribute>
+            </xpath>
             <xpath expr="//field[@name='name']" position="after">
                 <field name="pan_title" />
             </xpath>

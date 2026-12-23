@@ -63,6 +63,13 @@ class FieldServiceCase(TransactionCase):
             finally:
                 self.env.cr._now = None
 
+    @classmethod
+    def make_employees(cls):
+        """Start asks for one when hr_timesheet is installed."""
+        if "project_id" in cls.env["account.analytic.line"]._fields:
+            for user in cls.tech_user | cls.other_user:
+                cls.env["hr.employee"].create({"name": user.name, "user_id": user.id})
+
     def order(self, person=None, start="2026-12-10 08:00:00", **values):
         values.setdefault("location_id", self.location.id)
         if person is not None:

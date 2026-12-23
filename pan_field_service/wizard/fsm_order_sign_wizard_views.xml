@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="fsm_order_sign_wizard_form_inherit" model="ir.ui.view">
+        <field name="name">fsm.order.sign.wizard.form.pan</field>
+        <field name="model">fsm.order.sign.wizard</field>
+        <field name="inherit_id" ref="fieldservice.fsm_order_sign_wizard_view_form" />
+        <field name="arch" type="xml">
+            <field name="signed_by" position="before">
+                <field name="order_id" invisible="1" />
+                <field name="pan_duration" widget="float_time" readonly="1" />
+            </field>
+        </field>
+    </record>
+</odoo>

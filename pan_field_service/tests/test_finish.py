@@ -26,7 +26,8 @@ class TestFinish(FieldServiceCase):
         order = self.started()
         with self.assertRaisesRegex(UserError, "sign"):
             order.pan_action_finish()
-        order.signature = PNG
+        with self.at("2026-12-10 09:00:00"):
+            order.signature = PNG
         with self.assertRaisesRegex(UserError, "sign"):
             order.pan_action_finish()
         order.signed_by = "   "
@@ -38,8 +39,8 @@ class TestFinish(FieldServiceCase):
         order = self.started()
         order.resolution = "<p>Replaced the pump seal.</p>"
         order.pan_photo_ids = [(0, 0, {"name": "The old seal", "image_1920": PNG})]
-        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
         with self.at("2026-12-10 09:45:00"):
+            order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
             order.with_context(tracking_disable=False).pan_action_finish()
         self.assertEqual(
             order.stage_id, self.env.ref("fieldservice.fsm_stage_completed")
@@ -67,9 +68,8 @@ class TestFinish(FieldServiceCase):
         order = self.started()
         order.resolution = "<p>Replaced the pump seal.</p>"
         order.pan_photo_ids = [(0, 0, {"name": "The old seal", "image_1920": PNG})]
-        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
         with self.at("2026-12-10 09:30:00"):
-            order.pan_action_stop()
+            order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
         html, _ = self.env["ir.actions.report"]._render_qweb_html(
             "pan_field_service.action_report_work_order", order.ids
         )
@@ -100,15 +100,17 @@ class TestFinish(FieldServiceCase):
     def test_customer_without_email_is_told(self):
         self.customer.email = False
         order = self.started()
-        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
-        order.pan_action_finish()
+        with self.at("2026-12-10 09:00:00"):
+            order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
+            order.pan_action_finish()
         message = order.message_ids.filtered(lambda m: m.attachment_ids)[:1]
         self.assertFalse(message.partner_ids)
         self.assertIn("no email address", message.body)
 
     def test_cannot_finish_twice(self):
         order = self.started()
-        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
-        order.pan_action_finish()
+        with self.at("2026-12-10 09:00:00"):
+            order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
+            order.pan_action_finish()
         with self.assertRaises(UserError):
             order.pan_action_finish()

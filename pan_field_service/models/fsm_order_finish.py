@@ -2,8 +2,10 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from markupsafe import Markup
 
-from odoo import fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
+
+from .fsm_order import STAGE_NEW
 
 REPORT = "pan_field_service.action_report_work_order"
 
@@ -17,23 +19,191 @@ class FSMOrder(models.Model):
 
     _inherit = "fsm.order"
 
+    # As it is saved: a form that is being signed can still be typed in.
+    pan_signed = fields.Boolean(compute="_compute_pan_signed")
+    pan_on_order = fields.Boolean(compute="_compute_pan_on_order")
+    # The reports that went to the customer.
+    pan_report_ids = fields.Many2many(
+        "ir.attachment",
+        "pan_fsm_order_report_rel",
+        "order_id",
+        "attachment_id",
+        copy=False,
+        groups=fields.NO_ACCESS,
+    )
+    pan_unsigned_reason = fields.Char(
+        string="Not signed because", copy=False, readonly=True
+    )
+
+    @api.depends("signature", "signed_on")
+    def _compute_pan_signed(self):
+        for order in self:
+            order.pan_signed = bool(order._origin) and order._origin._pan_is_signed()
+
+    @api.depends_context("uid")
+    @api.depends("person_id", "person_ids")
+    def _compute_pan_on_order(self):
+        for order in self:
+            order.pan_on_order = self.env.user in order._pan_workers().user_ids
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("signature") and not vals.get("signed_on"):
+                vals["signed_on"] = fields.Datetime.now()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if "signature" in vals and "signed_on" not in vals:
+            # The moment they signed, not Finish; and a new one has its own.
+            vals = dict(vals)
+            vals["signed_on"] = vals["signature"] and fields.Datetime.now()
+        return super().write(vals)
+
+    def _pan_open_finish(self, name, **asked):
+        self.ensure_one()
+        asked = self.env["pan.fsm.finish"].create({"order_id": self.id, **asked})
+        return {
+            "type": "ir.actions.act_window",
+            "name": name,
+            "res_model": asked._name,
+            "res_id": asked.id,
+            "views": [(False, "form")],
+            "target": "new",
+        }
+
     def pan_action_finish(self):
         for order in self:
-            if order.is_closed:
-                raise UserError(self.env._("%s is already closed.", order.name))
+            order._pan_check_open()
             if not order.signature or not (order.signed_by or "").strip():
                 raise UserError(
                     self.env._(
                         "Ask the customer to sign and fill in their name before you finish."
                     )
                 )
-            if order.pan_timer_running:
-                order.pan_action_stop()
-            if not order.signed_on:
-                order.signed_on = fields.Datetime.now()
-            order.action_complete()
-            order._pan_send_report()
+            order._pan_finish()
+        return self._pan_after_finish()
+
+    def pan_action_finish_unsigned(self):
+        """Nobody home, or a customer who does not sign: say why."""
+        self._pan_check_open()
+        return self._pan_open_finish(self.env._("Finish"), finish=True, unsigned=True)
+
+    def _pan_finish_unsigned(self, reason):
+        self._pan_check_open()
+        reason = (reason or "").strip()
+        if not reason:
+            raise UserError(self.env._("Fill in why there is no signature."))
+        self.sudo().pan_unsigned_reason = reason
+        self._pan_finish()
+        return self._pan_after_finish()
+
+    def _pan_check_open(self):
+        for order in self:
+            if order.is_closed:
+                raise UserError(self.env._("%s is already closed.", order.name))
+
+    def _pan_finish(self):
+        self.ensure_one()
+        self.check_access("write")
+        order = self.sudo()  # still the user's name on it
+        if order.signature and not order.signed_on:
+            order.signed_on = fields.Datetime.now()
+        if order.signature and order.pan_unsigned_reason:
+            order.pan_unsigned_reason = False
+        order.action_complete()  # stops the clocks
+        self._pan_send_report()
+
+    def pan_action_complete(self):
+        """Complete, for who plans: other apps read what is linked to the order
+        then, a helpdesk ticket for one, which the planner may not."""
+        self.check_access("write")
+        self._pan_check_may_set_stage()
+        action = self.sudo().action_complete()
+        model = isinstance(action, dict) and action.get("res_model")
+        if model and self.env[model].has_access("create"):
+            return action
         return True
+
+    # Can't do
+
+    def _pan_check_on_order(self):
+        for order in self:
+            if not order.pan_on_order:
+                raise UserError(self.env._("You are not on %s.", order.name))
+
+    def pan_action_cant_do(self):
+        self._pan_check_on_order()
+        self._pan_check_open()
+        self._pan_check_not_signed_off()
+        return self._pan_open_finish(self.env._("Can't do"), cant_do=True)
+
+    def _pan_cant_do(self, reason):
+        """Back to the planner: without this technician, and without a plan
+        when nobody else is on it."""
+        self.check_access("write")
+        self._pan_check_on_order()
+        self._pan_check_open()
+        self._pan_check_not_signed_off()
+        reason = (reason or "").strip()
+        if not reason:
+            raise UserError(self.env._("Fill in why you can't do it."))
+        order, me = self.sudo(), self.env.user
+        workers = order.person_id | order.person_ids
+        others = workers.filtered(lambda w: me not in w.partner_id.user_ids)
+        stay = order.person_id & others or others[:1]
+        vals = {
+            "person_id": stay.id,
+            "person_ids": [Command.set((order.person_ids & others).ids)],
+        }
+        if not others:
+            vals |= {
+                "scheduled_date_start": False,
+                "scheduled_date_end": False,
+                "pan_started_at": False,
+                "pan_stopped_at": False,
+                "stage_id": (
+                    self._pan_stage(STAGE_NEW) or order._default_stage_id()
+                ).id,
+            }
+        if others:
+            now = self.env._(
+                "%(order)s is with %(names)s now.",
+                order=order.display_name,
+                names=", ".join(others.mapped("name")),
+            )
+        else:
+            now = self.env._("%s is back with the planner.", order.display_name)
+        after = self._pan_to_my_work(now)
+        order.write(vals)
+        planner = order.create_uid.filtered(lambda u: u.active and not u.share) - me
+        order.message_post(
+            body=Markup("%s<br/>%s")
+            % (
+                self.env._(
+                    "%(user)s can't do this: %(reason)s", user=me.name, reason=reason
+                ),
+                now,
+            ),
+            partner_ids=planner.partner_id.ids,
+            subtype_xmlid="mail.mt_note",
+        )
+        return after
+
+    def _pan_after_finish(self):
+        return self._pan_to_my_work(
+            self.env._("%s is done.", ", ".join(self.mapped("display_name")))
+        )
+
+    def _pan_to_my_work(self, message):
+        """Back to the list: the next job is there."""
+        action = self.pan_action_my_work_today()
+        action["target"] = "main"
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {"type": "success", "message": message, "next": action},
+        }
 
     def _pan_report_recipients(self):
         location = self.location_id
@@ -47,7 +217,11 @@ class FSMOrder(models.Model):
         )
         filename = self.env._("Work order %s.pdf", self.name)
         recipients = self._pan_report_recipients()
-        if recipients:
+        if recipients and not self.signature:
+            body = self.env._(
+                "Here is the report of work order %s. Thank you.", self.name
+            )
+        elif recipients:
             body = self.env._(
                 "Here is the report of work order %(order)s, signed by %(signer)s. Thank you.",
                 order=self.name,
@@ -58,7 +232,7 @@ class FSMOrder(models.Model):
                 "Work order %s is done. The customer has no email address, so the report was not mailed.",
                 self.name,
             )
-        return self.message_post(
+        message = self.message_post(
             body=Markup("<p>%s</p>") % body,
             subject=self.env._("Work order %s", self.name),
             partner_ids=recipients.ids,
@@ -66,3 +240,6 @@ class FSMOrder(models.Model):
             message_type="comment",
             subtype_xmlid="mail.mt_comment",
         )
+        links = [Command.link(report.id) for report in message.sudo().attachment_ids]
+        self.sudo().pan_report_ids = links
+        return message

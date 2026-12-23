@@ -1,10 +1,18 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import Command, models
+from odoo import Command, fields, models
 
 
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
+
+    pan_fsm_material_id = fields.Many2one(
+        "pan.fsm.material",
+        string="Work order material",
+        index="btree_not_null",
+        ondelete="set null",
+        copy=False,
+    )
 
     def _copy_data_extend_business_fields(self, values):
         """A credit note, and the invoice that replaces a credited one, belong
@@ -13,6 +21,8 @@ class AccountMoveLine(models.Model):
         orders = self.sudo().fsm_order_ids
         if orders:
             values["fsm_order_ids"] = [Command.set(orders.ids)]
+        if self.pan_fsm_material_id:
+            values["pan_fsm_material_id"] = self.pan_fsm_material_id.id
 
     def _pan_is_hours(self):
         """Whether this line of a work order bills its hours one by one. A line

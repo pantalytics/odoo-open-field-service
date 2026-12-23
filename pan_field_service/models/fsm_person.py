@@ -67,18 +67,21 @@ class FSMPerson(models.Model):
     def write(self, vals):
         """The user who worked as this one cannot open the order any more to
         press Stop, nor start another: a running clock stops here."""
-        running = self.env["fsm.order"].sudo()
+        clocks = self.env["pan.fsm.clock"].sudo()
+        if any(
+            p.partner_id.id != vals.get("partner_id", p.partner_id.id) for p in self
+        ):
+            self._pan_check_manager()  # it decides whose orders they are
         if "partner_id" in vals:
-            running = running.search(
+            clocks = clocks.search(
                 [
-                    ("pan_timer_running", "=", True),
                     "|",
-                    ("person_id", "in", self.ids),
-                    ("person_ids", "in", self.ids),
+                    ("order_id.person_id", "in", self.ids),
+                    ("order_id.person_ids", "in", self.ids),
                 ]
-            ).filtered(lambda order: order._pan_starter_is_on_it())
+            )._pan_is_on_order()
         res = super().write(vals)
-        running.filtered(lambda o: not o._pan_starter_is_on_it()).pan_action_stop()
+        (clocks - clocks._pan_is_on_order())._pan_taken_off()
         return res
 
     def _pan_create_for_user(self, user, vals):
