@@ -17,7 +17,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 6 | planner | Plans the next order right after the one before | No warning | unit test_double_booked |
 | 7 | planner | Plans a worker who has a day off | A warning that does not say why they are off | unit test_an_absent_worker |
 | 8 | planner | Plans while some other employee has a day off | Nothing stops it | unit test_somebody_elses_day_off_stops_nobody |
-| 9 | planner | Plans on a holiday of the company, or over a part of one | Refused with its name; a holiday of another working schedule than the worker's stops nothing | unit test_a_holiday_in_the_plan, test_a_holiday_of_another_working_schedule |
+| 9 | planner | Plans on a holiday of the company, or over a part of one | Refused with its name and its own day; a holiday of another working schedule than the worker's stops nothing | unit test_a_holiday_in_the_plan, test_it_names_the_day_of_the_holiday, test_a_holiday_of_another_working_schedule |
 | 10 | planner | Gives the order to a technician | The technician gets a message with when and where, once | unit test_the_technician_hears_it |
 | 11 | planner | Takes the worker or the time off | The order is New again, not Scheduled | unit test_without_a_worker_it_is_new_again |
 | 12 | planner | Duplicates a finished order for the next visit | No plan, no notes, no times | unit test_a_copy_is_the_next_visit |
@@ -31,6 +31,8 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 20 | planner | Sees all technicians next to each other, or the day on a map | A Gantt chart, a route | ✗ not there; OCA `fieldservice_timeline`, `fieldservice_route` |
 | 21 | planner | Opens the calendar and the board with 2000 orders | Within 8 seconds | browser L01, L02, L03 |
 | 22 | planner | Two planners change one order at the same time | The last one wins, the log shows both | ✗ standard Odoo, not run |
+| 122 | planner | Gives an order to somebody else after a holiday was entered on its day | It can, with a warning; another date on a holiday is refused | unit test_planned_before_the_holiday_was_known |
+| 123 | manager | Deletes an order that has hours | Refused: cancel it | unit test_with_hours_it_is_not_deleted |
 
 ## Where the work is
 
@@ -74,14 +76,14 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 48 | technician | Forgot Stop, presses it the next morning | Asked when they stopped; only that time counts | browser E09, unit test_it_asks_when_the_work_ended, test_twelve_hours_of_one_day |
 | 49 | technician | Same, with an empty time, one before the start or in the future | Refused | browser E09, unit test_it_asks_when_the_work_ended |
 | 50 | technician | Same, and Esc | The clock still runs | browser E09 |
-| 51 | technician | Forgot Stop, presses Finish | Asked first, then finished | unit test_finish_asks_too |
+| 51 | technician | Forgot Stop, and the customer wants to sign, or presses Finish without signature | Asked first when they stopped, then signed or finished | browser E22, unit test_finish_asks_too |
 | 52 | planner | Completes an order with a clock that ran a week | No time added, a note to fill it in | unit test_closed_by_the_office_it_bills_no_week |
 | 53 | technician | Works 11 hours, or 22:00 to 03:00 | Not asked; the line is on the day they started | unit test_a_long_day_and_an_evening_are_not_asked |
 | 54 | technician | Works in the night the clock goes back | The hours really worked | unit test_the_night_the_clock_goes_back |
 | 55 | technician | In another time zone than the server | Today is their today | unit test_own_orders_of_today_only |
 | 56 | two technicians | On one order together | Each their own clock and timesheet line | browser E15, unit test_each_their_own_clock |
 | 57 | technician | Presses Stop while only a colleague works | Refused, the colleague goes on | unit test_nobody_stops_a_colleague |
-| 58 | technician | Finishes while a colleague's clock runs | Both stop, both count | unit test_finish_stops_everybody |
+| 58 | technician | Lets the customer sign, or finishes, while a colleague's clock runs | Both stop, both count, the colleague gets a message | unit test_signing_stops_everybody, test_finish_stops_everybody |
 | 59 | technician | Has no employee, with timesheets on | Told at Start, not at Stop | unit test_start_without_an_employee_says_why |
 | 60 | manager | Unlinks the employee while they work | Stop works, a note says there is no line | unit test_employee_unlinked_while_working_does_not_block_stop |
 | 61 | technician | Writes hours or a clock through the API | Refused | unit test_technician_cannot_write_the_time, test_a_clock_is_set_by_start_and_stop_only |
@@ -103,7 +105,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 |---|---|---|---|---|
 | 67 | technician | Finish without a signature or name | Told what is missing | browser E10, unit test_finish_needs_signature_and_name |
 | 68 | technician | Nobody home | Finish without signature asks why; the report shows it | browser E10, unit test_say_why |
-| 69 | customer | Signs at nine, the technician finishes at eleven | Signed at nine | unit test_signed_at_the_moment_of_signing |
+| 69 | customer | Signs at nine, the technician finishes at eleven | Signed at nine, for the time until nine | unit test_signed_at_the_moment_of_signing, test_signing_stops_everybody |
 | 70 | customer | Gets the report by mail | One mail with notes, time, photos, materials and signature | unit test_finish_closes_and_mails_the_report, test_report_holds_the_work, test_on_the_report |
 | 71 | customer | Has no email address | The order says nothing was sent | unit test_customer_without_email_is_told |
 | 72 | technician | Many photos | All on the report | unit test_report_shows_every_photo |
@@ -117,7 +119,11 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 114 | technician | Remove signature | One click, a note says who and when; then the customer signs again | browser E20, unit test_remove_the_signature_and_sign_again |
 | 115 | technician | Reopens a signed order, by dragging or through the API | Refused; the board does not drag | unit test_a_technician_opens_no_signed_order_again, test_the_board_of_a_technician_is_to_look_at |
 | 116 | planner | Corrects notes, time, signer, material or photos of a Done order | A note with the old and the new value | unit test_a_note_with_old_and_new |
-| 117 | technician | Can't do the job | Can't do asks why; the order is New again with the planner, or stays with a colleague who is on it | browser E21, unit test_back_to_the_planner, test_a_colleague_goes_on |
+| 117 | technician | Can't do the job | Can't do asks why; the order is New again with the planner, or goes on with a colleague who is on it, and says which | browser E21, unit test_back_to_the_planner, test_a_colleague_goes_on, test_only_who_is_on_it |
+| 124 | customer | Signs while the clock runs | Sign stops every clock first and shows the time they sign for | browser E22, unit test_signing_stops_everybody |
+| 125 | planner | Lets the customer sign on the office form | The same, the time is in the dialog | unit test_the_office_signs_for_the_time |
+| 126 | technician | Replaces or deletes the file of the signature, a photo or the report | Refused; other files in the chatter come and go | browser E23, unit test_a_technician_leaves_them_alone, test_nothing_is_put_in_their_place, test_the_chatter_goes_on |
+| 127 | planner | Replaces such a file on a Done order | A note says which | unit test_the_office_leaves_a_note |
 
 ## Materials and stock
 
@@ -165,6 +171,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 107 | manager | Links a worker to a user | They see their orders | unit test_a_worker_with_a_user_sees_their_orders |
 | 120 | technician | Finishes an order of a ticket they may not see | Finished | unit test_a_ticket_the_technician_may_not_see |
 | 121 | planner | Links an invoice, or changes the contact of a worker | Takes a right in Invoicing, or a manager | unit test_the_link_to_an_invoice, test_the_contact_of_a_worker |
+| 128 | technician | Changes the company, project, sales order or ticket of an order | Refused | unit test_whose_order_it_is |
 
 ## Install, update, remove
 

@@ -56,7 +56,8 @@ Added here:
   once. The order warns when a worker is off or has another order at that
   time, and when the location has no address; planning goes on. A holiday
   anywhere in the plan refuses it: one of the company, or of the worker's own
-  working schedule. Without a
+  working schedule. It names the day. An order planned before the holiday was
+  entered can still be given to somebody else. Without a
   worker or a start it is New again, and a duplicate is a next visit without a
   plan. Who gets an order, or is taken off one while their clock runs, gets a
   message. The filters Late, Working now, To invoice and Done without time say
@@ -88,19 +89,25 @@ Added here:
   left the stock is read from those deliveries and their returns, so correcting
   a quantity moves only the difference, and a cancelled or deleted order gives
   its materials back. Materials on an invoice stay until that is credited.
+- **Sign.** The customer signs for the time as well, so Sign first stops every
+  clock on the order and shows the time worked. A clock that was forgotten asks
+  when the work stopped before anybody signs. After the signature no clock
+  starts until it is removed.
 - **Finish.** Needs the customer's signature and name, or Finish without
   signature with the reason, which the report shows. What is signed stays.
   Before Finish nobody changes the notes, materials, photos or time under a
   signature: Remove signature is one click, leaves a note, and the customer signs
   again. After Finish a technician changes nothing; the office may correct, and
-  each correction leaves a note with the old and the new value. A technician
+  each correction leaves a note with the old and the new value. The same goes
+  for the files: the signature, the photos and the report. A technician
   does not set the stage by hand. Stops a running
-  clock, closes the order (Done), renders the work order report (what was
+  clock when there is no signature, closes the order (Done), renders the work order report (what was
   asked, what was done, the time, the photos, the signature) and posts it
   on the order to the customer's address, so the customer gets it by mail.
   A customer without an email address gets nothing, and the order says so.
-- **Can't do.** Asks why, and gives the order back to the planner: New again
-  and without a plan, or to the colleague who is also on it.
+- **Can't do.** For who is on the order. Asks why, and gives the order back to
+  the planner: New again and without a plan, or to the colleague who is also on
+  it. An order with hours cannot be deleted, only cancelled.
 - **Create invoice.** Every hour worked, as last corrected, is billed once: on
   the sales order its timesheet line is on (`sale_timesheet`), or else by
   Create invoice, which offers what is not on an invoice yet. An order made by a
@@ -158,6 +165,7 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order_timer.py` | Start, Stop, Time worked and the timesheet line |
 | `pan_field_service/models/pan_fsm_clock.py` | A running clock of one person |
 | `pan_field_service/models/fsm_order_signed.py` | What was signed stays, and the notes of corrections |
+| `pan_field_service/models/ir_attachment.py` | The files of a signed order |
 | `pan_field_service/models/fsm_order_plan.py` | Planning: dates, warnings, messages to workers |
 | `pan_field_service/models/fsm_order_material.py`, `pan_fsm_material.py` | Materials and their delivery |
 | `pan_field_service/wizard/pan_fsm_finish.py` | When did you stop, and why nobody signed |
