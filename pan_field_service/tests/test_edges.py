@@ -46,13 +46,19 @@ class TestEdges(MaterialCase):
 
     def test_no_or_less_material(self):
         order = self.order(person=self.tech)
-        for quantity in (0, -1):
-            with (
-                self.assertRaises(IntegrityError),
-                mute_logger("odoo.sql_db"),
-                self.env.cr.savepoint(),
-            ):
-                self.used(order, self.pump, quantity)
+        with (
+            self.assertRaises(IntegrityError),
+            mute_logger("odoo.sql_db"),
+            self.env.cr.savepoint(),
+        ):
+            self.used(order, self.pump, -1)
+        # Taken along and not used: not on the report, nothing to invoice.
+        none = self.used(order, self.pump, 0)
+        self.assertFalse(none._pan_to_invoice())
+        html, _ = self.env["ir.actions.report"]._render_qweb_html(
+            "pan_field_service.action_report_work_order", order.ids
+        )
+        self.assertNotIn("o_pan_materials", html.decode())
 
     def test_nothing_for_the_portal(self):
         portal = new_test_user(self.env, login="portal", groups="base.group_portal")

@@ -160,6 +160,17 @@ class TestForgottenClock(ClockCase):
             days = {str(day) for day in self.job.pan_timesheet_ids.mapped("date")}
             self.assertEqual(days, {"2026-12-10"})
 
+    def test_twelve_hours_of_one_day(self):
+        """06:00 to 18:30 in Amsterdam: no night in it, and still too long."""
+        order = self.order(person=self.tech)
+        self.run_clock(order, self.tech_user, "2026-12-10 05:00:00")
+        with self.at("2026-12-10 17:00:00"):
+            self.assertFalse(order.sudo().pan_clock_ids._pan_is_forgotten())
+        with self.at("2026-12-10 17:01:00"):
+            asked = self.as_tech(order).pan_action_stop()
+        self.assertEqual(asked["res_model"], "pan.fsm.finish")
+        self.assertTrue(order.pan_timer_running)
+
     def test_the_night_the_clock_goes_back(self):
         """25 October 2026, 03:00 becomes 02:00: three hours were worked."""
         self.run_clock(
@@ -172,9 +183,12 @@ class TestForgottenClock(ClockCase):
         theirs = self.order(person=self.other)
         self.run_clock(theirs, self.other_user, "2026-12-10 08:00:00")
         wizard = self.env["pan.fsm.finish"].with_user(self.tech_user)
-        asked = wizard.create(
-            {"order_id": theirs.id, "finish": True, "unsigned": True, "reason": "x"}
-        )
+        vals = {"finish": True, "unsigned": True, "reason": "x"}
+        with self.assertRaises(AccessError):
+            wizard.create({"order_id": theirs.id, **vals})
+        # It was mine when it asked.
+        asked = wizard.create({"order_id": self.order(person=self.tech).id, **vals})
+        asked.sudo().order_id = theirs
         with self.assertRaises(AccessError):
             asked.action_confirm()
         self.assertFalse(theirs.is_closed)

@@ -41,7 +41,9 @@ class FSMOrder(models.Model):
         copy=False,
         help="Hours worked on this order, every Start to Stop added up, as corrected here or in Timesheets.",
     )
-    pan_timer_running = fields.Boolean(string="Working now", readonly=True, copy=False)
+    pan_timer_running = fields.Boolean(
+        string="Clock running", readonly=True, copy=False
+    )
     pan_started_by_id = fields.Many2one(
         "res.users", string="Started by", readonly=True, copy=False
     )
@@ -145,6 +147,8 @@ class FSMOrder(models.Model):
                 raise UserError(self.env._("%s is closed.", order.name))
             if order.pan_my_clock:
                 raise UserError(self.env._("%s is already started.", order.name))
+            # The time is on what they signed.
+            order._pan_check_not_signed_off()
             order._pan_check_can_start()
             vals = {
                 # Before the first Start this holds the planned time: it was
@@ -211,7 +215,7 @@ class FSMOrder(models.Model):
                 "fieldservice.group_fsm_dispatcher"
             )
             if own and len(self) == 1 and own._pan_is_forgotten():
-                return order._pan_open_finish(own)
+                return order._pan_open_finish(self.env._("Stop"))
             if not own and not (office and clocks):
                 if order.is_closed:
                     raise UserError(
@@ -259,14 +263,17 @@ class FSMOrder(models.Model):
 
     def _pan_note_forgotten(self, user, start):
         self.ensure_one()
-        self.message_post(
-            body=self.env._(
+        self._pan_note(
+            self.env._(
                 "%(user)s forgot to press Stop after %(start)s. That time is not on the order: fill in Time worked.",
                 user=user.name,
-                start=format_datetime(self.env, start, tz=self.env.user.tz or user.tz),
-            ),
-            subtype_xmlid="mail.mt_note",
+                start=self._pan_format(start, user),
+            )
         )
+
+    def _pan_format(self, moment, user=None):
+        tz = self.env.user.tz or (user and user.tz)
+        return format_datetime(self.env, moment, tz=tz) if moment else ""
 
     def _pan_timesheets_enabled(self):
         """True when hr_timesheet is installed: it adds the line's project."""

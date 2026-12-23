@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import Command, api, fields, models
-from odoo.exceptions import RedirectWarning, UserError
+from odoo.exceptions import AccessError, RedirectWarning, UserError
 from odoo.fields import Domain
 from odoo.tools import float_compare, float_round
 
@@ -66,13 +66,25 @@ class FSMOrder(models.Model):
     def _pan_hours_to_invoice(self):
         self.ensure_one()
         invoiced, has_a_price = self._pan_invoiced()
-        if has_a_price:
+        if has_a_price or self._pan_sold():
             return 0
         digits = self.env["decimal.precision"].precision_get("Product Unit")
         sold = sum(self._pan_clock_lines(on_sales_order=True).mapped("unit_amount"))
         # Rounded before the invoices come off: they hold rounded hours.
         hours = float_round(self.pan_duration - sold, precision_digits=digits)
         return max(float_round(hours - invoiced, precision_digits=digits), 0)
+
+    def _pan_sold(self):
+        """Whether the work was sold as it is: the sales order that this work
+        order came from bills it (OCA fieldservice_sale)."""
+        if "sale_line_id" not in self._fields:
+            return False
+        order = self.sudo()
+        # One work order for all of a sales order has no line of its own.
+        lines = order.sale_line_id or order.sale_id.order_line.filtered(
+            lambda li: li.product_id.field_service_tracking == "sale"
+        )
+        return any(line.state != "cancel" for line in lines)
 
     def _pan_invoiced(self):
         """The hours on this order's invoices less those credited, and whether
@@ -200,7 +212,9 @@ class FSMOrder(models.Model):
                 }
             )
         )
-        self.invoice_lines = [Command.link(line.id) for line in move.invoice_line_ids]
+        # Who may make the invoice may link it, also on a signed order.
+        links = [Command.link(line.id) for line in move.invoice_line_ids]
+        self.sudo().invoice_lines = links
         billed = self._pan_clock_lines(on_sales_order=False)
         if "is_so_line_edited" in billed._fields:
             # A sales order set on the project later, or one that comes back
@@ -215,11 +229,28 @@ class FSMOrder(models.Model):
         view = self.env.ref("account.view_move_form")
         return {**action, "views": [(view.id, "form")], "res_id": move.id}
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if any(vals.get("invoice_lines") for vals in vals_list):
+            self._pan_check_invoicing()
+        return super().create(vals_list)
+
+    def _pan_check_invoicing(self):
+        """Which invoice bills an order decides what is left to bill."""
+        right = "account.group_account_invoice"
+        if not self.env.su and not self.env.user.has_group(right):
+            raise AccessError(
+                self.env._(
+                    "Linking an invoice to a work order takes a right in Invoicing."
+                )
+            )
+
     def _pan_say_why_nothing_is_left(self):
         invoiced, has_a_price = self._pan_invoiced()
-        if invoiced or has_a_price:
+        materials = self.sudo().pan_material_ids
+        if invoiced or has_a_price or any(m._pan_invoiced() for m in materials):
             raise UserError(self.env._("This work order already has an invoice."))
-        if self._pan_clock_lines(on_sales_order=True):
+        if self._pan_sold() or self._pan_clock_lines(on_sales_order=True):
             raise UserError(
                 self.env._(
                     "The hours on this work order are on a sales order. Invoice them there."

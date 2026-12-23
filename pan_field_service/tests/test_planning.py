@@ -128,6 +128,35 @@ class TestPlanning(FieldServiceCase):
         with self.assertRaisesRegex(ValidationError, "Company day"):
             self.order(person=self.tech, **plan)
 
+    def test_a_holiday_in_the_plan(self):
+        """Also when the plan is only a part of the day, or the day of it."""
+        self.leave("Company day")
+        for start, hours in (("2026-12-10 08:00:00", 1), ("2026-12-09 20:00:00", 60)):
+            with (
+                self.subTest(start=start),
+                self.assertRaisesRegex(ValidationError, "Company day"),
+            ):
+                self.order(start=start, scheduled_duration=hours)
+        self.order(start="2026-12-11 08:00:00", scheduled_duration=1)
+        ends = self.order(start="2026-12-09 08:00:00", scheduled_duration=1)
+        with self.assertRaisesRegex(ValidationError, "Company day"):
+            ends.scheduled_duration = 30
+
+    def test_a_holiday_of_another_working_schedule(self):
+        there, here = self.env["resource.calendar"].create(
+            [{"name": "There"}, {"name": "Here"}]
+        )
+        self.leave("Their day").calendar_id = there
+        self.tech.calendar_id = here
+        plan = {"start": "2026-12-09 08:00:00", "scheduled_duration": 60}
+        order = self.order(person=self.tech, **plan)
+        self.assertFalse(order.pan_plan_warning)
+        self.other.calendar_id = there
+        with self.assertRaisesRegex(ValidationError, "Their day"):
+            order.person_id = self.other
+        with self.assertRaisesRegex(ValidationError, "Their day"):
+            self.order(person=self.tech, person_ids=[(4, self.other.id)], **plan)
+
     def test_the_technician_hears_it(self):
         Order = self.env["fsm.order"].with_user(self.planner)
         Order = Order.with_context(tracking_disable=False)

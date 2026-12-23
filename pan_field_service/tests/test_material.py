@@ -8,6 +8,7 @@ from odoo.tests import new_test_user
 from .common import PNG, FieldServiceCase
 
 _logger = logging.getLogger(__name__)
+CANCELLED = "fieldservice.fsm_stage_cancelled"
 
 
 class MaterialCase(FieldServiceCase):
@@ -42,10 +43,8 @@ class TestMaterial(MaterialCase):
     def test_whose(self):
         mine, theirs = self.order(person=self.tech), self.order(person=self.other)
         Material = self.env["pan.fsm.material"].with_user(self.tech_user)
-        made = Material.create(
-            {"order_id": mine.id, "product_id": self.pump.id, "delivered": 5}
-        )
-        self.assertEqual((made.quantity, made.delivered), (1, 0))
+        made = Material.create({"order_id": mine.id, "product_id": self.pump.id})
+        self.assertEqual(made.quantity, 1)
         with self.assertRaises(AccessError):
             Material.create({"order_id": theirs.id, "product_id": self.pump.id})
         hidden = self.used(theirs, self.pump, 1)
@@ -60,14 +59,11 @@ class TestMaterial(MaterialCase):
         order.with_user(self.tech_user).write({"signature": PNG, "signed_by": "Ada"})
         order.with_user(self.tech_user).pan_action_finish()
         if not self.stock:
-            self.assertFalse(material.delivered)
             return
         self.assertEqual(self.pump.qty_available, -2)
         picking = self.env["stock.picking"].search([("origin", "=", order.name)])
         self.assertEqual(picking.state, "done")
         self.assertEqual(picking.partner_id, self.location.partner_id)
-        with self.assertRaisesRegex(UserError, "left the stock"):
-            material.unlink()
         # Reopened and done again: only what came with it.
         order.stage_id = self.env.ref("pan_field_service.fsm_stage_in_progress")
         order.action_complete()
@@ -77,13 +73,15 @@ class TestMaterial(MaterialCase):
         # Two were in the van after all.
         material.quantity = 1
         self.assertEqual(self.pump.qty_available, -1)
-        self.assertEqual(material.delivered, 1)
+        material.unlink()
+        self.assertEqual(self.pump.qty_available, 0)
 
     def test_cancelled_takes_nothing(self):
         order = self.order(person=self.tech)
-        material = self.used(order, self.pump, 2)
+        self.used(order, self.pump, 2)
         order.action_cancel()
-        self.assertFalse(material.delivered)
+        if self.stock:
+            self.assertEqual(self.pump.qty_available, 0)
 
     def test_serial_numbers_wait_for_the_office(self):
         if not self.stock:
@@ -153,6 +151,62 @@ class TestMaterialInvoice(MaterialCase):
         self.assertTrue(order.pan_to_invoice)
         again = self.bill(order)
         self.assertEqual(again.invoice_line_ids.quantity, 2)
+
+    def test_a_draft_credit_note_changes_nothing(self):
+        order = self.order(person=self.tech)
+        self.used(order, self.pump, 2)
+        order.action_complete()
+        invoice = self.bill(order)
+        invoice.action_post()
+        credit = invoice._reverse_moves()
+        self.assertEqual(credit.state, "draft")
+        order.invalidate_recordset()
+        self.assertFalse(order.pan_to_invoice)
+        credit.action_post()
+        order.invalidate_recordset()
+        self.assertTrue(order.pan_to_invoice)
+
+    def test_only_material_on_the_invoice(self):
+        order = self.order(person=self.tech)
+        self.used(order, self.pump, 2)
+        order.action_complete()
+        self.bill(order)
+        with self.assertRaisesRegex(UserError, "already has an invoice"):
+            order.with_user(self.office).pan_action_create_invoice()
+
+    def test_invoiced_it_stays(self):
+        order = self.order(person=self.tech)
+        pump = self.used(order, self.pump, 2)
+        hose = self.used(order, self.hose, 1)
+        order.action_complete()
+        invoice = self.bill(order)
+        for change in (
+            pump.unlink,
+            order.action_cancel,
+            lambda: pump.write({"quantity": 1}),
+            lambda: pump.write({"product_id": self.hose.id}),
+        ):
+            with self.assertRaisesRegex(UserError, "Credit that first"):
+                change()
+        self.assertFalse(order.stage_id == self.env.ref(CANCELLED))
+        pump.quantity = 3  # one more goes on the next invoice
+        invoice.action_post()
+        invoice._reverse_moves(cancel=True)
+        pump.quantity = 0
+        hose.unlink()
+        order.action_cancel()
+
+    def test_an_accountant_bills_a_signed_order(self):
+        order = self.order(person=self.tech)
+        self.used(order, self.pump, 2)
+        order.write({"signature": PNG, "signed_by": "Ada"})
+        order.action_complete()
+        self.office = new_test_user(
+            self.env,
+            login="accountant",
+            groups="fieldservice.group_fsm_user,account.group_account_invoice",
+        )
+        self.assertEqual(self.bill(order).invoice_line_ids.quantity, 2)
 
     def test_deleted_invoice_line(self):
         order = self.order(person=self.tech)

@@ -3,7 +3,7 @@
 {
     "name": "Field Service Pro",
     "summary": "Work orders at the customer, with time, photos, signature and invoice",
-    "version": "19.0.1.6.0",
+    "version": "19.0.1.6.1",
     "category": "Services/Field Service",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-field-service",

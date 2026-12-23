@@ -9,8 +9,11 @@ from . import test_locations
 from . import test_material
 from . import test_my_work_today
 from . import test_planning
+from . import test_rights
 from . import test_sales_order
 from . import test_setup
+from . import test_signed
+from . import test_stock
 from . import test_timer
 from . import test_two_people
 from . import test_views

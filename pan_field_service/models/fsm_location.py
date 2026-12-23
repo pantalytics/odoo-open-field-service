@@ -1,10 +1,26 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, models
+from odoo.exceptions import AccessError
 
 
 class FSMLocation(models.Model):
     _inherit = "fsm.location"
+
+    def write(self, vals):
+        """The owner gets the report and the invoice."""
+        office = "fieldservice.group_fsm_dispatcher"
+        if (
+            any(
+                loc.owner_id.id != vals.get("owner_id", loc.owner_id.id) for loc in self
+            )
+            and not self.env.su
+            and not self.env.user.has_group(office)
+        ):
+            raise AccessError(
+                self.env._("Only a dispatcher can give a location to another customer.")
+            )
+        return super().write(vals)
 
     @api.model
     def _pan_for_partner(self, partner):

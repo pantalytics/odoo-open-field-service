@@ -93,7 +93,7 @@ class FSMOrder(models.Model):
             lambda o: o.stage_id == new and o.person_id and o.scheduled_date_start
         )
         if scheduled and ready:
-            ready.write({"stage_id": scheduled.id})
+            ready.sudo().write({"stage_id": scheduled.id})
 
     @api.model
     def _pan_stage(self, xmlid):

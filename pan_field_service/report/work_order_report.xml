@@ -52,10 +52,10 @@
                     <h4>What was done</h4>
                     <div t-field="doc.resolution" />
                 </div>
-                <div t-if="doc.pan_material_ids" class="o_pan_materials">
+                <div t-if="doc.pan_material_ids.filtered('quantity')" class="o_pan_materials">
                     <h4>Materials</h4>
                     <table class="table table-sm">
-                        <tr t-foreach="doc.pan_material_ids" t-as="material">
+                        <tr t-foreach="doc.pan_material_ids.filtered('quantity')" t-as="material">
                             <td><span t-field="material.product_id" /></td>
                             <td class="text-end"><span t-field="material.quantity" /> <span t-field="material.uom_id" /></td>
                         </tr>

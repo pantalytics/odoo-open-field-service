@@ -1,7 +1,10 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from collections import defaultdict
+
 from odoo import Command, fields, models
-from odoo.tools import float_compare
+
+CANCELLED = "fieldservice.fsm_stage_cancelled"
 
 
 class FSMOrder(models.Model):
@@ -9,7 +12,8 @@ class FSMOrder(models.Model):
 
     With Inventory installed (never a dependency) Done takes them out of stock:
     of the worker's default warehouse when they have one (their van), else of
-    the company's.
+    the company's. How many left is read from the deliveries of the order and
+    their returns, never counted here: people correct those in Inventory too.
     """
 
     _inherit = "fsm.order"
@@ -17,19 +21,143 @@ class FSMOrder(models.Model):
     pan_material_ids = fields.One2many(
         "pan.fsm.material", "order_id", string="Materials"
     )
+    # The deliveries made here. Ids, for there may be no such model.
+    pan_delivery_ids = fields.Json(copy=False, groups=fields.NO_ACCESS)
 
     def write(self, vals):
+        stage = vals.get("stage_id")
+        if stage and self.env["fsm.stage"].browse(stage) == self.env.ref(
+            CANCELLED, raise_if_not_found=False
+        ):
+            self.sudo().pan_material_ids._pan_check_not_invoiced()
         res = super().write(vals)
-        if vals.get("stage_id"):
-            self._pan_deliver_when_done()
+        if stage:
+            self._pan_sync_stock()
         return res
 
-    def _pan_deliver_when_done(self):
+    def unlink(self):
+        materials = self.sudo().pan_material_ids
+        materials._pan_check_not_invoiced()
+        materials.unlink()  # back into stock first
+        return super().unlink()
+
+    def _pan_is_cancelled(self):
+        cancelled = self.env.ref(CANCELLED, raise_if_not_found=False)
+        return bool(cancelled) and self.stage_id == cancelled
+
+    def _pan_sync_stock(self, changed=None):
+        """Bring Inventory to what is on the order. A Done order took its
+        materials, a cancelled one nothing. Of an open one that was Done before
+        only what is taken off it (``changed`` products) comes back now."""
         if self.env.get("stock.picking") is None:
             return
         for order in self.sudo():
-            if order.is_closed and order.stage_id.is_invoiceable:
-                order._pan_deliver_materials()
+            used = order._pan_parts(
+                [(m.product_id, m.quantity) for m in order.pan_material_ids]
+            )
+            before = order._pan_parts([(product, 1) for product in changed or ()])
+            done = order._pan_is_done()
+            if done:
+                wanted = dict.fromkeys(before, 0) | used
+            elif order._pan_is_cancelled():
+                wanted = dict.fromkeys([*used, *before], 0)
+            else:
+                wanted = {product: used.get(product, 0) for product in before}
+            if wanted:
+                order._pan_move_to(wanted, only_less=not done)
+
+    def _pan_parts(self, products):
+        """What leaves the stock per product: of a kit its parts, which is how
+        Manufacturing delivers it."""
+        parts = defaultdict(float)
+        bom = self.env.get("mrp.bom")
+        for product, count in products:
+            kit = None
+            if bom is not None:
+                kit = bom._bom_find(
+                    product, company_id=self.company_id.id, bom_type="phantom"
+                )[product]
+            if kit:
+                times = product.uom_id._compute_quantity(count, kit.product_uom_id)
+                _kits, lines = kit.explode(product, times / kit.product_qty)
+                for line, values in lines:
+                    unit = line.product_id.uom_id
+                    parts[line.product_id] += line.product_uom_id._compute_quantity(
+                        values["qty"], unit
+                    )
+            else:
+                parts[product] += count
+        return {p: count for p, count in parts.items() if p.type == "consu"}
+
+    def _pan_stock_moves(self):
+        """Of the deliveries made here, what was left of them and what came back."""
+        Picking = self.env["stock.picking"]
+        found = new = Picking.browse(self.pan_delivery_ids or []).exists()
+        while new:
+            new = Picking.search(
+                ["|", ("backorder_id", "in", new.ids), ("return_id", "in", new.ids)]
+            )
+            new -= found
+            found |= new
+        return found.move_ids.filtered(lambda move: move.state != "cancel")
+
+    def _pan_count_out(self, move):
+        """How many this move takes out of the company's stock, done or still
+        to do. Less than zero for a return."""
+        inside = move.location_id.usage == "internal"
+        if inside == (move.location_dest_id.usage == "internal"):
+            return 0
+        count = move.product_qty
+        if move.state == "done":
+            unit = move.product_id.uom_id
+            count = move.product_uom._compute_quantity(move.quantity, unit)
+        return count if inside else -count
+
+    def _pan_move_to(self, wanted, only_less):
+        """Deliver or take back until ``wanted`` of each product is out."""
+        self.ensure_one()
+        moves = self._pan_stock_moves()
+        out, back = {}, {}
+        for product, count in wanted.items():
+            unit = product.uom_id
+            mine = moves.filtered(lambda m, p=product: m.product_id == p)
+            change = count - sum(map(self._pan_count_out, mine))
+            more = unit.compare(change, 0)
+            if not more or (more > 0 and only_less):
+                continue
+            # What still waits the other way is lowered first.
+            waiting = mine.filtered(
+                lambda m, more=more: (
+                    m.state != "done" and self._pan_count_out(m) * more < 0
+                )
+            )
+            left = self._pan_lower(waiting.sorted("id", reverse=True), abs(change))
+            if unit.compare(left, 0) > 0:
+                (out if more > 0 else back)[product] = left
+        # A lot number to fill in holds up its own delivery only.
+        for tracked in (False, True):
+            self._pan_deliver(
+                {p: n for p, n in out.items() if (p.tracking != "none") == tracked}
+            )
+            self._pan_take_back(
+                {p: n for p, n in back.items() if (p.tracking != "none") == tracked},
+                moves,
+            )
+
+    def _pan_lower(self, moves, count):
+        """Take ``count`` off moves that are not done. What is left to move."""
+        for move in moves:
+            unit = move.product_id.uom_id
+            if unit.compare(count, 0) <= 0:
+                break
+            left = move.product_qty - count
+            if unit.compare(left, 0) > 0:
+                move.product_uom_qty = unit._compute_quantity(left, move.product_uom)
+                move._action_assign()
+                return 0
+            count -= move.product_qty
+            move._action_cancel()
+        return count
 
     def _pan_warehouse(self, company):
         users = self._pan_workers().user_ids
@@ -41,70 +169,94 @@ class FSMOrder(models.Model):
             [("company_id", "=", company.id)], limit=1
         )
 
-    def _pan_deliver_materials(self):
-        """What is on the order and not taken from stock yet goes out, and what
-        was taken and turned out not to be used comes back."""
-        self.ensure_one()
-        digits = self.env["decimal.precision"].precision_get("Product Unit")
-        out, back = {}, {}
-        for material in self.pan_material_ids:
-            left = material.quantity - material.delivered
-            sign = float_compare(left, 0, precision_digits=digits)
-            if material.product_id.type == "consu" and sign:
-                (out if sign > 0 else back)[material] = abs(left)
-        for materials, returned in ((out, False), (back, True)):
-            if materials:
-                self._pan_move_materials(materials, returned)
-
-    def _pan_move_materials(self, materials, returned):
+    def _pan_deliver(self, products):
         company = self.company_id
-        warehouse = self._pan_warehouse(company)
+        warehouse = self._pan_warehouse(company) if products else None
         if not warehouse:
             return
         customer = self.location_id.partner_id
-        stock = warehouse.lot_stock_id
-        there = customer.with_company(company).property_stock_customer
-        source, target = (there, stock) if returned else (stock, there)
-        kind = warehouse.in_type_id if returned else warehouse.out_type_id
+        source = warehouse.lot_stock_id
+        target = customer.with_company(company).property_stock_customer
         moves = [
-            Command.create(
-                {
-                    "product_id": material.product_id.id,
-                    "product_uom_qty": count,
-                    "product_uom": material.product_id.uom_id.id,
-                    "location_id": source.id,
-                    "location_dest_id": target.id,
-                }
-            )
-            for material, count in materials.items()
+            {
+                "product_id": product.id,
+                "product_uom_qty": count,
+                "product_uom": product.uom_id.id,
+                "location_id": source.id,
+                "location_dest_id": target.id,
+            }
+            for product, count in products.items()
         ]
+        picking = self._pan_make_picking(warehouse.out_type_id, moves)
+        self.pan_delivery_ids = [*(self.pan_delivery_ids or []), picking.id]
+
+    def _pan_take_back(self, products, moves):
+        """A return of the delivery it left with, to the place it came from."""
+        returns = defaultdict(list)
+        for product, count in products.items():
+            unit = product.uom_id
+            sent = moves.filtered(
+                lambda m, p=product: (
+                    m.product_id == p
+                    and m.state == "done"
+                    and self._pan_count_out(m) > 0
+                )
+            )
+            for move in sent.sorted("id", reverse=True):
+                came = moves.filtered(
+                    lambda m, sent=move: m.origin_returned_move_id == sent
+                )
+                free = self._pan_count_out(move) + sum(map(self._pan_count_out, came))
+                for line in move.move_line_ids:
+                    held = line.product_uom_id._compute_quantity(line.quantity, unit)
+                    take = min(count, free, held)
+                    if unit.compare(take, 0) <= 0:
+                        continue
+                    returns[move.picking_id].append(
+                        {
+                            "product_id": product.id,
+                            "product_uom_qty": take,
+                            "product_uom": unit.id,
+                            "location_id": move.location_dest_id.id,
+                            "location_dest_id": line.location_id.id,
+                            "origin_returned_move_id": move.id,
+                        }
+                    )
+                    count, free = count - take, free - take
+        for picking, lines in returns.items():
+            kind = picking.picking_type_id
+            self._pan_make_picking(
+                kind.return_picking_type_id or kind, lines, return_id=picking.id
+            )
+
+    def _pan_make_picking(self, kind, moves, **vals):
+        company = self.company_id
         picking = (
             self.env["stock.picking"]
             .with_company(company)
             .create(
                 {
                     "picking_type_id": kind.id,
-                    "partner_id": customer.id,
+                    "partner_id": self.location_id.partner_id.id,
                     "origin": self.name,
-                    "location_id": source.id,
-                    "location_dest_id": target.id,
-                    "move_ids": moves,
+                    "location_id": moves[0]["location_id"],
+                    "location_dest_id": moves[0]["location_dest_id"],
+                    "move_ids": [Command.create(move) for move in moves],
+                    **vals,
                 }
             )
         )
-        for material in materials:
-            material.delivered = material.quantity
         picking.action_confirm()
-        if any(material.product_id.tracking != "none" for material in materials):
+        if any(m.product_id.tracking != "none" for m in picking.move_ids):
             # Which serial number it was, the office fills in.
-            self.message_post(
-                body=self.env._(
-                    "%s waits for the lot or serial numbers.", picking.name
-                ),
-                subtype_xmlid="mail.mt_note",
+            self._pan_note(
+                self.env._("%s waits for the lot or serial numbers.", picking.name)
             )
-            return
+            return picking
         for move in picking.move_ids:
             move.quantity = move.product_uom_qty
+            # Not where a putaway rule would have it.
+            move.move_line_ids.location_dest_id = move.location_dest_id
             move.picked = True
         picking.with_context(skip_sms=True, skip_backorder=True).button_validate()
+        return picking

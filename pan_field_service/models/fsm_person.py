@@ -68,6 +68,10 @@ class FSMPerson(models.Model):
         """The user who worked as this one cannot open the order any more to
         press Stop, nor start another: a running clock stops here."""
         clocks = self.env["pan.fsm.clock"].sudo()
+        if any(
+            p.partner_id.id != vals.get("partner_id", p.partner_id.id) for p in self
+        ):
+            self._pan_check_manager()  # it decides whose orders they are
         if "partner_id" in vals:
             clocks = clocks.search(
                 [

@@ -77,7 +77,7 @@ class FSMOrder(models.Model):
             )
         )
         if new and scheduled and loose:
-            loose.write({"stage_id": new.id})
+            loose.sudo().write({"stage_id": new.id})
 
     def _pan_workers(self):
         """The contacts of who is on the order."""
@@ -180,31 +180,48 @@ class FSMOrder(models.Model):
                 )
         return lines
 
-    def _pan_days_off(self):
-        """That somebody is off, not why: that is between them and HR."""
+    def _pan_leaves(self):
+        """The days off that touch the plan, of the company and of people."""
         self.ensure_one()
         start, end = self.scheduled_date_start, self._pan_plan_end()
-        leaves = (
+        before = Domain("date_from", "<", end)
+        if start == end:
+            before = Domain("date_from", "<=", start)
+        return (
             self.env["resource.calendar.leaves"]
             .sudo()
             .search(
-                Domain("date_from", "<=", end)
+                before
                 & Domain("date_to", ">", start)
                 & Domain("company_id", "in", (self.company_id.id, False))
             )
         )
+
+    def _pan_holidays(self, leaves):
+        """Those of everybody who works on it: a day off of another working
+        schedule is not theirs."""
+        workers = self.person_id | self.person_ids
+        calendars = workers.calendar_id
+        if not workers or workers.filtered(lambda w: not w.calendar_id):
+            calendars |= self.company_id.resource_calendar_id
+        return leaves.filtered(
+            lambda leave: (
+                not leave.resource_id
+                and (not leave.calendar_id or leave.calendar_id in calendars)
+            )
+        )
+
+    def _pan_days_off(self):
+        """That somebody is off, not why: that is between them and HR."""
+        self.ensure_one()
+        leaves = self._pan_leaves()
         lines = []
+        start = self.scheduled_date_start
         day = format_date(self.env, fields.Date.context_today(self, start))
-        for leave in leaves.filtered(lambda leave: not leave.resource_id):
-            calendars = (self.person_id | self.person_ids).calendar_id
-            if not leave.calendar_id or leave.calendar_id in (
-                calendars or self.company_id.resource_calendar_id
-            ):
-                lines.append(
-                    self.env._(
-                        "%(day)s is a day off: %(name)s.", day=day, name=leave.name
-                    )
-                )
+        for leave in self._pan_holidays(leaves):
+            lines.append(
+                self.env._("%(day)s is a day off: %(name)s.", day=day, name=leave.name)
+            )
         for worker in self.person_id | self.person_ids:
             users = worker.sudo().partner_id.user_ids
             if users & leaves.resource_id.user_id:
@@ -215,26 +232,24 @@ class FSMOrder(models.Model):
                 )
         return lines
 
-    @api.constrains("scheduled_date_start", "company_id")
+    @api.constrains(
+        "scheduled_date_start",
+        "scheduled_date_end",
+        "company_id",
+        "person_id",
+        "person_ids",
+    )
     def _check_scheduled_date_calendar_leaves(self):
         """OCA refuses a plan with anybody's day off in it, in any company. A
         holiday of the company is refused; of a person the form warns."""
         for order in self:
             if (
-                not order.scheduled_date_start
+                order.is_closed
+                or not order.scheduled_date_start
                 or order.company_id.fsm_order_allow_schedule_on_leave
             ):
                 continue
-            holidays = (
-                self.env["resource.calendar.leaves"]
-                .sudo()
-                .search(
-                    Domain("resource_id", "=", False)
-                    & Domain("company_id", "in", (order.company_id.id, False))
-                    & Domain("date_from", ">=", order.scheduled_date_start)
-                    & Domain("date_to", "<=", order.scheduled_date_end)
-                )
-            )
+            holidays = order._pan_holidays(order._pan_leaves())
             if holidays:
                 raise ValidationError(
                     self.env._(

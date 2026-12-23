@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 
 class PanFsmFinish(models.TransientModel):
     """The question Stop or Finish has to ask: when a clock that ran through
-    the night was meant to stop, or why nobody signed."""
+    the night was meant to stop, why nobody signed, or why it can't be done."""
 
     _name = "pan.fsm.finish"
     _description = "Stop or finish a work order"
@@ -14,10 +14,32 @@ class PanFsmFinish(models.TransientModel):
     order_id = fields.Many2one("fsm.order", required=True, ondelete="cascade")
     finish = fields.Boolean()
     unsigned = fields.Boolean()
+    cant_do = fields.Boolean()
     started_at = fields.Datetime(compute="_compute_started_at")
     ask_stop = fields.Boolean(compute="_compute_started_at")
     stopped_at = fields.Datetime(string="When did you stop?")
-    reason = fields.Char(string="Why is there no signature?")
+    reason = fields.Char(string="Why?")
+
+    # A question about an order is for who works on that order.
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        asked = super().create(vals_list)
+        asked.order_id.check_access("write")
+        return asked
+
+    def write(self, vals):
+        res = super().write(vals)
+        self.order_id.check_access("write")
+        return res
+
+    def read(self, fields=None, load="_classic_read"):
+        self.order_id.check_access("read")
+        return super().read(fields, load)
+
+    def web_read(self, specification):
+        self.order_id.check_access("read")
+        return super().web_read(specification)
 
     def _pan_own_clock(self):
         clocks = self.order_id.sudo().pan_clock_ids
@@ -46,6 +68,8 @@ class PanFsmFinish(models.TransientModel):
             order._pan_stop_clocks(clock, at=self.stopped_at)
         elif clock and not self.finish:
             order._pan_stop_clocks(clock)
+        if self.cant_do:
+            return order._pan_cant_do(self.reason)
         if not self.finish:
             return {"type": "ir.actions.act_window_close"}
         if self.unsigned:

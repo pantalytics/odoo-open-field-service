@@ -25,12 +25,35 @@ class PanFsmPhoto(models.Model):
     def create(self, vals_list):
         photos = super().create(vals_list)
         photos.order_id._pan_check_not_signed_off()
+        for photo in photos:
+            photo._pan_note_on(photo.order_id, "", photo._pan_text())
         return photos
 
     def write(self, vals):
-        self.order_id._pan_check_not_signed_off()
-        return super().write(vals)
+        self.sudo().order_id.with_env(self.env)._pan_check_not_signed_off()
+        before = [(photo, photo.order_id, photo._pan_text()) for photo in self]
+        res = super().write(vals)
+        # On the order it went to as well.
+        self.sudo().order_id.with_env(self.env)._pan_check_not_signed_off()
+        for photo, order, old in before:
+            new = photo._pan_text()
+            if order != photo.order_id:
+                photo._pan_note_on(order, old, "")
+                photo._pan_note_on(photo.order_id, "", new)
+            elif "image_1920" in vals:
+                photo._pan_note_on(order, old, self.env._("%s, another photo", new))
+            else:
+                photo._pan_note_on(order, old, new)
+        return res
 
     def unlink(self):
-        self.order_id._pan_check_not_signed_off()
+        self.sudo().order_id.with_env(self.env)._pan_check_not_signed_off()
+        for photo in self:
+            photo._pan_note_on(photo.order_id, photo._pan_text(), "")
         return super().unlink()
+
+    def _pan_text(self):
+        return self.name or self.env._("without a caption")
+
+    def _pan_note_on(self, order, old, new):
+        order._pan_note_changes([(self.env._("Photo"), old, new)])
