@@ -29,6 +29,12 @@ class TestHelpdeskSeam(FieldServiceCase):
         # Asked again, the action is not made twice.
         self.assertEqual(self.env["fsm.order"]._pan_sync_helpdesk_action(), action)
 
+        # Deleted, it stays away.
+        copy = action.copy()
+        action.unlink()
+        self.assertFalse(self.env["fsm.order"]._pan_sync_helpdesk_action())
+        action = copy
+
         ticket = Ticket.create(
             {
                 "name": "Pump leaks",
@@ -41,14 +47,19 @@ class TestHelpdeskSeam(FieldServiceCase):
         ).run()
         order = self.env["fsm.order"].browse(result["res_id"])
         self.assertEqual(order.location_id, self.location)
-        self.assertIn("Pump leaks", order.description)
+        self.assertEqual(order.pan_title, "Pump leaks")
+        self.assertIn("Water under the pump", order.description)
         self.assertEqual(
             (order.pan_source_model, order.pan_source_id),
             ("helpdesk.ticket", ticket.id),
         )
         self.assertIn(order.name, ticket.message_ids[:1].body)
 
-        nobody = self.env["res.partner"].create({"name": "No Location"})
-        ticket.partner_id = nobody
-        with self.assertRaisesRegex(UserError, "no service location"):
+        # A customer without a service location gets one.
+        ticket.partner_id = self.env["res.partner"].create({"name": "No Location"})
+        result = self.env["fsm.order"].pan_create_from_tickets(ticket)
+        order = self.env["fsm.order"].browse(result["res_id"])
+        self.assertEqual(order.location_id.partner_id, ticket.partner_id)
+        ticket.partner_id = False
+        with self.assertRaisesRegex(UserError, "Set the customer"):
             self.env["fsm.order"].pan_create_from_tickets(ticket)

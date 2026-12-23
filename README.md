@@ -33,47 +33,108 @@ Added here:
   Service, and a **Technician** group: a technician sees and changes only
   the orders they are on (as the assigned worker or one of the workers).
   A New order that gets a worker and a planned start moves to Scheduled.
+  The stages are for every company; a company without a team gets one with
+  its first order. A company that had order stages of its own before goes on
+  starting its orders in those, and its board shows a shared stage only when
+  an order is in it. An order never starts in a closed stage: with New
+  archived it starts in the first open stage.
+- **A worker with a login.** The worker form (Master Data, Workers) has a
+  User. It makes the user's own contact the worker, gives the Technician
+  right when they have no field service right yet, and opens My work today
+  when they sign in.
 - **My work today.** A menu (My Work, and Field Service, Operations) that
   opens the technician's own orders planned for today in their time zone,
-  plus any order they are still working on. A card per order: time,
-  customer, address, stage, and Working now while the clock runs.
-- **The order on a phone.** Big Start, Stop and Finish buttons, the
+  plus any order they started and did not finish. A card per order: time,
+  customer, address, stage, and Working now while the clock runs. **All my
+  work** next to it is every open order they are on, late and future ones.
+- **The order on a phone.** Big Start and Stop buttons, Finish below the
+  signature, the
   customer's phone as a tap-to-call link, the address with an Open the
   route link (a plain maps URL, no API key), the request, work notes,
   photos as a gallery, and the signature pad.
-- **Start and Stop.** Start sets the actual start and moves the order to In
+- **Start and Stop.** One order at a time. Start sets the actual start and moves the order to In
   progress; Stop records the end and adds the time to Time worked, so a
   break in between does not count. Only Start and Stop set the time: a
   technician cannot write hours onto an order, and an order closed any
   other way (OCA's Complete, Cancel, a drag on the kanban) stops a running
-  clock first. With `hr_timesheet` installed, every
+  clock first. So does giving a running order to somebody else, or the worker
+  another user: the time so
+  far is of the one who started it. With `hr_timesheet` installed, every
   Stop also writes a timesheet line for the technician's employee, on the
   order's project (OCA `fieldservice_project`) or a Field Service project
-  made the first time it is needed. Without `hr_timesheet` nothing changes.
+  made the first time it is needed, so Start asks for that employee.
+  Without `hr_timesheet` nothing changes.
+- **One number to correct.** Time worked and the timesheet lines of Start and
+  Stop are the same hours. Correct or delete a line in Timesheets and Time
+  worked on the order follows; correct Time worked on the order (Execution, a
+  dispatcher) and its timesheet line follows. An order with several lines is
+  corrected in Timesheets, where you see whose hours they are. So who may
+  change a timesheet line changes what is billed.
 - **Finish.** Needs the customer's signature and name. Stops a running
   clock, closes the order (Done), renders the work order report (what was
   asked, what was done, the time, the photos, the signature) and posts it
   on the order to the customer's address, so the customer gets it by mail.
   A customer without an email address gets nothing, and the order says so.
-- **Create invoice.** On a Done order, for the hours worked, with the
-  product Field service work (set its price to your hourly rate). The
+- **Create invoice.** Every hour worked, as last corrected, is billed once: on
+  the sales order its timesheet line is on (`sale_timesheet`), or else by
+  Create invoice, which offers what is not on an invoice yet. So a Done order
+  offers its extra hours after it was reopened, and hours that came back with
+  a credit note. A draft invoice counts, a draft credit note not yet; a credit
+  note at a lower price is a discount and gives no hours back. Hours that are
+  on such an invoice cannot go on a sales order until it is credited, and
+  hours corrected down after their invoice take a credit note, which you make.
+  To bill less than was worked, change the price or the discount, not the
+  quantity: the rest of the hours would be offered again. It uses the
+  product Field service work (the first time it asks for your hourly rate),
+  to the customer's invoice address. The
   invoice lines are linked through `fieldservice_account`, so the order's
   Invoices button and the invoice's Field Service button work as OCA built
-  them.
+  them. A field service user reads the invoice lines of work orders; other
+  journal items take a right in Invoicing.
+- **A work order from a contact.** Contacts, Actions, New work order opens
+  an order at that contact's address. OCA needs a service location for it;
+  it is made the first time, and the contact stays what it was. An order has
+  a Subject next to its number.
 - **A seam for a helpdesk.** When `helpdesk.ticket` exists (OCA
   `helpdesk_mgmt`, which Helpdesk Pro builds on), a ticket gets the action
   Create work order: an order at the customer's service location with the
-  ticket's title and description. No dependency on a helpdesk. With OCA
+  ticket's title and description. A customer without a location gets one. No dependency on a helpdesk. With OCA
   `helpdesk_mgmt_fieldservice` installed the order is also linked to the
   ticket through its `ticket_id`.
+
+## Updating from 19.0.1.4.0 or before
+
+The update makes the stages everybody's in a database where another company
+had its own, and links credit notes to the orders of their invoices. Where
+Time worked and the timesheet lines of Start and Stop differ, it takes the
+corrected line when it is certain that one was corrected, and otherwise
+changes nothing; both ways the order gets a note with the two numbers. When
+more is billed than was worked, the note names the invoices. Look for those
+notes before you invoice.
+
+## What Create invoice does not see
+
+- An invoice you cancel, replace by a new one and then set back to draft bills
+  its hours twice, also when the hours went to a sales order in between.
+- An invoice line you delete and type again by hand loses its link to the
+  order, and its hours are offered again.
+- Hours typed by hand on an order without a clock and also in Timesheets on a
+  project with a sales order are billed in both.
+- Hours corrected down after they were invoiced need a credit note, which you
+  make.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `pan_field_service/models/fsm_order.py` | Customer, phone and route; Scheduled; My work today; Create invoice |
+| `pan_field_service/models/fsm_order.py` | Customer, phone and route; the stage an order starts in; Scheduled; My work today |
 | `pan_field_service/models/fsm_order_timer.py` | Start, Stop, Time worked and the timesheet line |
+| `pan_field_service/models/account_analytic_line.py` | A corrected timesheet line, and hours that are invoiced already |
+| `pan_field_service/models/fsm_order_invoice.py` | Create invoice: what is left to bill |
+| `pan_field_service/models/account_move_line.py` | Credit notes belong to the order too; what counts as hours |
 | `pan_field_service/models/fsm_order_finish.py` | Finish and the report mail |
+| `pan_field_service/models/fsm_person.py` | The User of a worker |
+| `pan_field_service/models/fsm_stage.py` | The stages and the team, set up once at install |
 | `pan_field_service/models/fsm_order_helpdesk.py` | The helpdesk seam |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
 | `pan_field_service/views/fsm_order_views.xml` | The phone kanban and form, the office form additions |
@@ -88,24 +149,53 @@ OCA_FIELD_SERVICE=/path/to/field-service OCA_HELPDESK=/path/to/helpdesk \
   ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python tools/ci_test.sh
 ```
 
-Two fresh databases: one with only this module and its dependencies (with
-OCA fieldservice's own tests), one with `hr_timesheet` and OCA
-`helpdesk_mgmt` added, so the timesheet line and the helpdesk action are
-tested both ways.
+Three databases: one with only this module and its dependencies (with
+OCA fieldservice's own tests), one with `hr_timesheet`,
+`sale_timesheet` and OCA `helpdesk_mgmt` and `fieldservice_project` added, so
+the timesheet line, hours on a sales order and the helpdesk action are tested
+both ways, and one where the module comes in over a Field Service in use, a
+manager deletes everything the setup made, and an update follows: it does not
+stop, brings nothing back and mails nobody. Last run against OCA/field-service
+`a24a071f`.
+
+## Not there yet
+
+What Odoo Enterprise's Field Service has and this does not:
+
+- Worksheet templates: your own form per kind of work. Here a technician
+  writes what was done, with photos.
+- A Gantt chart of who is where, and a route on a map. There is a calendar,
+  and OCA has `fieldservice_route` and `fieldservice_timeline`.
+- Products used on site added from the phone and invoiced with the hours.
+  OCA `fieldservice_stock` and `fieldservice_sale` cover parts of it in the
+  office. A sales order line makes a work order with `fieldservice_sale`.
+- Working without a connection.
+- A text message to the customer when the technician is on the way.
+- A clock per technician: an order has one, whoever starts it.
+- A message to the technician when an order is planned for them.
+- Other languages than English. Dates on the report are in the customer's.
+
+## Known in OCA fieldservice
+
+- A plan with somebody's day off in it is refused ("... is a holiday"), whoever
+  that day off belongs to. Settings, Field Service, Allow FSM Orders to be
+  scheduled during holidays switches it off.
+- It asks for its stages New, Completed and Cancelled by name, and an update
+  makes one that is gone again. So those three are archived here, not deleted.
 
 ## What the tests do not cover
 
 - The PDF itself. In test mode Odoo renders reports as HTML (no
   wkhtmltopdf on the test image), so the tests check that Finish attaches
-  the report and mails it, not how the PDF with photos and signature looks.
-- The timesheet line on the order's own project with OCA
-  `fieldservice_project`, and the `ticket_id` link with OCA
-  `helpdesk_mgmt_fieldservice`. Neither module is installed in the CI
-  databases; the tests cover the Field Service project and the plain
-  helpdesk seam.
+  the report and mails it, not how the PDF looks. Looked at by hand, with
+  one and four photos and a signature.
+- The `ticket_id` link with OCA `helpdesk_mgmt_fieldservice`, which is not
+  installed in the CI databases; the tests cover the plain helpdesk seam.
 
 ## Licence
 
 LGPL-3.0 (see LICENSE). OCA's field service modules are AGPL-3.0 and are
 used as dependencies, never copied. Nothing here is taken from Odoo
 Enterprise.
+
+Written by Rutger's AI agent (Pantalytics), not reviewed by a human.

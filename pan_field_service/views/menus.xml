@@ -4,7 +4,7 @@
         id="menu_my_work_root"
         name="My Work"
         sequence="9"
-        web_icon="fieldservice,static/description/icon.png"
+        web_icon="pan_field_service,static/description/icon.png"
         groups="group_technician,fieldservice.group_fsm_user_own"
     />
     <menuitem
@@ -13,6 +13,13 @@
         parent="menu_my_work_root"
         action="action_my_work_today"
         sequence="10"
+    />
+    <menuitem
+        id="menu_my_work"
+        name="All my work"
+        parent="menu_my_work_root"
+        action="action_my_work"
+        sequence="20"
     />
     <menuitem
         id="menu_fsm_my_work_today"

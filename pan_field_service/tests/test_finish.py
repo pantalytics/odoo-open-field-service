@@ -2,6 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import datetime
 
+from lxml import etree
+
 from odoo.exceptions import UserError
 
 from .common import PNG, FieldServiceCase
@@ -81,6 +83,19 @@ class TestFinish(FieldServiceCase):
         ):
             self.assertIn(text, html)
         self.assertIn("o_pan_signature", html)
+
+    def test_report_shows_every_photo(self):
+        """Three a row: wkhtmltopdf does not wrap, the fourth fell off the page."""
+        order = self.order(person=self.tech)
+        order.pan_photo_ids = [
+            (0, 0, {"name": f"Photo {i}", "image_1920": PNG}) for i in range(4)
+        ]
+        html, _ = self.env["ir.actions.report"]._render_qweb_html(
+            "pan_field_service.action_report_work_order", order.ids
+        )
+        gallery = etree.HTML(html).xpath("//div[contains(@class, 'o_pan_photos')]")[0]
+        rows = [len(row.xpath("./div")) for row in gallery.xpath("./div")]
+        self.assertEqual(rows, [3, 1])
 
     def test_customer_without_email_is_told(self):
         self.customer.email = False

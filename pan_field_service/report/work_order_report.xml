@@ -32,20 +32,21 @@
                     </tr>
                     <tr t-if="doc.date_start">
                         <th>Started</th>
-                        <td><span t-field="doc.date_start" /></td>
+                        <td><span t-field="doc.date_start" t-options="{'hide_seconds': True}" /></td>
                     </tr>
                     <tr t-if="doc.date_end">
                         <th>Finished</th>
-                        <td><span t-field="doc.date_end" /></td>
+                        <td><span t-field="doc.date_end" t-options="{'hide_seconds': True}" /></td>
                     </tr>
                     <tr>
                         <th>Time worked</th>
                         <td><span t-field="doc.pan_duration" t-options="{'widget': 'float_time'}" /></td>
                     </tr>
                 </table>
-                <div t-if="not is_html_empty(doc.description)">
+                <div t-if="doc.pan_title or not is_html_empty(doc.description)">
                     <h4>The request</h4>
-                    <div t-field="doc.description" />
+                    <strong t-if="doc.pan_title" t-field="doc.pan_title" />
+                    <div t-if="doc.description" t-field="doc.description" />
                 </div>
                 <div t-if="not is_html_empty(doc.resolution)" class="o_pan_work_done">
                     <h4>What was done</h4>
@@ -53,9 +54,11 @@
                 </div>
                 <div t-if="doc.pan_photo_ids" class="o_pan_photos">
                     <h4>Photos</h4>
-                    <div class="row">
-                        <div t-foreach="doc.pan_photo_ids" t-as="photo" class="col-4 mb-3">
-                            <img t-att-src="image_data_uri(photo.image_1024)" style="max-width: 100%;" />
+                    <!-- Three a row, in rows of their own: wkhtmltopdf does not
+                         wrap, so a fourth photo would fall off the page. -->
+                    <div t-foreach="range(0, len(doc.pan_photo_ids), 3)" t-as="first" class="row" style="page-break-inside: avoid;">
+                        <div t-foreach="doc.pan_photo_ids[first:first + 3]" t-as="photo" class="col-4 mb-3">
+                            <img t-att-src="image_data_uri(photo.image_1024)" style="max-width: 100%; max-height: 8cm;" />
                             <div t-if="photo.name" class="small" t-field="photo.name" />
                         </div>
                     </div>
@@ -64,8 +67,7 @@
                     <h4>Signed for the customer</h4>
                     <img t-att-src="image_data_uri(doc.signature)" style="max-height: 4cm; max-width: 8cm;" />
                     <p>
-                        <span t-field="doc.signed_by" />
-                        <t t-if="doc.signed_on">, <span t-field="doc.signed_on" /></t>
+                        <span t-field="doc.signed_by" /><t t-if="doc.signed_on">, <span t-field="doc.signed_on" t-options="{'hide_seconds': True}" /></t>
                     </p>
                 </div>
             </div>
@@ -75,7 +77,9 @@
     <template id="report_work_order">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-call="pan_field_service.report_work_order_document" />
+                <!-- The customer reads it: their language and way to write a date. -->
+                <t t-set="doc" t-value="doc.with_context(lang=doc.location_id.owner_id.lang)" />
+                <t t-call="pan_field_service.report_work_order_document" t-lang="doc.location_id.owner_id.lang" />
             </t>
         </t>
     </template>

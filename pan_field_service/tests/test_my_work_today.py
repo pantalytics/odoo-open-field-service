@@ -30,10 +30,41 @@ class TestMyWorkToday(FieldServiceCase):
 
     def test_order_still_running_from_yesterday_stays(self):
         order = self.order(person=self.tech, start="2026-12-09 15:00:00")
+        if "project_id" in self.env["account.analytic.line"]._fields:
+            self.env["hr.employee"].create(
+                {"name": "Tess", "user_id": self.tech_user.id}
+            )
         with self.at("2026-12-09 15:00:00"):
             self.as_tech(order).pan_action_start()
         with self.at("2026-12-10 07:00:00"):
             self.assertIn(order, self.visible_today(self.tech_user))
+
+    def test_started_and_not_finished_stays(self):
+        order = self.order(person=self.tech, start="2026-12-09 15:00:00")
+        if "project_id" in self.env["account.analytic.line"]._fields:
+            self.env["hr.employee"].create(
+                {"name": "Tess", "user_id": self.tech_user.id}
+            )
+        with self.at("2026-12-09 15:00:00"):
+            self.as_tech(order).pan_action_start()
+        with self.at("2026-12-09 16:00:00"):
+            self.as_tech(order).pan_action_stop()
+        with self.at("2026-12-10 07:00:00"):
+            self.assertIn(order, self.visible_today(self.tech_user))
+        order.action_cancel()
+        with self.at("2026-12-10 07:00:00"):
+            self.assertNotIn(order, self.visible_today(self.tech_user))
+
+    def test_all_my_work_is_every_open_order(self):
+        late = self.order(person=self.tech, start="2026-12-01 09:00:00")
+        unplanned = self.order(person=self.tech, start=False)
+        ahead = self.order(person=self.tech, start="2026-12-24 09:00:00")
+        self.order(person=self.other)
+        self.order(person=self.tech).action_cancel()
+        Order = self.env["fsm.order"].with_user(self.tech_user)
+        self.assertEqual(
+            Order.search(Order.pan_action_my_work()["domain"]), late | unplanned | ahead
+        )
 
     def test_action_opens_the_phone_views(self):
         action = (

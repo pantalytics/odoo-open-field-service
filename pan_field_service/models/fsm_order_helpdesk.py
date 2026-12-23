@@ -1,7 +1,5 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from markupsafe import Markup
-
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -39,10 +37,15 @@ class FSMOrder(models.Model):
     def _pan_sync_helpdesk_action(self):
         if self.env.get("helpdesk.ticket") is None:
             return False
-        action = self.env.ref(HELPDESK_ACTION, raise_if_not_found=False)
-        if action:
-            return action
         ticket_model = self.env["ir.model"]._get("helpdesk.ticket")
+        # Made once per installation of the helpdesk: deleted stays deleted.
+        params = self.env["ir.config_parameter"].sudo()
+        made = params.get_param(HELPDESK_ACTION) == str(ticket_model.id)
+        action = self.env.ref(HELPDESK_ACTION, raise_if_not_found=False)
+        if not made:
+            params.set_param(HELPDESK_ACTION, ticket_model.id)
+        if action or made:
+            return action
         action = (
             self.env["ir.actions.server"]
             .sudo()
@@ -76,22 +79,10 @@ class FSMOrder(models.Model):
                         "Set the customer on ticket %s first.", ticket.display_name
                     )
                 )
-            location = self.env["fsm.location"].search(
-                ["|", ("owner_id", "=", customer.id), ("partner_id", "=", customer.id)],
-                order="id",
-                limit=1,
-            )
-            if not location:
-                raise UserError(
-                    self.env._(
-                        "%s has no service location yet. Add one in Field Service, Master Data, Locations.",
-                        customer.display_name,
-                    )
-                )
             vals = {
-                "location_id": location.id,
-                "description": Markup("<p><b>%s</b></p>%s")
-                % (ticket.name, ticket.description or ""),
+                "location_id": self.env["fsm.location"]._pan_for_partner(customer).id,
+                "pan_title": ticket.name,
+                "description": ticket.description,
                 "pan_source_model": ticket._name,
                 "pan_source_id": ticket.id,
             }

@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Install pan_field_service in fresh databases and run its tests, together
-# with the tests of the OCA modules it builds on. Two databases:
+# with the tests of the OCA modules it builds on. Three databases:
 #   alone: pan_field_service and what it depends on, nothing else
-#   with:  the same plus hr_timesheet and OCA helpdesk_mgmt, so the
-#          timesheet line and the helpdesk seam are tested both ways.
+#   with:  the same plus hr_timesheet, sale_timesheet, OCA helpdesk_mgmt and
+#          fieldservice_project, so the timesheet line, hours on a sales order and the
+#          helpdesk seam are tested both ways.
+#   update: comes into a database with Field Service in use, a manager deletes all the
+#          setup made, and an update neither stops nor brings any of it back.
 #
 # Default: the official Odoo image, Docker only (CI and laptops).
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead,
@@ -12,7 +15,7 @@
 # OCA_FIELD_SERVICE / OCA_HELPDESK: checkouts to use instead of cloning.
 # OCA_REF: the branch to clone (default the series).
 # ODOO_IMAGE / PG_IMAGE override the images (e.g. a registry mirror).
-# MODES: which databases to run (default "alone with").
+# MODES: which databases to run (default "alone with update").
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 series="$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('$here/pan_field_service/__manifest__.py').read())['version'].split('.')[:2]))")"
@@ -69,16 +72,48 @@ run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must repor
   [[ "$summary" =~ \ 0\ failed,\ 0\ error ]] || exit 1
   [[ ! "$summary" =~ of\ 0\ tests ]] || { echo "Zero tests ran."; exit 1; }
   grep -q "pan_field_service.tests" "$log" || { echo "pan_field_service's own tests did not run."; exit 1; }
-  for b in timesheets helpdesk; do
+  for b in timesheets helpdesk sales; do
     grep -q "pan_field_service branch: $b $branch" "$log" || { echo "The $b tests did not run with $b $branch."; exit 1; }
   done
   echo "$mode: $summary" >> "$work/summaries"
 }
 
-for mode in ${MODES:-alone with}; do
+step() {  # step <db> <odoo arguments...>: one Odoo run that has to end well, stdin for a shell
+  local db="$1"; shift
+  if [[ -n "${ODOO_SRC:-}" ]]; then
+    "${ODOO_PYTHON:-python3}" "$ODOO_SRC/odoo-bin" "$@" -d "$db" --no-http --log-level=warn \
+      --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
+      --addons-path="$ODOO_SRC/addons,$fsm,$hd,$here"
+  else
+    docker run --rm -i --network "$net" -v "$here:/mnt/extra-addons:ro" -v "$fsm:/mnt/fsm:ro" -v "$hd:/mnt/hd:ro" \
+      -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "${ODOO_IMAGE:-odoo:$series}" \
+      odoo "$@" -d "$db" --no-http --log-level=warn \
+      --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/fsm,/mnt/hd,/mnt/extra-addons
+  fi 2>&1 | tee -a "$work/update.log"
+}
+
+update() {  # Field Service in use, then this module, then everything of it deleted, then an update
+  local db="fsm_ci_update_$$"
+  echo "=== update"
+  step "$db" -i fieldservice,fieldservice_account --stop-after-init </dev/null
+  step "$db" shell < "$here/tools/update_before.py"
+  step "$db" -i pan_field_service --stop-after-init </dev/null
+  step "$db" shell < "$here/tools/update_delete.py"
+  step "$db" -u pan_field_service --stop-after-init </dev/null
+  step "$db" shell < "$here/tools/update_after.py"
+  [[ -z "${ODOO_SRC:-}" ]] || PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
+  for s in before delete after; do
+    grep -q "^CI $s: ok" "$work/update.log" || { echo "update: step $s failed"; exit 1; }
+  done
+  ! grep -E " (ERROR|CRITICAL) " "$work/update.log" || { echo "update: errors in the log"; exit 1; }
+  echo "update: ok" >> "$work/summaries"
+}
+
+for mode in ${MODES:-alone with update}; do
   case "$mode" in
     alone) run alone pan_field_service "/pan_field_service,/fieldservice" off ;;
-    with) run with pan_field_service,hr_timesheet,helpdesk_mgmt "/pan_field_service" on ;;
+    with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet "/pan_field_service" on ;;
+    update) update ;;
     *) echo "Unknown mode $mode"; exit 1 ;;
   esac
 done
