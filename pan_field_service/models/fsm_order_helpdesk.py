@@ -90,7 +90,7 @@ class FSMOrder(models.Model):
                 vals["ticket_id"] = ticket.id
             order = self.create(vals)
             ticket.message_post(
-                body=self.env._("Work order %s created.", order.name),
+                body=self.env._("Work order %s created.", order._get_html_link()),
                 message_type="comment",
                 subtype_xmlid="mail.mt_note",
             )

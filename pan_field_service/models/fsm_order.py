@@ -163,6 +163,13 @@ class FSMOrder(models.Model):
             name = f"{first} {number}"
         return name
 
+    def get_formview_id(self, access_uid=None):
+        """A link in a message opens the technician's own screen."""
+        user = self.env["res.users"].browse(access_uid) if access_uid else self.env.user
+        if not user.has_group("fieldservice.group_fsm_user_own"):
+            return self.env.ref("pan_field_service.fsm_order_form_mobile").id
+        return super().get_formview_id(access_uid=access_uid)
+
     # My work today
 
     @api.model
@@ -190,8 +197,12 @@ class FSMOrder(models.Model):
         """Planned for today, or started before and not finished yet."""
         start, end = map(fields.Datetime.to_string, self._pan_today_bounds())
         today = (
-            Domain("scheduled_date_start", ">=", start)
-            & Domain("scheduled_date_start", "<", end)
+            Domain("scheduled_date_start", "<", end)
+            & (
+                Domain("scheduled_date_start", ">=", start)
+                # A job of several days is there on each of them.
+                | Domain("scheduled_date_end", ">", start)
+            )
         ) | (Domain("pan_started_at", "!=", False) & Domain("is_closed", "=", False))
         return list(self._pan_my_work_domain() & today)
 

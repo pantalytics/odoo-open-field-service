@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class PanFsmPhoto(models.Model):
@@ -20,3 +20,17 @@ class PanFsmPhoto(models.Model):
     )
     name = fields.Char(string="Caption")
     sequence = fields.Integer(default=10)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        photos = super().create(vals_list)
+        photos.order_id._pan_check_not_signed_off()
+        return photos
+
+    def write(self, vals):
+        self.order_id._pan_check_not_signed_off()
+        return super().write(vals)
+
+    def unlink(self):
+        self.order_id._pan_check_not_signed_off()
+        return super().unlink()

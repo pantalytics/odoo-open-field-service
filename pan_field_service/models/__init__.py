@@ -8,6 +8,10 @@ from . import fsm_order
 from . import fsm_order_timer
 from . import fsm_order_invoice
 from . import fsm_order_finish
+from . import fsm_order_material
+from . import fsm_order_plan
 from . import fsm_order_helpdesk
+from . import pan_fsm_clock
+from . import pan_fsm_material
 from . import res_partner
 from . import res_company

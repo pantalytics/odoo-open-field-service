@@ -79,6 +79,8 @@ class BillingCase(FieldServiceCase):
     def work(self, order, hours, user=None):
         order = order.with_user(user or self.tech_user)
         before = order.sudo().pan_timesheet_ids
+        if self.clock.hour + hours > 20:  # not into the night: Stop would ask
+            type(self).clock = self.clock.replace(hour=8, minute=0) + timedelta(days=1)
         with self.at(self.clock):
             order.pan_action_start()
         type(self).clock += timedelta(hours=hours)

@@ -2,13 +2,14 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import Command, api, fields, models
 from odoo.exceptions import RedirectWarning, UserError
+from odoo.fields import Domain
 from odoo.tools import float_compare, float_round
 
 HOUR_PRODUCT = "pan_field_service.product_field_service_hour"
 
 
 class FSMOrder(models.Model):
-    """Create invoice: every hour worked is billed once.
+    """Create invoice: every hour worked and every material is billed once.
 
     Time worked, less what a sales order bills, less what is invoiced
     already. Time worked follows the timesheet lines (see
@@ -19,7 +20,9 @@ class FSMOrder(models.Model):
     _inherit = "fsm.order"
 
     pan_to_invoice = fields.Boolean(
-        compute="_compute_pan_to_invoice", compute_sudo=True
+        compute="_compute_pan_to_invoice",
+        search="_search_pan_to_invoice",
+        compute_sudo=True,
     )
 
     @api.depends(
@@ -28,12 +31,30 @@ class FSMOrder(models.Model):
         "invoice_lines.quantity",
         "pan_duration",
         "pan_timesheet_ids.unit_amount",
+        "pan_material_ids.quantity",
     )
     def _compute_pan_to_invoice(self):
         for order in self:
-            order.pan_to_invoice = (
-                order.stage_id.is_invoiceable and order._pan_hours_to_invoice() > 0
+            order.pan_to_invoice = order.stage_id.is_invoiceable and (
+                order._pan_hours_to_invoice() > 0
+                or bool(order._pan_materials_to_invoice())
             )
+
+    def _search_pan_to_invoice(self, operator, value):
+        """Every Done order with something on it, less what is billed."""
+        if operator != "in":
+            return NotImplemented
+        maybe = self.sudo().search(
+            Domain("stage_id.is_invoiceable", "=", True)
+            & (Domain("pan_duration", ">", 0) | Domain("pan_material_ids", "!=", False))
+        )
+        ids = maybe.filtered("pan_to_invoice").ids
+        return Domain("id", "in" if True in value else "not in", ids)
+
+    def _pan_materials_to_invoice(self):
+        """The materials not on an invoice yet, with how many."""
+        left = {m: m._pan_to_invoice() for m in self.sudo().pan_material_ids}
+        return {material: count for material, count in left.items() if count}
 
     def _pan_clock_lines(self, on_sales_order):
         """The timesheet lines Stop made: those that a sales order bills, or
@@ -63,6 +84,7 @@ class FSMOrder(models.Model):
         invoice is a discount: it gives no hours back.
         """
         lines = self.sudo().invoice_lines
+        lines = lines.filtered(lambda li: not li.pan_fsm_material_id)
         total, has_a_price = 0, False
         for invoice in lines.move_id:
             if invoice.move_type != "out_invoice" or invoice.state == "cancel":
@@ -140,11 +162,29 @@ class FSMOrder(models.Model):
         # second one start over, and see the invoice of the first.
         self.env.cr.execute("UPDATE fsm_order SET id = id WHERE id = %s", [self.id])
         hours = self._pan_hours_to_invoice()
-        if not hours:
+        materials = self._pan_materials_to_invoice()
+        if not hours and not materials:
             self._pan_say_why_nothing_is_left()
-        product = self.env.ref(HOUR_PRODUCT, raise_if_not_found=False)
-        if not product or not product.lst_price:
-            return self._pan_ask_hourly_rate(product)
+        lines = []
+        if hours:
+            product = self.env.ref(HOUR_PRODUCT, raise_if_not_found=False)
+            if not product or not product.lst_price:
+                return self._pan_ask_hourly_rate(product)
+            name = self.env._(
+                "%(product)s, work order %(order)s",
+                product=product.name,
+                order=self.name,
+            )
+            lines.append({"product_id": product.id, "name": name, "quantity": hours})
+        for material, count in materials.items():
+            lines.append(
+                {
+                    "product_id": material.product_id.id,
+                    "product_uom_id": material.product_id.uom_id.id,
+                    "quantity": count,
+                    "pan_fsm_material_id": material.id,
+                }
+            )
         company = self.company_id or self.env.company
         customer = self.location_id.owner_id
         move = (
@@ -156,19 +196,7 @@ class FSMOrder(models.Model):
                     "company_id": company.id,
                     "partner_id": customer.address_get(["invoice"])["invoice"],
                     "invoice_origin": self.name,
-                    "invoice_line_ids": [
-                        Command.create(
-                            {
-                                "product_id": product.id,
-                                "name": self.env._(
-                                    "%(product)s, work order %(order)s",
-                                    product=product.name,
-                                    order=self.name,
-                                ),
-                                "quantity": hours,
-                            }
-                        )
-                    ],
+                    "invoice_line_ids": [Command.create(line) for line in lines],
                 }
             )
         )

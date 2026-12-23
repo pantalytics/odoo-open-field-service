@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="pan_fsm_finish_form" model="ir.ui.view">
+        <field name="name">pan.fsm.finish.form</field>
+        <field name="model">pan.fsm.finish</field>
+        <field name="arch" type="xml">
+            <form string="Finish">
+                <field name="ask_stop" invisible="1" />
+                <field name="unsigned" invisible="1" />
+                <field name="finish" invisible="1" />
+                <group>
+                    <field name="started_at" string="You started" invisible="not ask_stop" />
+                    <field name="stopped_at" invisible="not ask_stop" required="ask_stop" />
+                    <field name="reason" invisible="not unsigned" required="unsigned" placeholder="Nobody was there" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Finish" class="btn-primary" invisible="not finish" data-hotkey="q" />
+                    <button name="action_confirm" type="object" string="Stop" class="btn-primary" invisible="finish" data-hotkey="q" />
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

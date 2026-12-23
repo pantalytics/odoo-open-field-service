@@ -2,16 +2,21 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import float_compare
+from odoo.tools import float_compare, format_datetime
 
 from .fsm_order import STAGE_IN_PROGRESS
+
+# A clock that ran longer than anybody works in one go was forgotten.
+FORGOTTEN_AFTER = 12
+FORGOTTEN_AFTER_MIDNIGHT = 6
 
 
 class FSMOrder(models.Model):
     """Start and Stop: the time a technician worked on an order.
 
     An order can be started and stopped more than once (a lunch break, a
-    part to fetch). ``pan_duration`` adds the stretches up; OCA's actual
+    part to fetch), and by more than one person at a time: each has a clock
+    (pan.fsm.clock). ``pan_duration`` adds all the stretches up; OCA's actual
     start and end (``date_start``, ``date_end``) hold the first start and
     the last stop. With ``hr_timesheet`` installed, every Stop also writes
     a timesheet line for the technician.
@@ -44,11 +49,19 @@ class FSMOrder(models.Model):
         "account.analytic.line", "pan_fsm_order_id", string="Timesheet lines"
     )
 
-    # Two Starts at the same moment do not see each other: the database does.
-    _pan_one_clock_per_user = models.UniqueIndex(
-        "(pan_started_by_id) WHERE pan_timer_running",
-        "You are still working on another order. Stop it first.",
+    pan_clock_ids = fields.One2many("pan.fsm.clock", "order_id", readonly=True)
+    pan_my_clock = fields.Boolean(compute="_compute_pan_my_clock")
+    pan_working_names = fields.Char(
+        string="Working now", compute="_compute_pan_my_clock"
     )
+
+    @api.depends_context("uid")
+    @api.depends("pan_timer_running", "pan_clock_ids.user_id")
+    def _compute_pan_my_clock(self):
+        for order in self:
+            users = order.sudo().pan_clock_ids.user_id
+            order.pan_my_clock = self.env.user in users
+            order.pan_working_names = ", ".join(users.mapped("name"))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -67,17 +80,15 @@ class FSMOrder(models.Model):
                 order._pan_correct_time(hours)
         stage_id = vals.get("stage_id")
         if stage_id and self.env["fsm.stage"].browse(stage_id).is_closed:
-            running = self.filtered("pan_timer_running")
-            if running:
-                running.pan_action_stop()
-        taken = self.browse()
+            clocks = self.sudo().pan_clock_ids
+            clocks._pan_tell_it_stopped()
+            self.filtered("pan_timer_running")._pan_stop_clocks()
+        workers = self.env["pan.fsm.clock"].sudo()
         if {"person_id", "person_ids"} & set(vals):
-            taken = self.filtered("pan_timer_running").filtered(
-                lambda o: o._pan_starter_is_on_it()
-            )
+            workers = self.sudo().pan_clock_ids._pan_is_on_order()
         res = super().write(vals)
         # Who is taken off an order cannot open it any more to press Stop.
-        taken.sudo().filtered(lambda o: not o._pan_starter_is_on_it()).pan_action_stop()
+        (workers - workers._pan_is_on_order())._pan_taken_off()
         return res
 
     def _pan_correct_time(self, hours):
@@ -100,11 +111,6 @@ class FSMOrder(models.Model):
             without_line = max(worked - logged, 0) if hours > worked else 0
             lines.unit_amount = hours - without_line
         order.pan_duration = hours
-
-    def _pan_starter_is_on_it(self):
-        order = self.sudo()
-        workers = order.person_id | order.person_ids
-        return order.pan_started_by_id in workers.partner_id.user_ids
 
     def _pan_check_timer_write(self, vals):
         """Only Start and Stop (which write as superuser) set the clock."""
@@ -137,33 +143,33 @@ class FSMOrder(models.Model):
         for order in self:
             if order.is_closed:
                 raise UserError(self.env._("%s is closed.", order.name))
-            if order.pan_timer_running:
+            if order.pan_my_clock:
                 raise UserError(self.env._("%s is already started.", order.name))
             order._pan_check_can_start()
             vals = {
-                "pan_started_at": now,
-                "pan_timer_running": True,
-                "pan_started_by_id": self.env.uid,
-                # Before the first Start this holds the planned time: OCA's office
-                # form fills it in from the schedule.
+                # Before the first Start this holds the planned time: it was
+                # filled in from the schedule.
                 "date_start": (order.pan_started_at and order.date_start) or now,
             }
+            if not order.pan_timer_running:
+                vals |= {
+                    "pan_started_at": now,
+                    "pan_timer_running": True,
+                    "pan_started_by_id": self.env.uid,
+                }
             in_progress = self._pan_stage(STAGE_IN_PROGRESS)
             if order.stage_id.sequence < in_progress.sequence:
                 vals["stage_id"] = in_progress.id
+            self.env["pan.fsm.clock"].sudo().create(
+                {"order_id": order.id, "user_id": self.env.uid, "started_at": now}
+            )
             order.sudo().write(vals)
         return True
 
     def _pan_check_can_start(self):
         """Say it now, not at Stop with the customer waiting."""
-        busy = self.sudo().search(
-            [
-                ("pan_started_by_id", "=", self.env.uid),
-                ("pan_timer_running", "=", True),
-                ("id", "!=", self.id),
-            ],
-            limit=1,
-        )
+        clock = self.env["pan.fsm.clock"].sudo()
+        busy = clock.search([("user_id", "=", self.env.uid)], limit=1).order_id
         if busy:
             raise UserError(
                 self.env._(
@@ -196,34 +202,81 @@ class FSMOrder(models.Model):
         )
 
     def pan_action_stop(self):
+        """The clock of the user; the office, without one, stops everybody's."""
         self.check_access("write")
-        now = fields.Datetime.now()
         for order in self:
-            if not order.pan_timer_running:
-                raise UserError(self.env._("%s is not started.", order.name))
-            hours = (now - order.pan_started_at).total_seconds() / 3600
-            order.sudo().with_context(pan_clock=True).write(
-                {
-                    "pan_stopped_at": now,
-                    "pan_timer_running": False,
-                    "pan_duration": order.pan_duration + hours,
-                    "date_end": now,
-                }
+            clocks = order.sudo().pan_clock_ids
+            own = clocks.filtered(lambda c: c.user_id == self.env.user)
+            office = self.env.su or self.env.user.has_group(
+                "fieldservice.group_fsm_dispatcher"
             )
-            if order._pan_timesheets_enabled():
-                order._pan_log_timesheet(order.pan_started_at, now, hours)
-            order.sudo().pan_started_by_id = False
+            if own and len(self) == 1 and own._pan_is_forgotten():
+                return order._pan_open_finish(own)
+            if not own and not (office and clocks):
+                if order.is_closed:
+                    raise UserError(
+                        self.env._(
+                            "%s was closed, and your clock stopped then.", order.name
+                        )
+                    )
+                raise UserError(self.env._("%s is not started.", order.name))
+            order._pan_stop_clocks(own or clocks)
         return True
+
+    def _pan_stop_clocks(self, clocks=None, at=None):
+        """Turn running clocks into Time worked and timesheet lines.
+
+        A forgotten one, stopped by somebody who cannot say when the work
+        ended (``at``), adds no time: a week on the invoice is worse."""
+        known, at = bool(at), at or fields.Datetime.now()
+        for order in self.sudo().with_context(pan_clock=True):
+            stopping = order.pan_clock_ids
+            if clocks is not None:
+                stopping &= clocks.sudo()
+            for clock in stopping:
+                user, start = clock.user_id, clock.started_at
+                hours = max((at - start).total_seconds() / 3600, 0)
+                forgotten = not known and clock._pan_is_forgotten()
+                clock.unlink()
+                others = order.pan_clock_ids
+                vals = {
+                    "pan_timer_running": bool(others),
+                    "pan_started_by_id": others[:1].user_id.id,
+                }
+                if others:
+                    vals["pan_started_at"] = others[0].started_at
+                if not forgotten:
+                    vals |= {
+                        "pan_stopped_at": at,
+                        "pan_duration": order.pan_duration + hours,
+                        "date_end": at,
+                    }
+                order.write(vals)
+                if forgotten:
+                    order._pan_note_forgotten(user, start)
+                elif order._pan_timesheets_enabled():
+                    order._pan_log_timesheet(user, start, hours)
+
+    def _pan_note_forgotten(self, user, start):
+        self.ensure_one()
+        self.message_post(
+            body=self.env._(
+                "%(user)s forgot to press Stop after %(start)s. That time is not on the order: fill in Time worked.",
+                user=user.name,
+                start=format_datetime(self.env, start, tz=self.env.user.tz or user.tz),
+            ),
+            subtype_xmlid="mail.mt_note",
+        )
 
     def _pan_timesheets_enabled(self):
         """True when hr_timesheet is installed: it adds the line's project."""
         return "project_id" in self.env["account.analytic.line"]._fields
 
-    def _pan_log_timesheet(self, start, stop, hours):
+    def _pan_log_timesheet(self, user, start, hours):
+        """On who started the clock, also when the office closes the order, and
+        on the day they started: a night shift is not work of the next day."""
         self.ensure_one()
         company = self.company_id or self.env.company
-        # The one who started the clock, also when the office closes the order.
-        user = self.pan_started_by_id or self.env.user
         employee = self._pan_employee(user, company)
         if not employee:  # unlinked after Start: the time is on the order
             self.sudo().message_post(
@@ -240,13 +293,18 @@ class FSMOrder(models.Model):
             "project_id": self._pan_timesheet_project(company).id,
             "employee_id": employee.id,
             "unit_amount": hours,
-            "date": fields.Date.context_today(self, stop),
+            "date": self._pan_local_date(user, start),
             "pan_fsm_order_id": self.id,
             "pan_from_clock": True,
         }
         if "fsm_order_id" in line._fields:  # OCA fieldservice_timesheet
             vals["fsm_order_id"] = self.id
         line.sudo().create(vals)
+
+    @api.model
+    def _pan_local_date(self, user, moment):
+        here = self.with_context(tz=user.tz) if user.tz else self
+        return fields.Date.context_today(here, moment)
 
     def _pan_timesheet_project(self, company):
         """The order's project (OCA fieldservice_project), else the company's

@@ -38,8 +38,8 @@ class TestFinish(FieldServiceCase):
         order = self.started()
         order.resolution = "<p>Replaced the pump seal.</p>"
         order.pan_photo_ids = [(0, 0, {"name": "The old seal", "image_1920": PNG})]
-        order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
         with self.at("2026-12-10 09:45:00"):
+            order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
             order.with_context(tracking_disable=False).pan_action_finish()
         self.assertEqual(
             order.stage_id, self.env.ref("fieldservice.fsm_stage_completed")
@@ -101,7 +101,8 @@ class TestFinish(FieldServiceCase):
         self.customer.email = False
         order = self.started()
         order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
-        order.pan_action_finish()
+        with self.at("2026-12-10 09:00:00"):
+            order.pan_action_finish()
         message = order.message_ids.filtered(lambda m: m.attachment_ids)[:1]
         self.assertFalse(message.partner_ids)
         self.assertIn("no email address", message.body)
@@ -109,6 +110,7 @@ class TestFinish(FieldServiceCase):
     def test_cannot_finish_twice(self):
         order = self.started()
         order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
-        order.pan_action_finish()
+        with self.at("2026-12-10 09:00:00"):
+            order.pan_action_finish()
         with self.assertRaises(UserError):
             order.pan_action_finish()

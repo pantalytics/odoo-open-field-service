@@ -26,9 +26,9 @@
                         <th>Location</th>
                         <td><span t-field="doc.location_id" /><br /><span t-field="doc.pan_address" /></td>
                     </tr>
-                    <tr t-if="doc.person_id">
+                    <tr t-if="doc.person_id or doc.person_ids">
                         <th>Technician</th>
-                        <td><span t-field="doc.person_id" /></td>
+                        <td><span t-out="', '.join((doc.person_id | doc.person_ids).mapped('name'))" /></td>
                     </tr>
                     <tr t-if="doc.date_start">
                         <th>Started</th>
@@ -52,6 +52,15 @@
                     <h4>What was done</h4>
                     <div t-field="doc.resolution" />
                 </div>
+                <div t-if="doc.pan_material_ids" class="o_pan_materials">
+                    <h4>Materials</h4>
+                    <table class="table table-sm">
+                        <tr t-foreach="doc.pan_material_ids" t-as="material">
+                            <td><span t-field="material.product_id" /></td>
+                            <td class="text-end"><span t-field="material.quantity" /> <span t-field="material.uom_id" /></td>
+                        </tr>
+                    </table>
+                </div>
                 <div t-if="doc.pan_photo_ids" class="o_pan_photos">
                     <h4>Photos</h4>
                     <!-- Three a row, in rows of their own: wkhtmltopdf does not
@@ -63,6 +72,7 @@
                         </div>
                     </div>
                 </div>
+                <p t-if="not doc.signature and doc.pan_unsigned_reason" class="o_pan_unsigned mt-4">Not signed: <span t-field="doc.pan_unsigned_reason" /></p>
                 <div t-if="doc.signature" class="o_pan_signature mt-4" style="page-break-inside: avoid;">
                     <h4>Signed for the customer</h4>
                     <img t-att-src="image_data_uri(doc.signature)" style="max-height: 4cm; max-width: 8cm;" />
