@@ -17,7 +17,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 6 | planner | Plans the next order right after the one before | No warning | unit test_double_booked |
 | 7 | planner | Plans a worker who has a day off | A warning that does not say why they are off | unit test_an_absent_worker |
 | 8 | planner | Plans while some other employee has a day off | Nothing stops it | unit test_somebody_elses_day_off_stops_nobody |
-| 9 | planner | Plans on a holiday of the company | Refused with its name | unit test_somebody_elses_day_off_stops_nobody |
+| 9 | planner | Plans on a holiday of the company, or over a part of one | Refused with its name; a holiday of another working schedule than the worker's stops nothing | unit test_a_holiday_in_the_plan, test_a_holiday_of_another_working_schedule |
 | 10 | planner | Gives the order to a technician | The technician gets a message with when and where, once | unit test_the_technician_hears_it |
 | 11 | planner | Takes the worker or the time off | The order is New again, not Scheduled | unit test_without_a_worker_it_is_new_again |
 | 12 | planner | Duplicates a finished order for the next visit | No plan, no notes, no times | unit test_a_copy_is_the_next_visit |
@@ -41,9 +41,9 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 25 | planner | From a contact without an address | The order opens and says there is no address | browser P09, unit test_no_address |
 | 26 | technician | Opens an order without address or phone | No dead links | browser E17 |
 | 27 | planner | A wrong address | Nobody checks it; the route opens where the map puts it | ✗ no address check |
-| 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the ticket links to the order | browser P10, unit test_seam |
+| 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the order names the ticket and the ticket gets a message with the order | browser P10, unit test_seam |
 | 29 | planner | The order belongs to a project | Hours go on that project | unit test_time_goes_to_the_project_of_the_order |
-| 30 | seller | Sells a product that makes a work order | An order | ✗ OCA `fieldservice_sale`, not part of this app |
+| 30 | seller | Sells a product that makes a work order | OCA `fieldservice_sale` makes it. The sales order bills the work, Create invoice here only the materials | unit test_sold_at_a_fixed_price; ✗ confirming the sale is OCA's, not run |
 
 ## The technician's day (phone, 390 px)
 
@@ -57,7 +57,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 36 | technician | Works a whole job without a network | Everything is kept until it is back | ✗ not there: Odoo Community has no offline mode |
 | 37 | technician | Refreshes with a half typed note | The note is kept | browser E13 |
 | 38 | technician | Finishes in one tab and again in another | A message that it is closed, one report | browser E04, unit test_cannot_finish_twice |
-| 39 | technician | Types a note in an old tab after the customer signed | Refused, what was signed stays | browser E05, unit test_what_is_signed_stays |
+| 39 | technician | Types a note in an old tab after the customer signed and the order is Done | Refused, what was signed stays | browser E05, unit test_what_is_signed_stays, test_every_field_of_a_done_order |
 | 40 | technician | Opens the link in a message on the phone | The phone screen, not the office form | browser E18 |
 | 41 | technician | Long subject and long request | Nothing sticks out | browser E16 |
 | 42 | technician | Starts a second order while the first runs | Told which one to stop | unit test_one_order_at_a_time, test_two_starts_at_the_same_moment |
@@ -71,7 +71,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 
 | # | Who | What | Expected | Checked by |
 |---|---|---|---|---|
-| 48 | technician | Forgot Stop, presses it the next morning | Asked when they stopped; only that time counts | browser E09, unit test_it_asks_when_the_work_ended |
+| 48 | technician | Forgot Stop, presses it the next morning | Asked when they stopped; only that time counts | browser E09, unit test_it_asks_when_the_work_ended, test_twelve_hours_of_one_day |
 | 49 | technician | Same, with an empty time, one before the start or in the future | Refused | browser E09, unit test_it_asks_when_the_work_ended |
 | 50 | technician | Same, and Esc | The clock still runs | browser E09 |
 | 51 | technician | Forgot Stop, presses Finish | Asked first, then finished | unit test_finish_asks_too |
@@ -85,6 +85,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 59 | technician | Has no employee, with timesheets on | Told at Start, not at Stop | unit test_start_without_an_employee_says_why |
 | 60 | manager | Unlinks the employee while they work | Stop works, a note says there is no line | unit test_employee_unlinked_while_working_does_not_block_stop |
 | 61 | technician | Writes hours or a clock through the API | Refused | unit test_technician_cannot_write_the_time, test_a_clock_is_set_by_start_and_stop_only |
+| 119 | technician | Leaves the company while their clock runs | The clock stops when the user is archived or deleted | unit test_the_clock_of_a_deleted_user, test_the_update_stops_a_clock_of_nobody |
 
 ## The office changes it while they work
 
@@ -112,6 +113,11 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 76 | technician | A form per kind of work | Worksheet templates | ✗ not there |
 | 77 | customer | Sees or signs the order on the portal | A page | ✗ not there; OCA `fieldservice_portal` shows orders |
 | 78 | manager | Looks at the PDF | Fits the page | ✗ tests render HTML; seen by hand here without its styles, the lab cannot fetch them |
+| 113 | technician | Changes notes, photos, materials or the name after the signature, before Finish | Refused, for the office too, until the signature is removed | unit test_nobody_changes_it_under_the_signature |
+| 114 | technician | Remove signature | One click, a note says who and when; then the customer signs again | browser E20, unit test_remove_the_signature_and_sign_again |
+| 115 | technician | Reopens a signed order, by dragging or through the API | Refused; the board does not drag | unit test_a_technician_opens_no_signed_order_again, test_the_board_of_a_technician_is_to_look_at |
+| 116 | planner | Corrects notes, time, signer, material or photos of a Done order | A note with the old and the new value | unit test_a_note_with_old_and_new |
+| 117 | technician | Can't do the job | Can't do asks why; the order is New again with the planner, or stays with a colleague who is on it | browser E21, unit test_back_to_the_planner, test_a_colleague_goes_on |
 
 ## Materials and stock
 
@@ -119,13 +125,14 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 |---|---|---|---|---|
 | 79 | technician | Adds a product on the phone | Quantity 1, no price asked | browser E02, unit test_whose |
 | 80 | technician | Finishes, with Inventory | The stock goes down once, delivered to the customer | browser E02, unit test_out_of_stock_when_done |
-| 81 | planner | Reopens and finishes again, or corrects the quantity after Done | Only the difference leaves the stock or comes back | unit test_out_of_stock_when_done |
+| 81 | planner | Corrects the quantity after Done, also after a return or a change in Inventory | Only the difference leaves the stock or comes back; a delivery that still waits is lowered first | unit test_out_of_stock_when_done, test_returned_in_inventory, test_a_waiting_delivery_is_lowered, test_a_part_of_it_was_delivered |
 | 82 | technician | Uses a product with serial numbers | A delivery waits for the office, a note says so | unit test_serial_numbers_wait_for_the_office |
-| 83 | planner | Cancels an order with materials | Nothing leaves the stock | unit test_cancelled_takes_nothing |
-| 84 | technician | Quantity zero or less | Refused | unit test_no_or_less_material |
-| 85 | planner | Deletes material that left the stock | Refused | unit test_out_of_stock_when_done |
+| 83 | planner | Cancels or deletes an order with materials | What left the stock comes back, to where it came from | unit test_cancelled_takes_nothing, test_cancelled_or_deleted_it_comes_back, test_back_to_where_it_came_from |
+| 84 | technician | Quantity zero, or less | Zero is taken along and not used: not on the report or the invoice. Less is refused | unit test_no_or_less_material |
+| 85 | planner | Deletes material that left the stock | It comes back into stock first; refused when it is on an invoice | unit test_cancelled_or_deleted_it_comes_back, test_invoiced_it_stays |
 | 86 | manager | Archives a product that was used | Still on the report and the invoice | unit test_an_archived_product_stays_on_the_order |
 | 87 | technician | Without Inventory | Materials work, no delivery | unit test_out_of_stock_when_done (database alone) |
+| 118 | technician | Uses a product with lots and one without | Only the one with lots waits | unit test_a_lot_does_not_hold_up_the_rest |
 
 ## Hours to the timesheet and the invoice
 
@@ -156,6 +163,8 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 105 | planner | Of another company | Sees nothing of it | unit test_another_company, test_other_company_photos_are_out_of_reach |
 | 106 | planner | Two companies, each with stages and teams | Plan, start and finish work in both | unit test_plan_start_and_finish, test_a_company_with_its_own_stages |
 | 107 | manager | Links a worker to a user | They see their orders | unit test_a_worker_with_a_user_sees_their_orders |
+| 120 | technician | Finishes an order of a ticket they may not see | Finished | unit test_a_ticket_the_technician_may_not_see |
+| 121 | planner | Links an invoice, or changes the contact of a worker | Takes a right in Invoicing, or a manager | unit test_the_link_to_an_invoice, test_the_contact_of_a_worker |
 
 ## Install, update, remove
 

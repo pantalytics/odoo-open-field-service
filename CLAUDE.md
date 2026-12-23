@@ -19,7 +19,8 @@ ruff check . && ruff format --check .
 
 `tools/ci_test.sh` installs twice: `alone` (the module and its
 dependencies, plus OCA fieldservice's own tests) and `with` (plus
-`hr_timesheet` and OCA `helpdesk_mgmt`, `fieldservice_project`). Tests that depend on an optional
+`hr_timesheet`, `sale_timesheet`, `sale_stock` and OCA `helpdesk_mgmt`,
+`helpdesk_mgmt_fieldservice`, `fieldservice_project`, `fieldservice_sale`). Tests that depend on an optional
 module branch on whether it is there and log
 `pan_field_service branch: <name> on|off`; the script fails when a branch
 did not run in the database that should have run it.
@@ -38,6 +39,10 @@ did not run in the database that should have run it.
   office correction and changes the timesheet line too.
 - A running clock is a `pan.fsm.clock`, one per user. `pan_timer_running`,
   `pan_started_at` and `pan_started_by_id` on the order follow it.
+- What a signature covers is `SIGNED` in `fsm_order_signed.py`. A model that
+  hangs on an order calls `_pan_check_not_signed_off()` before and after its write.
+- How many materials left the stock is never stored: `_pan_stock_moves()` reads
+  the deliveries of the order.
 - What people do and whether it was run is in `docs/SCENARIOS.md`; the browser
   ones are `tools/e2e/run.sh`. A scenario nobody ran is `✗`.
 - Bump `version` in `pan_field_service/__manifest__.py` on every change to

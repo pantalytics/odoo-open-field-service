@@ -9,7 +9,7 @@ customer's signature, and the report in the customer's mailbox.
 | On a phone (390 px) | |
 |---|---|
 | ![My work today](docs/screenshots/phone-my-work-today.png) | ![A work order](docs/screenshots/phone-work-order.png) |
-| ![Photos](docs/screenshots/phone-work-order-photos.png) | ![The signature](docs/screenshots/phone-work-order-signature.png) |
+| ![Materials and photos](docs/screenshots/phone-work-order-photos.png) | ![The signature](docs/screenshots/phone-work-order-signature.png) |
 
 ![The same work order on a desktop](docs/screenshots/desktop-work-order.png)
 
@@ -54,7 +54,9 @@ Added here:
   photos as a gallery, and the signature pad.
 - **Planning.** Another start keeps the duration, also for several orders at
   once. The order warns when a worker is off or has another order at that
-  time, and when the location has no address; planning goes on. Without a
+  time, and when the location has no address; planning goes on. A holiday
+  anywhere in the plan refuses it: one of the company, or of the worker's own
+  working schedule. Without a
   worker or a start it is New again, and a duplicate is a next visit without a
   plan. Who gets an order, or is taken off one while their clock runs, gets a
   message. The filters Late, Working now, To invoice and Done without time say
@@ -67,7 +69,7 @@ Added here:
   other way (OCA's Complete, Cancel, a drag on the kanban) stops a running
   clock first. A clock that ran more than 12 hours, or through the night, asks
   when you stopped; closed by the office it adds no time and leaves a note. So does giving a running order to somebody else, or the worker
-  another user: the time so
+  another user, and archiving who started it: the time so
   far is of the one who started it. With `hr_timesheet` installed, every
   Stop also writes a timesheet line for the technician's employee, on the
   order's project (OCA `fieldservice_project`) or a Field Service project
@@ -82,17 +84,27 @@ Added here:
 - **Materials.** The technician adds products and quantities on the phone. They
   are on the report and on the invoice, once. With Inventory (`stock`) Done
   takes them out of the technician's default warehouse, or else the company's;
-  a product with serial numbers waits as a delivery for the office.
+  a product with lots or serial numbers waits as a delivery for the office. What
+  left the stock is read from those deliveries and their returns, so correcting
+  a quantity moves only the difference, and a cancelled or deleted order gives
+  its materials back. Materials on an invoice stay until that is credited.
 - **Finish.** Needs the customer's signature and name, or Finish without
-  signature with the reason, which the report shows. What is signed stays: a
-  technician changes nothing on it until the office reopens the order. Stops a running
+  signature with the reason, which the report shows. What is signed stays.
+  Before Finish nobody changes the notes, materials, photos or time under a
+  signature: Remove signature is one click, leaves a note, and the customer signs
+  again. After Finish a technician changes nothing; the office may correct, and
+  each correction leaves a note with the old and the new value. A technician
+  does not set the stage by hand. Stops a running
   clock, closes the order (Done), renders the work order report (what was
   asked, what was done, the time, the photos, the signature) and posts it
   on the order to the customer's address, so the customer gets it by mail.
   A customer without an email address gets nothing, and the order says so.
+- **Can't do.** Asks why, and gives the order back to the planner: New again
+  and without a plan, or to the colleague who is also on it.
 - **Create invoice.** Every hour worked, as last corrected, is billed once: on
   the sales order its timesheet line is on (`sale_timesheet`), or else by
-  Create invoice, which offers what is not on an invoice yet. So a Done order
+  Create invoice, which offers what is not on an invoice yet. An order made by a
+  sales order (OCA `fieldservice_sale`) was sold there: here only its materials. So a Done order
   offers its extra hours after it was reopened, and hours that came back with
   a credit note. A draft invoice counts, a draft credit note not yet; a credit
   note at a lower price is a discount and gives no hours back. Hours that are
@@ -105,7 +117,7 @@ Added here:
   invoice lines are linked through `fieldservice_account`, so the order's
   Invoices button and the invoice's Field Service button work as OCA built
   them. A field service user reads the invoice lines of work orders; other
-  journal items take a right in Invoicing.
+  journal items, and linking an invoice to an order, take a right in Invoicing.
 - **A work order from a contact.** Contacts, Actions, New work order opens
   an order at that contact's address. OCA needs a service location for it;
   it is made the first time, and the contact stays what it was. An order has
@@ -145,6 +157,7 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order.py` | Customer, phone and route; the stage an order starts in; Scheduled; My work today |
 | `pan_field_service/models/fsm_order_timer.py` | Start, Stop, Time worked and the timesheet line |
 | `pan_field_service/models/pan_fsm_clock.py` | A running clock of one person |
+| `pan_field_service/models/fsm_order_signed.py` | What was signed stays, and the notes of corrections |
 | `pan_field_service/models/fsm_order_plan.py` | Planning: dates, warnings, messages to workers |
 | `pan_field_service/models/fsm_order_material.py`, `pan_fsm_material.py` | Materials and their delivery |
 | `pan_field_service/wizard/pan_fsm_finish.py` | When did you stop, and why nobody signed |
@@ -177,8 +190,9 @@ ODOO_URL=http://127.0.0.1:8069 ODOO_PSQL="psql -U odoo mydb -c" tools/e2e/run.sh
 
 Three databases: one with only this module and its dependencies (with
 OCA fieldservice's own tests), one with `hr_timesheet`,
-`sale_timesheet` and OCA `helpdesk_mgmt` and `fieldservice_project` added, so
-the timesheet line, hours on a sales order and the helpdesk action are tested
+`sale_timesheet`, `sale_stock` and OCA `helpdesk_mgmt`,
+`helpdesk_mgmt_fieldservice`, `fieldservice_project` and `fieldservice_sale`
+added, so the timesheet line, stock, hours on a sales order and the helpdesk are tested
 both ways, and one where the module comes in over a Field Service in use, a
 manager deletes everything the setup made, and an update follows: it does not
 stop, brings nothing back and mails nobody. Last run against OCA/field-service
@@ -203,8 +217,9 @@ What Odoo Enterprise's Field Service has and this does not:
 
 ## Known in OCA fieldservice
 
-- It takes anybody's day off for a holiday and refuses the plan. Here only a day
-  off of the whole company is refused, and Settings, Field Service, Allow FSM
+- It takes anybody's day off for a holiday and refuses the plan. Here only a
+  holiday of the working schedule of who does the work is refused, also when it
+  covers a part of the plan, and Settings, Field Service, Allow FSM
   Orders to be scheduled during holidays switches that off.
 - It asks for its stages New, Completed and Cancelled by name, and an update
   makes one that is gone again. So those three are archived here, not deleted.
@@ -215,8 +230,6 @@ What Odoo Enterprise's Field Service has and this does not:
   wkhtmltopdf on the test image), so the tests check that Finish attaches
   the report and mails it, not how the PDF looks. Looked at by hand, with
   one and four photos and a signature.
-- The `ticket_id` link with OCA `helpdesk_mgmt_fieldservice`, which is not
-  installed in the CI databases; the tests cover the plain helpdesk seam.
 
 ## Licence
 
