@@ -1,0 +1,168 @@
+# Scenarios
+
+What people do with Field Service, what should happen, and what checks it.
+`unit` is a test in `pan_field_service/tests/` (the name after it), `browser` a
+scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
+`tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
+
+## Planning (planner at a desk)
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 1 | planner | New order on the form with customer, worker and start | A number, stage Scheduled, no actual start | browser P01 |
+| 2 | planner | Clicks an empty slot in the calendar | The form opens with that time; the number is not the subject | browser P02, unit test_the_calendar_makes_no_order_named_after_the_work |
+| 3 | planner | Drags an order to another time | Moved, takes as long as before | browser P03, unit test_moved_it_takes_as_long |
+| 4 | planner | Changes start, duration or worker of several orders in the list | All of them change, each with its own duration | unit test_several_at_once |
+| 5 | planner | Plans a worker who has another order then | A warning with the other order, before saving; it can be saved | browser P04, unit test_double_booked |
+| 6 | planner | Plans the next order right after the one before | No warning | unit test_double_booked |
+| 7 | planner | Plans a worker who has a day off | A warning that does not say why they are off | unit test_an_absent_worker |
+| 8 | planner | Plans while some other employee has a day off | Nothing stops it | unit test_somebody_elses_day_off_stops_nobody |
+| 9 | planner | Plans on a holiday of the company | Refused with its name | unit test_somebody_elses_day_off_stops_nobody |
+| 10 | planner | Gives the order to a technician | The technician gets a message with when and where, once | unit test_the_technician_hears_it |
+| 11 | planner | Takes the worker or the time off | The order is New again, not Scheduled | unit test_without_a_worker_it_is_new_again |
+| 12 | planner | Duplicates a finished order for the next visit | No plan, no notes, no times | unit test_a_copy_is_the_next_visit |
+| 13 | planner | Changes the plan of an order that was started | The actual start stays | unit test_planning_leaves_the_actual_start |
+| 14 | planner | Plans work of three days | On My work today every one of them | unit test_a_job_of_several_days_is_there_every_day |
+| 15 | planner | Drags an order to Done on the board | Refused by OCA with a sentence, the order stays | browser P06 |
+| 16 | planner | Looks for a customer, a subject or a number in the search bar | Found by Enter | unit test_search_finds_the_subject_and_the_customer |
+| 17 | planner | Looks for late orders, or who is working now | The filters Late and Working now | unit test_the_filters_late_and_working_now |
+| 18 | planner | Opens an order of a worker who was archived | It opens | browser P11 |
+| 19 | planner | Plans a visit that comes back every month | Orders are made ahead | ✗ OCA `fieldservice_recurring`, not part of this app |
+| 20 | planner | Sees all technicians next to each other, or the day on a map | A Gantt chart, a route | ✗ not there; OCA `fieldservice_timeline`, `fieldservice_route` |
+| 21 | planner | Opens the calendar and the board with 2000 orders | Within 8 seconds | browser L01, L02, L03 |
+| 22 | planner | Two planners change one order at the same time | The last one wins, the log shows both | ✗ standard Odoo, not run |
+
+## Where the work is
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 23 | planner | New work order from a contact | An order at that address, the location is made once | unit test_new_work_order_from_a_contact |
+| 24 | planner | From a contact with several sites | The contact's own site goes first | unit test_the_contacts_own_site_goes_before_one_it_owns |
+| 25 | planner | From a contact without an address | The order opens and says there is no address | browser P09, unit test_no_address |
+| 26 | technician | Opens an order without address or phone | No dead links | browser E17 |
+| 27 | planner | A wrong address | Nobody checks it; the route opens where the map puts it | ✗ no address check |
+| 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the ticket links to the order | browser P10, unit test_seam |
+| 29 | planner | The order belongs to a project | Hours go on that project | unit test_time_goes_to_the_project_of_the_order |
+| 30 | seller | Sells a product that makes a work order | An order | ✗ OCA `fieldservice_sale`, not part of this app |
+
+## The technician's day (phone, 390 px)
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 31 | technician | Signs in | My work today, with time, customer and address | browser E01, unit test_own_orders_of_today_only |
+| 32 | technician | A whole job: start, note, material, photo, signature, finish | Done, one report, back on the list with the next job | browser E02 |
+| 33 | technician | Taps Start twice quickly | One start, no error | browser E03 |
+| 34 | technician | Taps Finish four times on a slow network | One report | browser E07 |
+| 35 | technician | Presses Stop without a network | Told that the connection is lost; Stop works after it is back | browser E06 |
+| 36 | technician | Works a whole job without a network | Everything is kept until it is back | ✗ not there: Odoo Community has no offline mode |
+| 37 | technician | Refreshes with a half typed note | The note is kept | browser E13 |
+| 38 | technician | Finishes in one tab and again in another | A message that it is closed, one report | browser E04, unit test_cannot_finish_twice |
+| 39 | technician | Types a note in an old tab after the customer signed | Refused, what was signed stays | browser E05, unit test_what_is_signed_stays |
+| 40 | technician | Opens the link in a message on the phone | The phone screen, not the office form | browser E18 |
+| 41 | technician | Long subject and long request | Nothing sticks out | browser E16 |
+| 42 | technician | Starts a second order while the first runs | Told which one to stop | unit test_one_order_at_a_time, test_two_starts_at_the_same_moment |
+| 43 | technician | Starts, breaks for lunch, starts again | The break does not count | unit test_a_break_does_not_count |
+| 44 | technician | Stops an order that was not started | A sentence | unit test_refusals |
+| 45 | technician | Finds late and future orders | All my work | unit test_all_my_work_is_every_open_order |
+| 46 | technician | Did not finish yesterday | Still on My work today | unit test_started_and_not_finished_stays |
+| 47 | technician | 1000 orders behind them | My work today within 8 seconds from the sign in page | browser L05 |
+
+## Clocks
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 48 | technician | Forgot Stop, presses it the next morning | Asked when they stopped; only that time counts | browser E09, unit test_it_asks_when_the_work_ended |
+| 49 | technician | Same, with an empty time, one before the start or in the future | Refused | browser E09, unit test_it_asks_when_the_work_ended |
+| 50 | technician | Same, and Esc | The clock still runs | browser E09 |
+| 51 | technician | Forgot Stop, presses Finish | Asked first, then finished | unit test_finish_asks_too |
+| 52 | planner | Completes an order with a clock that ran a week | No time added, a note to fill it in | unit test_closed_by_the_office_it_bills_no_week |
+| 53 | technician | Works 11 hours, or 22:00 to 03:00 | Not asked; the line is on the day they started | unit test_a_long_day_and_an_evening_are_not_asked |
+| 54 | technician | Works in the night the clock goes back | The hours really worked | unit test_the_night_the_clock_goes_back |
+| 55 | technician | In another time zone than the server | Today is their today | unit test_own_orders_of_today_only |
+| 56 | two technicians | On one order together | Each their own clock and timesheet line | browser E15, unit test_each_their_own_clock |
+| 57 | technician | Presses Stop while only a colleague works | Refused, the colleague goes on | unit test_nobody_stops_a_colleague |
+| 58 | technician | Finishes while a colleague's clock runs | Both stop, both count | unit test_finish_stops_everybody |
+| 59 | technician | Has no employee, with timesheets on | Told at Start, not at Stop | unit test_start_without_an_employee_says_why |
+| 60 | manager | Unlinks the employee while they work | Stop works, a note says there is no line | unit test_employee_unlinked_while_working_does_not_block_stop |
+| 61 | technician | Writes hours or a clock through the API | Refused | unit test_technician_cannot_write_the_time, test_a_clock_is_set_by_start_and_stop_only |
+
+## The office changes it while they work
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 62 | planner | Cancels it | The clock stops, the technician gets a message; Stop says it was closed | browser E08, unit test_who_loses_the_order_hears_it |
+| 63 | planner | Gives it to somebody else | The clock stops, the time stays with who worked, both get a message | browser P05, unit test_an_order_given_to_somebody_else_stops_the_clock |
+| 64 | planner | Takes one of two workers off | Only that clock stops | unit test_one_is_taken_off |
+| 65 | technician | Saves notes on an order cancelled meanwhile | Kept | unit test_notes_after_a_cancel_are_kept |
+| 66 | planner | Completes it | The clock stops | unit test_oca_complete_stops_the_clock |
+
+## Sign-off and report
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 67 | technician | Finish without a signature or name | Told what is missing | browser E10, unit test_finish_needs_signature_and_name |
+| 68 | technician | Nobody home | Finish without signature asks why; the report shows it | browser E10, unit test_say_why |
+| 69 | customer | Signs at nine, the technician finishes at eleven | Signed at nine | unit test_signed_at_the_moment_of_signing |
+| 70 | customer | Gets the report by mail | One mail with notes, time, photos, materials and signature | unit test_finish_closes_and_mails_the_report, test_report_holds_the_work, test_on_the_report |
+| 71 | customer | Has no email address | The order says nothing was sent | unit test_customer_without_email_is_told |
+| 72 | technician | Many photos | All on the report | unit test_report_shows_every_photo |
+| 73 | technician | A file that is no picture, or an empty one | Refused with a sentence, the order goes on | browser E11, unit test_a_broken_photo |
+| 74 | technician | A photo of 100 MB | Refused | ✗ Odoo's own upload limit (128 MB), not run |
+| 75 | technician | Emoji, right to left text and HTML in name, note and subject | Shown as typed | browser E12, unit test_odd_names |
+| 76 | technician | A form per kind of work | Worksheet templates | ✗ not there |
+| 77 | customer | Sees or signs the order on the portal | A page | ✗ not there; OCA `fieldservice_portal` shows orders |
+| 78 | manager | Looks at the PDF | Fits the page | ✗ tests render HTML; looked at by hand for an earlier version |
+
+## Materials and stock
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 79 | technician | Adds a product on the phone | Quantity 1, no price asked | browser E02, unit test_whose |
+| 80 | technician | Finishes, with Inventory | The stock goes down once, delivered to the customer | browser E02, unit test_out_of_stock_when_done |
+| 81 | planner | Reopens and finishes again, or adds one more after Done | Only the difference leaves the stock | unit test_out_of_stock_when_done |
+| 82 | technician | Uses a product with serial numbers | A delivery waits for the office, a note says so | unit test_serial_numbers_wait_for_the_office |
+| 83 | planner | Cancels an order with materials | Nothing leaves the stock | unit test_cancelled_takes_nothing |
+| 84 | technician | Quantity zero or less | Refused | unit test_no_or_less_material |
+| 85 | planner | Deletes material that left the stock | Refused | unit test_out_of_stock_when_done |
+| 86 | manager | Archives a product that was used | Still on the report and the invoice | unit test_an_archived_product_stays_on_the_order |
+| 87 | technician | Without Inventory | Materials work, no delivery | unit test_out_of_stock_when_done (database alone) |
+
+## Hours to the timesheet and the invoice
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 88 | planner | Looks for what is not invoiced yet | Filter To invoice | browser P07, L04, unit test_with_the_hours_and_once |
+| 89 | planner | Looks for Done orders where nobody pressed Start | Filter Done without time | browser P07 |
+| 90 | office | Create invoice, twice quickly | One invoice, hours and materials | browser P08, unit test_not_before_done_and_not_twice |
+| 91 | office | More hours or materials after the invoice | Only the rest is offered | unit test_extra_hours_after_reopening, test_with_the_hours_and_once |
+| 92 | office | Credits or deletes the invoice | It is offered again | unit test_after_a_credit_note, test_credited_it_comes_back, test_deleted_invoice_line |
+| 93 | office | A discount by credit note | Nothing comes back | unit test_a_discount_gives_no_hours_back |
+| 94 | office | Hours on a sales order | Billed there, not here | unit test_the_sales_order_bills_them, test_every_hour_is_billed_once |
+| 95 | office | Corrects the hours on the order or in Timesheets | The other follows | unit test_the_office_corrects_the_order, test_a_corrected_line_without_a_sales_order |
+| 96 | office | No hourly rate yet | Asked for, once | unit test_no_price_asks_for_one |
+| 97 | office | A customer with an invoice address | It goes there | unit test_goes_to_the_invoice_address |
+| 98 | office | A customer who pays in another currency | The invoice in the currency of the company, changed on the draft | ✗ standard Odoo, not run |
+
+## Rights and companies
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 99 | technician | Opens somebody else's order by its link | Refused | browser E14, unit test_technician_group_sees_own_orders_only |
+| 100 | technician | Makes an order | Not allowed | unit test_technician_cannot_create_orders |
+| 101 | technician | Stops or finishes somebody else's order through the dialog | Refused | unit test_the_dialog_is_for_ones_own_order |
+| 102 | technician | Adds material to somebody else's order | Refused | unit test_whose |
+| 103 | field service user | Changes an invoice line | Refused, reading works | unit test_a_field_service_user_changes_no_invoice |
+| 104 | portal user | Reads orders, photos, materials or clocks | Refused | unit test_nothing_for_the_portal |
+| 105 | planner | Of another company | Sees nothing of it | unit test_another_company, test_other_company_photos_are_out_of_reach |
+| 106 | planner | Two companies, each with stages and teams | Plan, start and finish work in both | unit test_plan_start_and_finish, test_a_company_with_its_own_stages |
+| 107 | manager | Links a worker to a user | They see their orders | unit test_a_worker_with_a_user_sees_their_orders |
+
+## Install, update, remove
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 108 | manager | Installs over a Field Service in use | Its stages and teams stay | unit test_setup_over_stages_and_teams_in_use, `tools/ci_test.sh` update |
+| 109 | manager | Updates while somebody works | The clock goes on | unit test_the_update_keeps_a_running_clock |
+| 110 | manager | Deletes the setup, then updates | Nothing comes back, nothing breaks | `tools/ci_test.sh` update |
+| 111 | manager | Uninstalls | Hours and orders stay | unit test_uninstall_leaves_the_hours, test_uninstall_leaves_no_order_without_a_stage |
+| 112 | manager | Works in Dutch | Dutch screens | ✗ not there, English only |

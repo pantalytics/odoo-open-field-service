@@ -30,12 +30,16 @@ did not run in the database that should have run it.
   fields where they exist: `signature`, `signed_by`, `signed_on` for the
   sign-off, `resolution` for the work notes, `date_start` / `date_end` for
   the actual start and end, `invoice_lines` for the invoice link.
-- Timesheets and the helpdesk are seams, never dependencies: check the
+- Timesheets, the helpdesk and stock are seams, never dependencies: check the
   model or field (`env.get(...)`, `"project_id" in ..._fields`).
 - Time worked (`pan_duration`) and the timesheet lines of the clock
   (`pan_from_clock`) are the same hours. Code that writes `pan_duration`
   itself does so as superuser with `pan_clock=True` in the context; without it the write is an
   office correction and changes the timesheet line too.
+- A running clock is a `pan.fsm.clock`, one per user. `pan_timer_running`,
+  `pan_started_at` and `pan_started_by_id` on the order follow it.
+- What people do and whether it was run is in `docs/SCENARIOS.md`; the browser
+  ones are `tools/e2e/run.sh`. A scenario nobody ran is `✗`.
 - Bump `version` in `pan_field_service/__manifest__.py` on every change to
   the module.
 - Tests that depend on time freeze both clocks (`FieldServiceCase.at`):

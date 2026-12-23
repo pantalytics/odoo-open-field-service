@@ -52,12 +52,21 @@ Added here:
   customer's phone as a tap-to-call link, the address with an Open the
   route link (a plain maps URL, no API key), the request, work notes,
   photos as a gallery, and the signature pad.
-- **Start and Stop.** One order at a time. Start sets the actual start and moves the order to In
+- **Planning.** Another start keeps the duration, also for several orders at
+  once. The order warns when a worker is off or has another order at that
+  time, and when the location has no address; planning goes on. Without a
+  worker or a start it is New again, and a duplicate is a next visit without a
+  plan. Who gets an order, or is taken off one while their clock runs, gets a
+  message. The filters Late, Working now, To invoice and Done without time say
+  what is left.
+- **Start and Stop.** One order at a time, and a clock per person: two people
+  on one order each have their own. Start sets the actual start and moves the order to In
   progress; Stop records the end and adds the time to Time worked, so a
   break in between does not count. Only Start and Stop set the time: a
   technician cannot write hours onto an order, and an order closed any
   other way (OCA's Complete, Cancel, a drag on the kanban) stops a running
-  clock first. So does giving a running order to somebody else, or the worker
+  clock first. A clock that ran more than 12 hours, or through the night, asks
+  when you stopped; closed by the office it adds no time and leaves a note. So does giving a running order to somebody else, or the worker
   another user: the time so
   far is of the one who started it. With `hr_timesheet` installed, every
   Stop also writes a timesheet line for the technician's employee, on the
@@ -70,7 +79,13 @@ Added here:
   dispatcher) and its timesheet line follows. An order with several lines is
   corrected in Timesheets, where you see whose hours they are. So who may
   change a timesheet line changes what is billed.
-- **Finish.** Needs the customer's signature and name. Stops a running
+- **Materials.** The technician adds products and quantities on the phone. They
+  are on the report and on the invoice, once. With Inventory (`stock`) Done
+  takes them out of the technician's default warehouse, or else the company's;
+  a product with serial numbers waits as a delivery for the office.
+- **Finish.** Needs the customer's signature and name, or Finish without
+  signature with the reason, which the report shows. What is signed stays: a
+  technician changes nothing on it until the office reopens the order. Stops a running
   clock, closes the order (Done), renders the work order report (what was
   asked, what was done, the time, the photos, the signature) and posts it
   on the order to the customer's address, so the customer gets it by mail.
@@ -129,6 +144,10 @@ notes before you invoice.
 |---|---|
 | `pan_field_service/models/fsm_order.py` | Customer, phone and route; the stage an order starts in; Scheduled; My work today |
 | `pan_field_service/models/fsm_order_timer.py` | Start, Stop, Time worked and the timesheet line |
+| `pan_field_service/models/pan_fsm_clock.py` | A running clock of one person |
+| `pan_field_service/models/fsm_order_plan.py` | Planning: dates, warnings, messages to workers |
+| `pan_field_service/models/fsm_order_material.py`, `pan_fsm_material.py` | Materials and their delivery |
+| `pan_field_service/wizard/pan_fsm_finish.py` | When did you stop, and why nobody signed |
 | `pan_field_service/models/account_analytic_line.py` | A corrected timesheet line, and hours that are invoiced already |
 | `pan_field_service/models/fsm_order_invoice.py` | Create invoice: what is left to bill |
 | `pan_field_service/models/account_move_line.py` | Credit notes belong to the order too; what counts as hours |
@@ -149,6 +168,13 @@ OCA_FIELD_SERVICE=/path/to/field-service OCA_HELPDESK=/path/to/helpdesk \
   ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python tools/ci_test.sh
 ```
 
+The scenarios are in [docs/SCENARIOS.md](docs/SCENARIOS.md), those in the
+browser run against a throwaway database:
+
+```bash
+ODOO_URL=http://127.0.0.1:8069 ODOO_PSQL="psql -U odoo mydb -c" tools/e2e/run.sh
+```
+
 Three databases: one with only this module and its dependencies (with
 OCA fieldservice's own tests), one with `hr_timesheet`,
 `sale_timesheet` and OCA `helpdesk_mgmt` and `fieldservice_project` added, so
@@ -166,20 +192,20 @@ What Odoo Enterprise's Field Service has and this does not:
   writes what was done, with photos.
 - A Gantt chart of who is where, and a route on a map. There is a calendar,
   and OCA has `fieldservice_route` and `fieldservice_timeline`.
-- Products used on site added from the phone and invoiced with the hours.
-  OCA `fieldservice_stock` and `fieldservice_sale` cover parts of it in the
-  office. A sales order line makes a work order with `fieldservice_sale`.
+- Serial numbers and barcodes on the phone, and a price of your own per order
+  for materials: the invoice takes the sales price. A sales order line makes a
+  work order with OCA `fieldservice_sale`, a visit that comes back is OCA
+  `fieldservice_recurring`.
 - Working without a connection.
 - A text message to the customer when the technician is on the way.
-- A clock per technician: an order has one, whoever starts it.
-- A message to the technician when an order is planned for them.
+- A signature asked by mail when nobody is home.
 - Other languages than English. Dates on the report are in the customer's.
 
 ## Known in OCA fieldservice
 
-- A plan with somebody's day off in it is refused ("... is a holiday"), whoever
-  that day off belongs to. Settings, Field Service, Allow FSM Orders to be
-  scheduled during holidays switches it off.
+- It takes anybody's day off for a holiday and refuses the plan. Here only a day
+  off of the whole company is refused, and Settings, Field Service, Allow FSM
+  Orders to be scheduled during holidays switches that off.
 - It asks for its stages New, Completed and Cancelled by name, and an update
   makes one that is gone again. So those three are archived here, not deleted.
 
