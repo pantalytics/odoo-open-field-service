@@ -15,6 +15,7 @@ class PanFsmFinish(models.TransientModel):
     finish = fields.Boolean()
     unsigned = fields.Boolean()
     cant_do = fields.Boolean()
+    sign = fields.Boolean()
     started_at = fields.Datetime(compute="_compute_started_at")
     ask_stop = fields.Boolean(compute="_compute_started_at")
     stopped_at = fields.Datetime(string="When did you stop?")
@@ -68,10 +69,10 @@ class PanFsmFinish(models.TransientModel):
             order._pan_stop_clocks(clock, at=self.stopped_at)
         elif clock and not self.finish:
             order._pan_stop_clocks(clock)
+        if self.sign:
+            order.pan_action_sign()  # the clocks of the others
         if self.cant_do:
             return order._pan_cant_do(self.reason)
         if not self.finish:
             return {"type": "ir.actions.act_window_close"}
-        if self.unsigned:
-            return order._pan_finish_unsigned(self.reason)
-        return order.pan_action_finish()
+        return order._pan_finish_unsigned(self.reason)

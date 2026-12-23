@@ -1,5 +1,6 @@
 from . import account_analytic_line
 from . import account_move_line
+from . import ir_attachment
 from . import pan_fsm_photo
 from . import fsm_location
 from . import fsm_person

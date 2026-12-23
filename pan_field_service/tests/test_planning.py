@@ -142,6 +142,29 @@ class TestPlanning(FieldServiceCase):
         with self.assertRaisesRegex(ValidationError, "Company day"):
             ends.scheduled_duration = 30
 
+    def test_it_names_the_day_of_the_holiday(self):
+        self.env.company.resource_calendar_id.tz = "Europe/Amsterdam"
+        self.env["resource.calendar.leaves"].create(
+            {
+                "name": "Yard closed",
+                "date_from": "2026-12-10 23:00:00",
+                "date_to": "2026-12-12 22:59:59",
+            }
+        )
+        with self.assertRaisesRegex(
+            ValidationError, "12/11/2026 - 12/12/2026 is a holiday: Yard closed"
+        ):
+            self.order(start="2026-12-09 08:00:00", scheduled_duration=60)
+
+    def test_planned_before_the_holiday_was_known(self):
+        order = self.order(person=self.tech, scheduled_duration=1)
+        self.leave("Company day")
+        order.person_id = self.other
+        self.assertEqual(order.person_id, self.other)
+        self.assertIn("Company day", order.pan_plan_warning)
+        with self.assertRaisesRegex(ValidationError, "Company day"):
+            order.scheduled_date_start = "2026-12-10 12:00:00"
+
     def test_a_holiday_of_another_working_schedule(self):
         there, here = self.env["resource.calendar"].create(
             [{"name": "There"}, {"name": "Here"}]

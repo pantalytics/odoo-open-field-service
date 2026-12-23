@@ -18,7 +18,13 @@ class TestViews(FieldServiceCase):
         arch = etree.fromstring(result["views"]["form"]["arch"])
         buttons = {b.get("name") for b in arch.iter("button")}
         self.assertTrue(
-            {"pan_action_start", "pan_action_stop", "pan_action_finish"} <= buttons
+            {
+                "pan_action_start",
+                "pan_action_stop",
+                "pan_action_sign",
+                "pan_action_finish",
+            }
+            <= buttons
         )
         signature = arch.xpath("//field[@name='signature']")[0]
         self.assertEqual(signature.get("widget"), "signature")
@@ -44,3 +50,15 @@ class TestViews(FieldServiceCase):
         arch = etree.fromstring(result["views"]["form"]["arch"])
         self.assertTrue(arch.xpath("//button[@name='pan_action_create_invoice']"))
         self.assertTrue(arch.xpath("//field[@name='pan_photo_ids']"))
+
+    def test_the_office_signs_for_the_time(self):
+        order = self.order(person=self.tech, pan_duration=0)
+        order.pan_duration = 1.5
+        action = order.pan_action_sign_office()
+        wizard = self.env[action["res_model"]].with_context(**action["context"])
+        with Form(wizard) as form:
+            self.assertEqual(form.pan_duration, 1.5)
+            form.signed_by = "Ada"
+            form.signature = PNG
+        form.record.action_sign()
+        self.assertTrue(order.pan_signed)

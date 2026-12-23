@@ -69,11 +69,35 @@ class TestTwoPeople(ClockCase):
     def test_finish_stops_everybody(self):
         for user in (self.tech_user, self.other_user):
             self.run_clock(self.job, user, "2026-12-10 08:00:00")
-        self.job.write({"signature": PNG, "signed_by": "Ada"})
         with self.at("2026-12-10 09:00:00"):
-            self.job.with_user(self.tech_user).pan_action_finish()
+            self.job.with_user(self.tech_user).pan_action_finish_unsigned()
+            self.job.with_user(self.tech_user)._pan_finish_unsigned("Nobody home")
         self.assertAlmostEqual(self.job.pan_duration, 2.0)
         self.assertFalse(self.env["pan.fsm.clock"].search([]))
+
+    def test_signing_stops_everybody(self):
+        """The customer signs for the time, so it is there before they do."""
+        for sign in ("the button", "the signature"):
+            order = self.order(person=self.tech, person_ids=[(4, self.other.id)])
+            mine = self.as_tech(order)
+            for user in (self.tech_user, self.other_user):
+                self.run_clock(order, user, "2026-12-10 08:00:00")
+            with self.subTest(sign=sign), self.at("2026-12-10 09:00:00"):
+                if sign == "the button":
+                    mine.pan_action_sign()
+                    self.assertAlmostEqual(order.pan_duration, 2.0)
+                mine.write({"signature": PNG, "signed_by": "Ada"})
+                self.assertFalse(order.pan_timer_running or order.pan_clock_ids)
+                self.assertAlmostEqual(order.pan_duration, 2.0)
+                with self.assertRaisesRegex(UserError, "Remove the signature"):
+                    order.with_user(self.other_user).pan_action_start()
+            told = self.env["mail.message"].search(
+                [("res_id", "=", order.id), ("body", "ilike", "lets the customer sign")]
+            )
+            self.assertEqual(told.partner_ids, self.other_user.partner_id)
+            with self.at("2026-12-10 11:00:00"):
+                mine.pan_action_finish()
+            self.assertAlmostEqual(order.pan_duration, 2.0)
 
     def test_one_is_taken_off(self):
         for user in (self.tech_user, self.other_user):
@@ -127,14 +151,30 @@ class TestForgottenClock(ClockCase):
             self.assertEqual(str(self.job.pan_timesheet_ids.date), "2026-12-10")
 
     def test_finish_asks_too(self):
+        """Before the customer signs, and at Finish without a signature."""
+        mine = self.as_tech(self.job)
         self.run_clock(self.job, self.tech_user, "2026-12-10 13:00:00")
-        self.job.write({"signature": PNG, "signed_by": "Ada"})
         with self.at("2026-12-11 07:00:00"):
-            action = self.job.with_user(self.tech_user).pan_action_finish()
-            self.assertFalse(self.job.is_closed)
-            self.answer(action, "2026-12-10 14:00:00")
+            with self.assertRaisesRegex(UserError, "Press Stop"):
+                mine.write({"signature": PNG, "signed_by": "Ada"})
+            self.assertFalse(self.job.signature)
+            self.answer(mine.pan_action_sign(), "2026-12-10 14:00:00")
+            self.assertFalse(self.job.pan_timer_running)
+            self.assertAlmostEqual(self.job.pan_duration, 1.0)
+            mine.write({"signature": PNG, "signed_by": "Ada"})
+            mine.pan_action_finish()
         self.assertTrue(self.job.is_closed)
         self.assertAlmostEqual(self.job.pan_duration, 1.0)
+        other = self.order(person=self.tech)
+        self.run_clock(other, self.tech_user, "2026-12-10 13:00:00")
+        with self.at("2026-12-11 07:00:00"):
+            action = self.as_tech(other).pan_action_finish_unsigned()
+            wizard = self.env["pan.fsm.finish"].with_user(self.tech_user)
+            wizard = wizard.browse(action["res_id"])
+            wizard.write({"stopped_at": "2026-12-10 15:00:00", "reason": "Closed"})
+            wizard.action_confirm()
+        self.assertTrue(other.is_closed)
+        self.assertAlmostEqual(other.pan_duration, 2.0)
 
     def test_closed_by_the_office_it_bills_no_week(self):
         self.run_clock(self.job, self.tech_user, "2026-12-10 08:00:00")

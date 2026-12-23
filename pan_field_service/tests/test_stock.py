@@ -164,7 +164,7 @@ class TestStock(MaterialCase):
         self.env.flush_all()
         self.env.cr.execute("UPDATE fsm_order SET pan_delivery_ids = NULL")
         self.env.invalidate_all()
-        path = file_path("pan_field_service/migrations/19.0.1.6.1/post-migrate.py")
+        path = file_path("pan_field_service/migrations/19.0.1.6.2/post-migrate.py")
         space = {}
         with open(path) as script:
             exec(compile(script.read(), path, "exec"), space)  # noqa: S102

@@ -48,13 +48,13 @@ class PanFsmClock(models.Model):
 
     def _pan_taken_off(self):
         """The office gave the order to somebody else."""
-        self._pan_tell_it_stopped(taken=True)
+        self._pan_tell_it_stopped("taken")
         for order in self.order_id:
             order._pan_stop_clocks(self.filtered(lambda c, o=order: c.order_id == o))
 
-    def _pan_tell_it_stopped(self, taken=False):
-        """Somebody else closes the order under a technician's hands, or takes
-        it away: they go on working and do not know it."""
+    def _pan_tell_it_stopped(self, why):
+        """Somebody else closes the order under a technician's hands, takes it
+        away or lets the customer sign: they go on working and do not know it."""
         for clock in self:
             partner = clock.user_id.partner_id
             if partner == self.env.user.partner_id:
@@ -63,9 +63,14 @@ class PanFsmClock(models.Model):
                 "user": self.env.user.name,
                 "order": clock.order_id.display_name,
             }
-            if taken:
+            if why == "taken":
                 body = self.env._(
                     "%(user)s took you off work order %(order)s. Your clock on it stopped.",
+                    **values,
+                )
+            elif why == "signed":
+                body = self.env._(
+                    "%(user)s lets the customer sign work order %(order)s. Your clock on it stopped.",
                     **values,
                 )
             else:

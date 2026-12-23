@@ -4,7 +4,8 @@ from datetime import datetime
 
 from lxml import etree
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
+from odoo.tools import file_path
 
 from .common import PNG
 from .test_two_people import ClockCase
@@ -148,6 +149,115 @@ class TestSignedStaysSigned(SignedCase):
         self.assertEqual(message.author_id, self.tech_user.partner_id)
 
 
+class TestSignedFiles(SignedCase):
+    """The same through the files themselves."""
+
+    def files(self, order):
+        Files = self.env["ir.attachment"].with_user(self.tech_user)
+        photo = [("res_model", "=", "pan.fsm.photo"), ("res_id", "=", self.photo.id)]
+        signature = [("res_model", "=", "fsm.order"), ("res_id", "=", order.id)]
+        found = {
+            "photo": Files.search([*photo, ("res_field", "=", "image_1920")]),
+            "signature": Files.search([*signature, ("res_field", "=", "signature")]),
+        }
+        report = order.sudo().message_ids.attachment_ids.with_user(self.tech_user)
+        if report:
+            found["report"] = report
+        return found
+
+    def test_a_technician_leaves_them_alone(self):
+        for done in (False, True):
+            order = self.signed(done=done)
+            files = self.files(order)
+            self.assertEqual(len(files), 3 if done else 2)
+            opened = self.order(person=self.tech, start=False)
+            for name, file in files.items():
+                for label, change in (
+                    ("datas", lambda f=file: f.write({"datas": PNG})),
+                    ("name", lambda f=file: f.write({"name": "x"})),
+                    ("away", lambda f=file, o=opened: f.write({"res_id": o.id})),
+                    ("unlink", lambda f=file: f.unlink()),
+                    # As the chatter does it, after a look at the rights.
+                    ("chatter", lambda f=file: f.sudo()._delete_and_notify()),
+                ):
+                    with (
+                        self.subTest(done=done, file=name, change=label),
+                        self.assertRaisesRegex(UserError, "customer signed"),
+                    ):
+                        change()
+
+    def test_nothing_is_put_in_their_place(self):
+        order = self.signed()
+        Files = self.env["ir.attachment"].with_user(self.tech_user)
+        for model, res_id, field in (
+            ("fsm.order", order.id, "signature"),
+            ("pan.fsm.photo", self.photo.id, "image_1920"),
+            ("pan.fsm.material", self.material.id, False),
+        ):
+            vals = {"res_model": model, "res_id": res_id, "res_field": field}
+            with self.subTest(model=model):
+                with self.assertRaisesRegex(UserError, "customer signed"):
+                    Files.create({"name": "x", "datas": PNG, **vals})
+                loose = Files.create({"name": "x", "datas": PNG})
+                with self.assertRaisesRegex(UserError, "customer signed"):
+                    loose.write(vals)
+
+    def test_the_chatter_goes_on(self):
+        order = self.as_tech(self.signed())
+        Files = self.env["ir.attachment"].with_user(self.tech_user)
+        file = Files.create(
+            {
+                "name": "Manual.pdf",
+                "raw": b"%PDF-1.4",
+                "res_model": "fsm.order",
+                "res_id": order.id,
+            }
+        )
+        order.message_post(body="The manual", attachment_ids=file.ids)
+        file.name = "The manual.pdf"
+        file.unlink()
+
+    def test_the_office_leaves_a_note(self):
+        order = self.signed()
+        photo = self.files(order)["photo"].with_user(self.planner)
+        photo.write({"datas": PNG})
+        note = order.message_ids[:1]
+        self.assertIn("image_1920", note.body)
+        self.assertEqual(note.author_id, self.planner.partner_id)
+
+    def test_signed_without_the_picture(self):
+        order = self.signed()
+        self.files(order)["signature"].sudo().unlink()
+        self.env.invalidate_all()
+        self.assertFalse(order.signature)
+        self.assertTrue(order.pan_signed)
+        with self.assertRaisesRegex(UserError, "customer signed"):
+            self.as_tech(order).resolution = "<p>Another</p>"
+        order = self.as_tech(self.signed(done=False))
+        self.files(order)["signature"].sudo().unlink()
+        self.env.invalidate_all()
+        order.pan_action_remove_signature()
+        self.assertFalse(order.pan_signed or order.signed_on or order.signed_by)
+
+    def test_the_update_finds_the_reports(self):
+        order = self.signed()
+        report = self.files(order)["report"]
+        self.env.flush_all()
+        self.env.cr.execute("DELETE FROM pan_fsm_order_report_rel")
+        self.env.invalidate_all()
+        path = file_path("pan_field_service/migrations/19.0.1.6.2/post-migrate.py")
+        space = {}
+        with open(path) as script:
+            exec(compile(script.read(), path, "exec"), space)  # noqa: S102
+        # In test mode the report is rendered as HTML.
+        report.sudo().mimetype = "application/pdf"
+        self.env.flush_all()
+        space["migrate"](self.env.cr, "19.0.1.6.1")
+        self.env.invalidate_all()
+        with self.assertRaisesRegex(UserError, "customer signed"):
+            report.unlink()
+
+
 class TestSignedAndNotFinished(SignedCase):
     def test_nobody_changes_it_under_the_signature(self):
         order = self.signed(done=False)
@@ -282,8 +392,42 @@ class TestCantDo(SignedCase):
         self.assertIn("Tess Technician", note.body)
         self.assertIn(self.planner.partner_id, note.partner_ids)
 
+    def test_with_hours_it_is_not_deleted(self):
+        order = self.order(person=self.tech)
+        self.run_clock(
+            order, self.tech_user, "2026-12-10 08:00:00", "2026-12-10 09:00:00"
+        )
+        self.cant(order, "The part is missing")
+        manager = self.planner
+        manager.group_ids |= self.env.ref("fieldservice.group_fsm_manager")
+        with self.assertRaisesRegex(UserError, "hours on"):
+            order.with_user(manager).unlink()
+        self.assertTrue(order.exists())
+
+    def test_only_who_is_on_it(self):
+        order = self.order(person=self.other)
+        self.assertFalse(order.with_user(self.planner).pan_on_order)
+        self.assertTrue(order.with_user(self.other_user).pan_on_order)
+        with self.assertRaisesRegex(UserError, "not on"):
+            order.with_user(self.planner).pan_action_cant_do()
+
+    def test_whose_order_it_is(self):
+        order = self.as_tech(self.order(person=self.tech))
+        for name in (
+            "company_id",
+            "project_id",
+            "sale_id",
+            "sale_line_id",
+            "ticket_id",
+        ):
+            if name in order._fields:
+                with self.subTest(field=name), self.assertRaises(AccessError):
+                    order.write({name: order[name].id})
+
     def test_a_colleague_goes_on(self):
         order = self.order(person=self.tech, person_ids=[(4, self.other.id)])
-        self.cant(order, "I am ill")
+        told = self.cant(order, "I am ill")["params"]["message"]
+        self.assertIn("is with Otto Other now", told)
+        self.assertIn("is with Otto Other now", order.message_ids[:1].body)
         self.assertEqual(order.person_id, self.other)
         self.assertTrue(order.scheduled_date_start)

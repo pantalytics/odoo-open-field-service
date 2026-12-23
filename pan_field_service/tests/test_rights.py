@@ -93,7 +93,7 @@ class TestAUserWhoLeft(ClockCase):
             [order.id],
         )
         self.env.invalidate_all()
-        path = file_path("pan_field_service/migrations/19.0.1.6.1/post-migrate.py")
+        path = file_path("pan_field_service/migrations/19.0.1.6.2/post-migrate.py")
         space = {}
         with open(path) as script:
             exec(compile(script.read(), path, "exec"), space)  # noqa: S102

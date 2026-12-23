@@ -40,10 +40,14 @@ class FSMOrder(models.Model):
             for order in self:
                 order.write(dict(vals))
             return True
-        before = {}
+        before, holidays = {}, {}
         if {"person_id", "person_ids"} & set(vals):
             before = {order: order._pan_workers() for order in self}
+            holidays = {order: order._pan_holidays() for order in self}
         res = super().write(vals)
+        for order, known in holidays.items():
+            # One that was there already did not stop the plan either.
+            order._pan_refuse_holidays(known)
         if {"person_id", "scheduled_date_start"} & set(vals):
             self._pan_mark_unscheduled()
         if before:
@@ -183,6 +187,8 @@ class FSMOrder(models.Model):
     def _pan_leaves(self):
         """The days off that touch the plan, of the company and of people."""
         self.ensure_one()
+        if not self.scheduled_date_start:
+            return self.env["resource.calendar.leaves"]
         start, end = self.scheduled_date_start, self._pan_plan_end()
         before = Domain("date_from", "<", end)
         if start == end:
@@ -197,14 +203,14 @@ class FSMOrder(models.Model):
             )
         )
 
-    def _pan_holidays(self, leaves):
+    def _pan_holidays(self):
         """Those of everybody who works on it: a day off of another working
         schedule is not theirs."""
         workers = self.person_id | self.person_ids
         calendars = workers.calendar_id
         if not workers or workers.filtered(lambda w: not w.calendar_id):
             calendars |= self.company_id.resource_calendar_id
-        return leaves.filtered(
+        return self._pan_leaves().filtered(
             lambda leave: (
                 not leave.resource_id
                 and (not leave.calendar_id or leave.calendar_id in calendars)
@@ -216,48 +222,57 @@ class FSMOrder(models.Model):
         self.ensure_one()
         leaves = self._pan_leaves()
         lines = []
-        start = self.scheduled_date_start
-        day = format_date(self.env, fields.Date.context_today(self, start))
-        for leave in self._pan_holidays(leaves):
+        for leave in self._pan_holidays():
             lines.append(
-                self.env._("%(day)s is a day off: %(name)s.", day=day, name=leave.name)
+                self.env._(
+                    "%(day)s is a day off: %(name)s.",
+                    day=self._pan_leave_days(leave),
+                    name=leave.name,
+                )
             )
         for worker in self.person_id | self.person_ids:
             users = worker.sudo().partner_id.user_ids
-            if users & leaves.resource_id.user_id:
+            for leave in leaves.filtered(
+                lambda le, u=users: le.resource_id.user_id & u
+            ):
                 lines.append(
                     self.env._(
-                        "%(worker)s is off on %(day)s.", worker=worker.name, day=day
+                        "%(worker)s is off on %(day)s.",
+                        worker=worker.name,
+                        day=self._pan_leave_days(leave),
                     )
                 )
         return lines
 
-    @api.constrains(
-        "scheduled_date_start",
-        "scheduled_date_end",
-        "company_id",
-        "person_id",
-        "person_ids",
-    )
+    def _pan_leave_days(self, leave):
+        """The day of the leave itself, or the first and the last."""
+        calendar = leave.calendar_id or self.company_id.resource_calendar_id
+        here = self.with_context(tz=calendar.tz or self.env.user.tz)
+        days = [
+            format_date(self.env, fields.Date.context_today(here, moment))
+            for moment in (leave.date_from, leave.date_to)
+        ]
+        return " - ".join(dict.fromkeys(days))
+
+    @api.constrains("scheduled_date_start", "scheduled_date_end", "company_id")
     def _check_scheduled_date_calendar_leaves(self):
         """OCA refuses a plan with anybody's day off in it, in any company. A
         holiday of the company is refused; of a person the form warns."""
         for order in self:
-            if (
-                order.is_closed
-                or not order.scheduled_date_start
-                or order.company_id.fsm_order_allow_schedule_on_leave
-            ):
-                continue
-            holidays = order._pan_holidays(order._pan_leaves())
-            if holidays:
-                raise ValidationError(
+            order._pan_refuse_holidays()
+
+    def _pan_refuse_holidays(self, known=()):
+        if self.is_closed or self.company_id.fsm_order_allow_schedule_on_leave:
+            return
+        holidays = self._pan_holidays().filtered(lambda leave: leave not in known)
+        if holidays:
+            raise ValidationError(
+                "\n".join(
                     self.env._(
-                        "%(date)s is a holiday: %(holidays)s",
-                        date=format_date(
-                            self.env,
-                            fields.Date.context_today(self, order.scheduled_date_start),
-                        ),
-                        holidays=", ".join(map(str, holidays.mapped("name"))),
+                        "%(day)s is a holiday: %(name)s",
+                        day=self._pan_leave_days(leave),
+                        name=leave.name,
                     )
+                    for leave in holidays
                 )
+            )

@@ -21,13 +21,30 @@ class FSMOrder(models.Model):
 
     # As it is saved: a form that is being signed can still be typed in.
     pan_signed = fields.Boolean(compute="_compute_pan_signed")
+    pan_on_order = fields.Boolean(compute="_compute_pan_on_order")
+    # The reports that went to the customer.
+    pan_report_ids = fields.Many2many(
+        "ir.attachment",
+        "pan_fsm_order_report_rel",
+        "order_id",
+        "attachment_id",
+        copy=False,
+        groups=fields.NO_ACCESS,
+    )
     pan_unsigned_reason = fields.Char(
         string="Not signed because", copy=False, readonly=True
     )
 
+    @api.depends("signature", "signed_on")
     def _compute_pan_signed(self):
         for order in self:
-            order.pan_signed = bool(order._origin.signature)
+            order.pan_signed = bool(order._origin) and order._origin._pan_is_signed()
+
+    @api.depends_context("uid")
+    @api.depends("person_id", "person_ids")
+    def _compute_pan_on_order(self):
+        for order in self:
+            order.pan_on_order = self.env.user in order._pan_workers().user_ids
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -64,11 +81,6 @@ class FSMOrder(models.Model):
                         "Ask the customer to sign and fill in their name before you finish."
                     )
                 )
-            clock = order.sudo().pan_clock_ids.filtered(
-                lambda c: c.user_id == self.env.user
-            )
-            if clock and len(self) == 1 and clock._pan_is_forgotten():
-                return order._pan_open_finish(self.env._("Finish"), finish=True)
             order._pan_finish()
         return self._pan_after_finish()
 
@@ -115,7 +127,13 @@ class FSMOrder(models.Model):
 
     # Can't do
 
+    def _pan_check_on_order(self):
+        for order in self:
+            if not order.pan_on_order:
+                raise UserError(self.env._("You are not on %s.", order.name))
+
     def pan_action_cant_do(self):
+        self._pan_check_on_order()
         self._pan_check_open()
         self._pan_check_not_signed_off()
         return self._pan_open_finish(self.env._("Can't do"), cant_do=True)
@@ -124,6 +142,7 @@ class FSMOrder(models.Model):
         """Back to the planner: without this technician, and without a plan
         when nobody else is on it."""
         self.check_access("write")
+        self._pan_check_on_order()
         self._pan_check_open()
         self._pan_check_not_signed_off()
         reason = (reason or "").strip()
@@ -147,14 +166,24 @@ class FSMOrder(models.Model):
                     self._pan_stage(STAGE_NEW) or order._default_stage_id()
                 ).id,
             }
-        after = self._pan_to_my_work(
-            self.env._("%s is back with the planner.", order.display_name)
-        )
+        if others:
+            now = self.env._(
+                "%(order)s is with %(names)s now.",
+                order=order.display_name,
+                names=", ".join(others.mapped("name")),
+            )
+        else:
+            now = self.env._("%s is back with the planner.", order.display_name)
+        after = self._pan_to_my_work(now)
         order.write(vals)
         planner = order.create_uid.filtered(lambda u: u.active and not u.share) - me
         order.message_post(
-            body=self.env._(
-                "%(user)s can't do this: %(reason)s", user=me.name, reason=reason
+            body=Markup("%s<br/>%s")
+            % (
+                self.env._(
+                    "%(user)s can't do this: %(reason)s", user=me.name, reason=reason
+                ),
+                now,
             ),
             partner_ids=planner.partner_id.ids,
             subtype_xmlid="mail.mt_note",
@@ -203,7 +232,7 @@ class FSMOrder(models.Model):
                 "Work order %s is done. The customer has no email address, so the report was not mailed.",
                 self.name,
             )
-        return self.message_post(
+        message = self.message_post(
             body=Markup("<p>%s</p>") % body,
             subject=self.env._("Work order %s", self.name),
             partner_ids=recipients.ids,
@@ -211,3 +240,6 @@ class FSMOrder(models.Model):
             message_type="comment",
             subtype_xmlid="mail.mt_comment",
         )
+        links = [Command.link(report.id) for report in message.sudo().attachment_ids]
+        self.sudo().pan_report_ids = links
+        return message

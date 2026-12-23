@@ -83,7 +83,7 @@ class FSMOrder(models.Model):
         stage_id = vals.get("stage_id")
         if stage_id and self.env["fsm.stage"].browse(stage_id).is_closed:
             clocks = self.sudo().pan_clock_ids
-            clocks._pan_tell_it_stopped()
+            clocks._pan_tell_it_stopped("closed")
             self.filtered("pan_timer_running")._pan_stop_clocks()
         workers = self.env["pan.fsm.clock"].sudo()
         if {"person_id", "person_ids"} & set(vals):
@@ -92,6 +92,19 @@ class FSMOrder(models.Model):
         # Who is taken off an order cannot open it any more to press Stop.
         (workers - workers._pan_is_on_order())._pan_taken_off()
         return res
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_with_hours(self):
+        """Back with the planner it is New again, and its hours are still work."""
+        for order in self.sudo():
+            hours = order.pan_duration or order.pan_clock_ids
+            if hours or order.pan_timesheet_ids.filtered("pan_from_clock"):
+                raise UserError(
+                    self.env._(
+                        "There are hours on %s. Cancel it instead of deleting it.",
+                        order.name,
+                    )
+                )
 
     def _pan_correct_time(self, hours):
         """The office fills in Time worked. With one timesheet line of the

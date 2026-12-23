@@ -4,7 +4,7 @@ from odoo.tools.sql import table_exists
 
 
 def migrate(cr, version):
-    """Nobody works on an order whose clock went with its user. And the
+    """Nobody works on an order whose clock went with its user. The
     deliveries of 19.0.1.6.0 are found by the number of their order."""
     cr.execute(
         """
@@ -12,6 +12,22 @@ def migrate(cr, version):
            SET pan_timer_running = false, pan_started_by_id = NULL
          WHERE pan_timer_running
            AND NOT EXISTS (SELECT 1 FROM pan_fsm_clock c WHERE c.order_id = o.id)
+        """
+    )
+    # The reports that Finish sent before the order kept which ones they are.
+    cr.execute(
+        """
+        INSERT INTO pan_fsm_order_report_rel (order_id, attachment_id)
+        SELECT DISTINCT o.id, a.id
+          FROM fsm_order o
+          JOIN mail_message m ON m.model = 'fsm.order' AND m.res_id = o.id
+                             AND m.message_type = 'comment'
+          JOIN message_attachment_rel r ON r.message_id = m.id
+          JOIN ir_attachment a ON a.id = r.attachment_id
+         WHERE a.res_model = 'fsm.order' AND a.res_id = o.id
+           AND a.mimetype = 'application/pdf'
+           AND strpos(a.name, o.name) > 0
+            ON CONFLICT DO NOTHING
         """
     )
     if not table_exists(cr, "stock_picking"):

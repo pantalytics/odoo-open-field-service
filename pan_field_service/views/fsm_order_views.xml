@@ -10,6 +10,7 @@
                 <field name="is_closed" invisible="1" />
                 <field name="pan_my_clock" invisible="1" />
                 <field name="pan_signed" invisible="1" />
+                <field name="pan_on_order" invisible="1" />
                 <field name="company_id" invisible="1" />
                 <sheet>
                     <div class="oe_title">
@@ -106,11 +107,23 @@
                         </field>
                     </group>
                     <group string="Customer signature" name="pan_signature">
-                        <field name="signed_by" string="Name" readonly="is_closed or (pan_signed and signed_by)" required="0" placeholder="The customer's name" />
+                        <!-- The time first: that is what they sign for. -->
+                        <button
+                            name="pan_action_sign"
+                            type="object"
+                            string="Sign"
+                            icon="fa-pencil"
+                            class="btn btn-primary btn-lg py-3 w-100"
+                            colspan="2"
+                            invisible="is_closed or pan_signed or not pan_timer_running"
+                        />
+                        <field name="pan_duration" widget="float_time" readonly="1" invisible="pan_timer_running" />
+                        <field name="signed_by" string="Name" invisible="pan_timer_running and not pan_signed" readonly="is_closed or (pan_signed and signed_by)" required="0" placeholder="The customer's name" />
                         <field
                             name="signature"
                             widget="signature"
                             options="{'full_name': 'signed_by'}"
+                            invisible="pan_timer_running and not pan_signed"
                             readonly="is_closed or pan_signed"
                         />
                         <field name="signed_on" invisible="not signed_on" />
@@ -138,14 +151,14 @@
                             type="object"
                             string="Finish without signature"
                             class="btn btn-link btn-lg mt-2"
-                            invisible="is_closed or signature"
+                            invisible="is_closed or signature or pan_signed"
                         />
                         <button
                             name="pan_action_cant_do"
                             type="object"
                             string="Can't do"
                             class="btn btn-link btn-lg"
-                            invisible="is_closed or signature"
+                            invisible="is_closed or signature or pan_signed or not pan_on_order"
                         />
                     </div>
                 </sheet>
@@ -246,6 +259,14 @@
             <xpath expr="//header/button[@id='action_complete']" position="attributes">
                 <attribute name="name">pan_action_complete</attribute>
                 <attribute name="groups">fieldservice.group_fsm_user_own</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='action_sign_1']" position="attributes">
+                <attribute name="name">pan_action_sign_office</attribute>
+                <attribute name="type">object</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='action_sign_2']" position="attributes">
+                <attribute name="name">pan_action_sign_office</attribute>
+                <attribute name="type">object</attribute>
             </xpath>
             <xpath expr="//header/button[@name='action_cancel']" position="attributes">
                 <attribute name="groups">fieldservice.group_fsm_user_own</attribute>

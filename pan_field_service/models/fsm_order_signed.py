@@ -7,6 +7,8 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare, html2plaintext
 
 OFFICE = "fieldservice.group_fsm_dispatcher"
+# Whose order it is and who pays for it.
+OF_THE_OFFICE = {"company_id", "project_id", "sale_id", "sale_line_id", "ticket_id"}
 # What the customer reads on the report they sign.
 SIGNED = {
     "pan_title",
@@ -35,6 +37,8 @@ class FSMOrder(models.Model):
 
     def write(self, vals):
         vals = self._pan_check_sign_off(vals)
+        if vals.get("signature"):
+            self._pan_stop_before_signing()
         last = {"signature", "signed_by", "signed_on", "stage_id"}
         if vals.get("signature") and set(vals) - last:
             # Notes and materials saved together with the signature are under it.
@@ -45,14 +49,58 @@ class FSMOrder(models.Model):
             vals = {**vals, "signed_by": False}
         before = [(order, order._pan_noted_values(vals)) for order in self]
         res = super().write(vals)
-        if "signature" in vals:
-            self.invalidate_recordset(["pan_signed"])
         for order, old in before:
             new = order._pan_noted_values(vals) if old else {}
             order._pan_note_changes(
                 [(name, old[name], new.get(name, "")) for name in old]
             )
         return res
+
+    def _pan_is_signed(self):
+        """By the moment as well: the picture alone could get lost."""
+        self.ensure_one()
+        order = self.sudo()
+        return bool(order.signature or order.signed_on)
+
+    def _pan_stop_before_signing(self):
+        """The customer signs for the time: nobody's clock runs on after it."""
+        for order in self:
+            clocks = order.sudo().pan_clock_ids
+            own = clocks.filtered(lambda c: c.user_id == self.env.user)
+            if own and not self.env.su and own._pan_is_forgotten():
+                raise UserError(
+                    self.env._(
+                        "Your clock on %s ran on after the work. Press Stop and fill in when you stopped, then let the customer sign.",
+                        order.name,
+                    )
+                )
+            clocks._pan_tell_it_stopped("signed")
+            order._pan_stop_clocks(clocks)
+
+    def pan_action_sign(self):
+        """Stop the clocks, so that the time to sign for is there to read."""
+        self.ensure_one()
+        self.check_access("write")
+        self._pan_check_open()
+        self._pan_check_not_signed_off()
+        clocks = self.sudo().pan_clock_ids
+        own = clocks.filtered(lambda c: c.user_id == self.env.user)
+        if own and own._pan_is_forgotten():
+            return self._pan_open_finish(self.env._("Stop"), sign=True)
+        self._pan_stop_before_signing()
+        return True
+
+    def pan_action_sign_office(self):
+        """OCA's dialog to sign, after the clocks."""
+        self.ensure_one()
+        if not self.is_closed:
+            asked = self.pan_action_sign()
+            if asked is not True:
+                return asked
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "fieldservice.fsm_order_sign_wizard_action"
+        )
+        return {**action, "context": {"active_id": self.id}}
 
     def _pan_technician_only(self):
         """Whether the user has no more right on work orders than Technician."""
@@ -74,6 +122,10 @@ class FSMOrder(models.Model):
             self._pan_check_invoicing()
         if "stage_id" in vals:
             self._pan_check_may_set_stage()
+        if OF_THE_OFFICE & set(vals) and self._pan_technician_only():
+            raise AccessError(
+                self.env._("Ask the office to change whose work order this is.")
+            )
         if not self.env.user.has_group(OFFICE):
             if "pan_unsigned_reason" in vals or (
                 "signed_on" in vals and "signature" not in vals
@@ -84,7 +136,7 @@ class FSMOrder(models.Model):
             # The moment they sign, not one that somebody sends.
             vals = {name: vals[name] for name in vals if name != "signed_on"}
         removed = "signature" in vals and not vals["signature"]
-        for order in self.sudo().filtered("signature"):
+        for order in self.sudo().filtered(lambda o: o._pan_is_signed()):
             if order.is_closed:
                 order.with_env(self.env)._pan_check_not_signed_off()
             elif not removed and (
@@ -105,7 +157,7 @@ class FSMOrder(models.Model):
         if self.env.su:
             return
         office = office or self.env.user.has_group(OFFICE)
-        for order in self.sudo().filtered("signature"):
+        for order in self.sudo().filtered(lambda o: o._pan_is_signed()):
             if not order.is_closed:
                 raise UserError(
                     self.env._(
@@ -125,12 +177,12 @@ class FSMOrder(models.Model):
         self.check_access("write")
         for order in self:
             order._pan_check_open()
-            if order.signature:
+            if order._pan_is_signed():
                 order.write({"signature": False})
         return True
 
     def _pan_note_signature_removed(self):
-        for order in self.sudo().filtered("signature"):
+        for order in self.sudo().filtered(lambda o: o._pan_is_signed()):
             order._pan_note(
                 self.env._(
                     "%(user)s removed the signature of %(signer)s, signed on %(when)s.",
