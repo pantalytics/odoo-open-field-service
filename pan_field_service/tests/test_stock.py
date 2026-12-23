@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools import file_path
 
 from .test_material import MaterialCase
 
@@ -155,6 +156,22 @@ class TestStock(MaterialCase):
         order.stage_id = self.env.ref("fieldservice.fsm_stage_new")
         order.unlink()
         self.assertEqual(self.pump.qty_available, 0)
+
+    def test_the_update_finds_the_deliveries(self):
+        """19.0.1.6.0 did not keep which ones it made."""
+        order, material = self.done(self.pump, 5)
+        self.give_back(self.pickings(order), 2)
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE fsm_order SET pan_delivery_ids = NULL")
+        self.env.invalidate_all()
+        path = file_path("pan_field_service/migrations/19.0.1.6.1/post-migrate.py")
+        space = {}
+        with open(path) as script:
+            exec(compile(script.read(), path, "exec"), space)  # noqa: S102
+        space["migrate"](self.env.cr, "19.0.1.6.0")
+        material.quantity = 3
+        self.assertEqual(self.pump.qty_available, -3)
+        self.assertEqual(len(self.pickings(order)), 2)
 
     def test_moved_to_another_order(self):
         order, material = self.done(self.pump, 2)
