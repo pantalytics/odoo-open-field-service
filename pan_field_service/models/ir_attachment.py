@@ -16,6 +16,8 @@ class IrAttachment(models.Model):
         return attachments
 
     def write(self, vals):
+        if set(vals) == {"access_token"}:
+            return super().write(vals)  # a link to the file, not the file
         orders = self._pan_check_signed_files()
         res = super().write(vals)
         # On the order it went to as well.

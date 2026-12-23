@@ -217,6 +217,16 @@ class TestSignedFiles(SignedCase):
         file.name = "The manual.pdf"
         file.unlink()
 
+    def test_a_link_to_a_file_changes_nothing(self):
+        """Odoo writes the token of a link on the file, as whoever asks."""
+        order = self.signed()
+        notes = len(order.message_ids)
+        for user in (self.tech_user, self.planner):
+            for file in self.files(order).values():
+                file.sudo().access_token = False
+                self.assertTrue(file.with_user(user).generate_access_token()[0])
+        self.assertEqual(len(order.message_ids), notes)
+
     def test_the_office_leaves_a_note(self):
         order = self.signed()
         photo = self.files(order)["photo"].with_user(self.planner)
