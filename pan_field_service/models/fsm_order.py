@@ -5,18 +5,23 @@ from urllib.parse import quote_plus
 
 import pytz
 
-from odoo import Command, api, fields, models
-from odoo.exceptions import UserError
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 
 MAPS_URL = "https://www.google.com/maps/search/?api=1&query="
+STAGE_NEW = "fieldservice.fsm_stage_new"
 STAGE_SCHEDULED = "pan_field_service.fsm_stage_scheduled"
 STAGE_IN_PROGRESS = "pan_field_service.fsm_stage_in_progress"
 
 
 class FSMOrder(models.Model):
     _inherit = "fsm.order"
+    _rec_names_search = ["name", "pan_title"]
 
+    # OCA's is the number alone, which says nothing in a calendar.
+    display_name = fields.Char(compute="_compute_display_name", related=None)
+    pan_title = fields.Char(string="Subject", help="What the work is, in a few words.")
     pan_customer_id = fields.Many2one(
         "res.partner",
         string="Customer",
@@ -29,6 +34,12 @@ class FSMOrder(models.Model):
     pan_maps_url = fields.Char(string="Route", compute="_compute_pan_address")
     pan_photo_ids = fields.One2many("pan.fsm.photo", "order_id", string="Photos")
     pan_photo_count = fields.Integer(compute="_compute_pan_photo_count")
+
+    @api.depends("name", "pan_title")
+    def _compute_display_name(self):
+        for order in self:
+            parts = (order.name, order.pan_title)
+            order.display_name = " ".join(p for p in parts if p)
 
     @api.depends("location_id.contact_id.phone", "location_id.owner_id.phone")
     def _compute_pan_customer_phone(self):
@@ -76,12 +87,81 @@ class FSMOrder(models.Model):
         return res
 
     def _pan_mark_scheduled(self):
-        new = self.env.ref("fieldservice.fsm_stage_new")
+        scheduled = self._pan_stage(STAGE_SCHEDULED)
+        new = self._pan_stage(STAGE_NEW)
         ready = self.filtered(
             lambda o: o.stage_id == new and o.person_id and o.scheduled_date_start
         )
-        if ready:
-            ready.write({"stage_id": self.env.ref(STAGE_SCHEDULED).id})
+        if scheduled and ready:
+            ready.write({"stage_id": scheduled.id})
+
+    @api.model
+    def _pan_stage(self, xmlid):
+        """One of the stages of the setup, empty when somebody took it out or
+        kept it to another company."""
+        stage = self.env.ref(xmlid, raise_if_not_found=False)
+        stage = (stage or self.env["fsm.stage"]).sudo().filtered("active")
+        if stage.company_id - self.env.companies:
+            return self.env["fsm.stage"]
+        return stage.with_env(self.env)
+
+    def _default_stage_id(self):
+        """OCA takes the first default stage, and Done is one too: with New
+        archived an order started there, closed. Here it is an open stage, the
+        company's own first when it had those before (see fsm.stage)."""
+        company = self.env.company
+        shared = Domain("company_id", "in", (company.id, False))
+        default = Domain("is_default", "=", True)
+        choices = [shared & default, shared]
+        if company.sudo().pan_own_stages:
+            choices.insert(0, Domain("company_id", "=", company.id) & default)
+        for choice in choices:
+            stage = self.env["fsm.stage"].search(
+                Domain("stage_type", "=", "order")
+                & Domain("is_closed", "=", False)
+                & choice,
+                limit=1,
+            )
+            if stage:
+                return stage
+        raise ValidationError(
+            self.env._(
+                "A work order needs an open stage to start in. Make one, or take New out of the archive."
+            )
+        )
+
+    @api.model
+    def _read_group_stage_ids(self, stages, domain, order=None):
+        """The columns of the kanban. For a company with stages of its own the
+        shared ones show only when an order is in them."""
+        columns = super()._read_group_stage_ids(stages, domain, order=order)
+        if all(self.env.companies.sudo().mapped("pan_own_stages")):
+            own = columns.filtered("company_id")
+            if own:
+                return stages.search([("id", "in", (stages | own).ids)], order=order)
+        return columns
+
+    def _default_team_id(self):
+        """An order needs a team, and a team has one company: a company
+        without any gets its own with the first order."""
+        Team = self.env["fsm.team"].sudo().with_context(active_test=False)
+        company = self.env.company
+        if not Team.search_count([("company_id", "=", company.id)], limit=1):
+            Team.create({"name": self._pan_free_team_name(), "company_id": company.id})
+        return super()._default_team_id()
+
+    @api.model
+    def _pan_free_team_name(self):
+        """OCA has no two teams of one name, in any company. Every name has an
+        English value, so that is the one to look at."""
+        Team = self.env["fsm.team"].sudo()
+        Team = Team.with_context(active_test=False, lang="en_US")
+        first = self.env._("Field Service (%s)", self.env.company.name)
+        name, number = first, 1
+        while Team.search_count([("name", "=", name)], limit=1):
+            number += 1
+            name = f"{first} {number}"
+        return name
 
     # My work today
 
@@ -99,17 +179,21 @@ class FSMOrder(models.Model):
         )
 
     @api.model
-    def _pan_my_work_today_domain(self):
-        start, end = map(fields.Datetime.to_string, self._pan_today_bounds())
+    def _pan_my_work_domain(self):
         uid = self.env.uid
-        mine = Domain("person_id.partner_id.user_ids", "in", uid) | Domain(
+        return Domain("person_id.partner_id.user_ids", "in", uid) | Domain(
             "person_ids.partner_id.user_ids", "in", uid
         )
+
+    @api.model
+    def _pan_my_work_today_domain(self):
+        """Planned for today, or started before and not finished yet."""
+        start, end = map(fields.Datetime.to_string, self._pan_today_bounds())
         today = (
             Domain("scheduled_date_start", ">=", start)
             & Domain("scheduled_date_start", "<", end)
-        ) | Domain("pan_timer_running", "=", True)
-        return list(mine & today)
+        ) | (Domain("pan_started_at", "!=", False) & Domain("is_closed", "=", False))
+        return list(self._pan_my_work_domain() & today)
 
     @api.model
     def pan_action_my_work_today(self):
@@ -119,46 +203,13 @@ class FSMOrder(models.Model):
         action["domain"] = self._pan_my_work_today_domain()
         return action
 
-    # Invoice: fieldservice_account links invoice lines to the order
-
-    def pan_action_create_invoice(self):
-        self.ensure_one()
-        if not self.stage_id.is_invoiceable:
-            raise UserError(self.env._("Finish the work order before you invoice it."))
-        if self.invoice_ids:
-            raise UserError(self.env._("This work order already has an invoice."))
-        if not self.pan_duration:
-            raise UserError(
-                self.env._(
-                    "No time was recorded on this work order, so there is nothing to invoice."
-                )
-            )
-        product = self.env.ref("pan_field_service.product_field_service_hour")
-        company = self.company_id or self.env.company
-        move = (
-            self.env["account.move"]
-            .with_company(company)
-            .create(
-                {
-                    "move_type": "out_invoice",
-                    "company_id": company.id,
-                    "partner_id": self.location_id.owner_id.id,
-                    "invoice_origin": self.name,
-                    "invoice_line_ids": [
-                        Command.create(
-                            {
-                                "product_id": product.id,
-                                "name": self.env._(
-                                    "%(product)s, work order %(order)s",
-                                    product=product.name,
-                                    order=self.name,
-                                ),
-                                "quantity": round(self.pan_duration, 2),
-                            }
-                        )
-                    ],
-                }
-            )
+    @api.model
+    def pan_action_my_work(self):
+        """Every order of the technician that is still open."""
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "pan_field_service.action_my_work_window"
         )
-        self.invoice_lines = [Command.link(line.id) for line in move.invoice_line_ids]
-        return self.action_view_invoices()
+        action["domain"] = list(
+            self._pan_my_work_domain() & Domain("is_closed", "=", False)
+        )
+        return action

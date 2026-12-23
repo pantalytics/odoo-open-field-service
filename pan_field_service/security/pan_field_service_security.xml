@@ -19,6 +19,15 @@
         <field name="domain_force">['|', ('person_id.partner_id.user_ids', 'in', user.id), ('person_ids.partner_id.user_ids', 'in', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_technician'))]" />
     </record>
+    <!-- A field service user reads the invoice lines of work orders: the
+         order shows its invoices. Other journal items take a right on
+         invoices or accounting, whose own rules add to this one. -->
+    <record id="rule_move_line_fsm_user" model="ir.rule">
+        <field name="name">Journal items: those of work orders</field>
+        <field name="model_id" ref="account.model_account_move_line" />
+        <field name="domain_force">[('fsm_order_ids', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('fieldservice.group_fsm_user'))]" />
+    </record>
     <record id="rule_photo_technician" model="ir.rule">
         <field name="name">Work order photos: a technician's own orders</field>
         <field name="model_id" ref="model_pan_fsm_photo" />

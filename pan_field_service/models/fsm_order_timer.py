@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import float_compare
 
 from .fsm_order import STAGE_IN_PROGRESS
 
@@ -19,6 +20,10 @@ class FSMOrder(models.Model):
     hours onto an order (they are invoiced as they stand), and an order that
     closes any other way than Finish (OCA's Complete, Cancel, a drag on the
     kanban) stops a running clock first.
+
+    Time worked and the timesheet lines are one number: a dispatcher who
+    corrects the first corrects the line, and a correction in Timesheets
+    comes back here (account_analytic_line.py).
     """
 
     _inherit = "fsm.order"
@@ -29,7 +34,7 @@ class FSMOrder(models.Model):
         string="Time worked",
         readonly=True,
         copy=False,
-        help="Hours worked on this order, every Start to Stop added up.",
+        help="Hours worked on this order, every Start to Stop added up, as corrected here or in Timesheets.",
     )
     pan_timer_running = fields.Boolean(string="Working now", readonly=True, copy=False)
     pan_started_by_id = fields.Many2one(
@@ -37,6 +42,12 @@ class FSMOrder(models.Model):
     )
     pan_timesheet_ids = fields.One2many(
         "account.analytic.line", "pan_fsm_order_id", string="Timesheet lines"
+    )
+
+    # Two Starts at the same moment do not see each other: the database does.
+    _pan_one_clock_per_user = models.UniqueIndex(
+        "(pan_started_by_id) WHERE pan_timer_running",
+        "You are still working on another order. Stop it first.",
     )
 
     @api.model_create_multi
@@ -47,12 +58,53 @@ class FSMOrder(models.Model):
 
     def write(self, vals):
         self._pan_check_timer_write(vals)
+        # The context alone says nothing: anybody can send one.
+        by_clock = self.env.su and self.env.context.get("pan_clock")
+        if "pan_duration" in vals and not by_clock:
+            vals = dict(vals)
+            hours = vals.pop("pan_duration") or 0
+            for order in self:
+                order._pan_correct_time(hours)
         stage_id = vals.get("stage_id")
         if stage_id and self.env["fsm.stage"].browse(stage_id).is_closed:
             running = self.filtered("pan_timer_running")
             if running:
                 running.pan_action_stop()
-        return super().write(vals)
+        taken = self.browse()
+        if {"person_id", "person_ids"} & set(vals):
+            taken = self.filtered("pan_timer_running").filtered(
+                lambda o: o._pan_starter_is_on_it()
+            )
+        res = super().write(vals)
+        # Who is taken off an order cannot open it any more to press Stop.
+        taken.sudo().filtered(lambda o: not o._pan_starter_is_on_it()).pan_action_stop()
+        return res
+
+    def _pan_correct_time(self, hours):
+        """The office fills in Time worked. With one timesheet line of the
+        clock that line is corrected; of several nobody can tell which."""
+        order = self.sudo().with_context(pan_clock=True)
+        lines = order.pan_timesheet_ids.filtered("pan_from_clock")
+        worked, logged = order.pan_duration, sum(lines.mapped("unit_amount"))
+        if not float_compare(hours, worked, precision_digits=6):
+            return
+        if lines and not logged <= hours <= worked:
+            # Less than the lines, or more: hours without a line come off first.
+            if len(lines) > 1:
+                raise UserError(
+                    self.env._(
+                        "The time on %s is on several timesheet lines. Correct the right one in Timesheets, and Time worked follows.",
+                        self.name,
+                    )
+                )
+            without_line = max(worked - logged, 0) if hours > worked else 0
+            lines.unit_amount = hours - without_line
+        order.pan_duration = hours
+
+    def _pan_starter_is_on_it(self):
+        order = self.sudo()
+        workers = order.person_id | order.person_ids
+        return order.pan_started_by_id in workers.partner_id.user_ids
 
     def _pan_check_timer_write(self, vals):
         """Only Start and Stop (which write as superuser) set the clock."""
@@ -87,16 +139,61 @@ class FSMOrder(models.Model):
                 raise UserError(self.env._("%s is closed.", order.name))
             if order.pan_timer_running:
                 raise UserError(self.env._("%s is already started.", order.name))
+            order._pan_check_can_start()
             vals = {
                 "pan_started_at": now,
                 "pan_timer_running": True,
                 "pan_started_by_id": self.env.uid,
-                "date_start": order.date_start or now,
+                # Before the first Start this holds the planned time: OCA's office
+                # form fills it in from the schedule.
+                "date_start": (order.pan_started_at and order.date_start) or now,
             }
-            if order.stage_id.sequence < self.env.ref(STAGE_IN_PROGRESS).sequence:
-                vals["stage_id"] = self.env.ref(STAGE_IN_PROGRESS).id
+            in_progress = self._pan_stage(STAGE_IN_PROGRESS)
+            if order.stage_id.sequence < in_progress.sequence:
+                vals["stage_id"] = in_progress.id
             order.sudo().write(vals)
         return True
+
+    def _pan_check_can_start(self):
+        """Say it now, not at Stop with the customer waiting."""
+        busy = self.sudo().search(
+            [
+                ("pan_started_by_id", "=", self.env.uid),
+                ("pan_timer_running", "=", True),
+                ("id", "!=", self.id),
+            ],
+            limit=1,
+        )
+        if busy:
+            raise UserError(
+                self.env._(
+                    "You are still working on %s. Stop it first.", busy.display_name
+                )
+            )
+        company = self.company_id or self.env.company
+        if self._pan_timesheets_enabled() and not self._pan_employee(
+            self.env.user, company
+        ):
+            raise UserError(
+                self.env._(
+                    "The time of %(user)s cannot go on a timesheet: the user is not linked to an employee of %(company)s. Ask your manager to link it.",
+                    user=self.env.user.name,
+                    company=company.name,
+                )
+            )
+
+    def _pan_employee(self, user, company):
+        return (
+            self.env["hr.employee"]
+            .sudo()
+            .search(
+                [
+                    ("user_id", "=", user.id),
+                    ("company_id", "in", (company.id, False)),
+                ],
+                limit=1,
+            )
+        )
 
     def pan_action_stop(self):
         self.check_access("write")
@@ -105,7 +202,7 @@ class FSMOrder(models.Model):
             if not order.pan_timer_running:
                 raise UserError(self.env._("%s is not started.", order.name))
             hours = (now - order.pan_started_at).total_seconds() / 3600
-            order.sudo().write(
+            order.sudo().with_context(pan_clock=True).write(
                 {
                     "pan_stopped_at": now,
                     "pan_timer_running": False,
@@ -127,25 +224,16 @@ class FSMOrder(models.Model):
         company = self.company_id or self.env.company
         # The one who started the clock, also when the office closes the order.
         user = self.pan_started_by_id or self.env.user
-        employee = (
-            self.env["hr.employee"]
-            .sudo()
-            .search(
-                [
-                    ("user_id", "=", user.id),
-                    ("company_id", "in", (company.id, False)),
-                ],
-                limit=1,
+        employee = self._pan_employee(user, company)
+        if not employee:  # unlinked after Start: the time is on the order
+            self.sudo().message_post(
+                body=self.env._(
+                    "No timesheet line was made: %s is not linked to an employee any more.",
+                    user.name,
+                ),
+                subtype_xmlid="mail.mt_note",
             )
-        )
-        if not employee:
-            raise UserError(
-                self.env._(
-                    "The time of %(user)s cannot go on a timesheet: the user is not linked to an employee of %(company)s. Ask your manager to link it.",
-                    user=user.name,
-                    company=company.name,
-                )
-            )
+            return
         line = self.env["account.analytic.line"]
         vals = {
             "name": self.env._("Work order %s", self.name),
@@ -154,6 +242,7 @@ class FSMOrder(models.Model):
             "unit_amount": hours,
             "date": fields.Date.context_today(self, stop),
             "pan_fsm_order_id": self.id,
+            "pan_from_clock": True,
         }
         if "fsm_order_id" in line._fields:  # OCA fieldservice_timesheet
             vals["fsm_order_id"] = self.id
@@ -161,10 +250,16 @@ class FSMOrder(models.Model):
 
     def _pan_timesheet_project(self, company):
         """The order's project (OCA fieldservice_project), else the company's
-        Field Service project, made the first time it is needed."""
-        if "project_id" in self._fields and self.project_id:
-            return self.project_id
-        xmlid = f"pan_field_service.timesheet_project_company_{company.id}"
+        Field Service project, made the first time it is needed.
+
+        A project that takes no timesheets, or has no analytic account to book
+        them on, is passed over: a technician could not press Stop."""
+        if "project_id" in self._fields:
+            project = self.sudo().project_id
+            if project.allow_timesheets and project.account_id:
+                return project
+        # Not under this module's name: uninstalling would delete the hours.
+        xmlid = f"__pan_field_service__.timesheet_project_company_{company.id}"
         project = self.env.ref(xmlid, raise_if_not_found=False)
         if project:
             return project

@@ -1,0 +1,204 @@
+# Copyright 2026 Pantalytics
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import Command, api, fields, models
+from odoo.exceptions import RedirectWarning, UserError
+from odoo.tools import float_compare, float_round
+
+HOUR_PRODUCT = "pan_field_service.product_field_service_hour"
+
+
+class FSMOrder(models.Model):
+    """Create invoice: every hour worked is billed once.
+
+    Time worked, less what a sales order bills, less what is invoiced
+    already. Time worked follows the timesheet lines (see
+    account_analytic_line.py), so a correction there counts here.
+    ``fieldservice_account`` links the invoice lines to the order.
+    """
+
+    _inherit = "fsm.order"
+
+    pan_to_invoice = fields.Boolean(
+        compute="_compute_pan_to_invoice", compute_sudo=True
+    )
+
+    @api.depends(
+        "stage_id.is_invoiceable",
+        "invoice_lines.move_id.state",
+        "invoice_lines.quantity",
+        "pan_duration",
+        "pan_timesheet_ids.unit_amount",
+    )
+    def _compute_pan_to_invoice(self):
+        for order in self:
+            order.pan_to_invoice = (
+                order.stage_id.is_invoiceable and order._pan_hours_to_invoice() > 0
+            )
+
+    def _pan_clock_lines(self, on_sales_order):
+        """The timesheet lines Stop made: those that a sales order bills, or
+        the others. The Sales app adds the line's sales order item."""
+        lines = self.sudo().pan_timesheet_ids.filtered("pan_from_clock")
+        sold = lines.filtered(lambda line: line._pan_on_sales_order())
+        return sold if on_sales_order else lines - sold
+
+    def _pan_hours_to_invoice(self):
+        self.ensure_one()
+        invoiced, has_a_price = self._pan_invoiced()
+        if has_a_price:
+            return 0
+        digits = self.env["decimal.precision"].precision_get("Product Unit")
+        sold = sum(self._pan_clock_lines(on_sales_order=True).mapped("unit_amount"))
+        # Rounded before the invoices come off: they hold rounded hours.
+        hours = float_round(self.pan_duration - sold, precision_digits=digits)
+        return max(float_round(hours - invoiced, precision_digits=digits), 0)
+
+    def _pan_invoiced(self):
+        """The hours on this order's invoices less those credited, and whether
+        an invoice has a price for the work as a whole.
+
+        A draft invoice counts, a draft credit note does not: either may be
+        thrown away, and no hour may be billed twice by then. An invoice is
+        credited at most in full, and a credit note at a lower price than the
+        invoice is a discount: it gives no hours back.
+        """
+        lines = self.sudo().invoice_lines
+        total, has_a_price = 0, False
+        for invoice in lines.move_id:
+            if invoice.move_type != "out_invoice" or invoice.state == "cancel":
+                continue
+            billed = lines.filtered(lambda li, m=invoice: li.move_id == m)
+            credited = lines.filtered(
+                lambda li, m=invoice: (
+                    li.move_id.move_type == "out_refund"
+                    and li.move_id.state == "posted"
+                    and li.move_id.reversed_entry_id == m
+                )
+            )
+            hourly = billed.filtered(lambda li: li._pan_is_hours())
+            lowest = min((li._pan_unit_price() for li in hourly), default=0)
+            digits = invoice.currency_id.decimal_places
+            back = credited.filtered(
+                lambda li, low=lowest, d=digits: (
+                    li._pan_is_hours()
+                    and float_compare(li._pan_unit_price(), low, precision_digits=d)
+                    >= 0
+                )
+            )
+            total += max(
+                sum(li._pan_hours() for li in hourly)
+                - sum(li._pan_hours() for li in back),
+                0,
+            )
+            whole = billed - hourly
+            whole_back = credited.filtered(lambda li: not li._pan_is_hours())
+            if sum(whole.mapped("quantity")) > sum(whole_back.mapped("quantity")):
+                has_a_price = True
+        return total, has_a_price
+
+    def _pan_ask_hourly_rate(self, product):
+        """To the form of the product, for who may save it."""
+        name = product.name if product else self.env._("Field service work")
+        if not self.env["product.product"].has_access("write"):
+            raise UserError(
+                self.env._(
+                    "%s has no price yet. Ask someone who may change products to set your hourly rate.",
+                    name,
+                )
+            )
+        action = {
+            "type": "ir.actions.act_window",
+            "res_model": "product.product",
+            "views": [(False, "form")],
+        }
+        if product:
+            raise RedirectWarning(
+                self.env._("%s has no price yet. Set your hourly rate first.", name),
+                {**action, "res_id": product.id},
+                self.env._("Set the price"),
+            )
+        # Somebody deleted it: a new one, to put the price on.
+        product = self.env["product.product"].create(
+            {
+                "name": name,
+                "type": "service",
+                "uom_id": self.env.ref("uom.product_uom_hour").id,
+                "list_price": 0,
+                "purchase_ok": False,
+            }
+        )
+        self.env["ir.model.data"].sudo()._update_xmlids(
+            [{"xml_id": HOUR_PRODUCT, "record": product, "noupdate": True}]
+        )
+        return {**action, "res_id": product.id}
+
+    def pan_action_create_invoice(self):
+        self.ensure_one()
+        if not self.stage_id.is_invoiceable:
+            raise UserError(self.env._("Finish the work order before you invoice it."))
+        # Of two people who press the button together the database makes the
+        # second one start over, and see the invoice of the first.
+        self.env.cr.execute("UPDATE fsm_order SET id = id WHERE id = %s", [self.id])
+        hours = self._pan_hours_to_invoice()
+        if not hours:
+            self._pan_say_why_nothing_is_left()
+        product = self.env.ref(HOUR_PRODUCT, raise_if_not_found=False)
+        if not product or not product.lst_price:
+            return self._pan_ask_hourly_rate(product)
+        company = self.company_id or self.env.company
+        customer = self.location_id.owner_id
+        move = (
+            self.env["account.move"]
+            .with_company(company)
+            .create(
+                {
+                    "move_type": "out_invoice",
+                    "company_id": company.id,
+                    "partner_id": customer.address_get(["invoice"])["invoice"],
+                    "invoice_origin": self.name,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "product_id": product.id,
+                                "name": self.env._(
+                                    "%(product)s, work order %(order)s",
+                                    product=product.name,
+                                    order=self.name,
+                                ),
+                                "quantity": hours,
+                            }
+                        )
+                    ],
+                }
+            )
+        )
+        self.invoice_lines = [Command.link(line.id) for line in move.invoice_line_ids]
+        billed = self._pan_clock_lines(on_sales_order=False)
+        if "is_so_line_edited" in billed._fields:
+            # A sales order set on the project later, or one that comes back
+            # from Cancelled, does not take them again.
+            billed.write({"is_so_line_edited": True, "so_line": False})
+        return self._pan_open_invoice(move)
+
+    def _pan_open_invoice(self, move):
+        """The new one, also when the order has others."""
+        action = self.action_view_invoices()
+        action.pop("domain", None)
+        view = self.env.ref("account.view_move_form")
+        return {**action, "views": [(view.id, "form")], "res_id": move.id}
+
+    def _pan_say_why_nothing_is_left(self):
+        invoiced, has_a_price = self._pan_invoiced()
+        if invoiced or has_a_price:
+            raise UserError(self.env._("This work order already has an invoice."))
+        if self._pan_clock_lines(on_sales_order=True):
+            raise UserError(
+                self.env._(
+                    "The hours on this work order are on a sales order. Invoice them there."
+                )
+            )
+        raise UserError(
+            self.env._(
+                "No time was recorded on this work order. Fill in Time worked under Execution first."
+            )
+        )

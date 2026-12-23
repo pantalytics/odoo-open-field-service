@@ -19,7 +19,7 @@ ruff check . && ruff format --check .
 
 `tools/ci_test.sh` installs twice: `alone` (the module and its
 dependencies, plus OCA fieldservice's own tests) and `with` (plus
-`hr_timesheet` and OCA `helpdesk_mgmt`). Tests that depend on an optional
+`hr_timesheet` and OCA `helpdesk_mgmt`, `fieldservice_project`). Tests that depend on an optional
 module branch on whether it is there and log
 `pan_field_service branch: <name> on|off`; the script fails when a branch
 did not run in the database that should have run it.
@@ -32,6 +32,10 @@ did not run in the database that should have run it.
   the actual start and end, `invoice_lines` for the invoice link.
 - Timesheets and the helpdesk are seams, never dependencies: check the
   model or field (`env.get(...)`, `"project_id" in ..._fields`).
+- Time worked (`pan_duration`) and the timesheet lines of the clock
+  (`pan_from_clock`) are the same hours. Code that writes `pan_duration`
+  itself does so as superuser with `pan_clock=True` in the context; without it the write is an
+  office correction and changes the timesheet line too.
 - Bump `version` in `pan_field_service/__manifest__.py` on every change to
   the module.
 - Tests that depend on time freeze both clocks (`FieldServiceCase.at`):
