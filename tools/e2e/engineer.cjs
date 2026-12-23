@@ -76,6 +76,8 @@ L.run([
         await tess.locator(".modal .o_kanban_record").first().waitFor();
         await tess.locator(".modal .o_control_panel button:has(.oi-search), .modal .o_control_panel button:has(.fa-search)").first().tap().catch(() => {});
         await tess.locator(".modal .o_searchview_input").fill(`Valve ${L.RUN}`);
+        // Enter before the menu is there searches nothing.
+        await tess.locator(".o_searchview_autocomplete .o-dropdown-item").first().waitFor();
         await tess.keyboard.press("Enter");
         await tess.locator(".modal .o_kanban_record", { hasText: `Valve ${L.RUN}` }).first().tap();
         await tess.waitForSelector(".modal", { state: "detached" });
