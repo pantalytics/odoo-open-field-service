@@ -88,9 +88,10 @@ L.run([
         const listed = await tess.waitForSelector(".o_pan_fsm_today", { timeout: 30000 }).then(() => true, () => false);
         const said = await tess.locator(".o_notification").innerText().catch(() => "");
         const r = await s.read(id, ["is_closed", "resolution", "signed_by", "pan_photo_count", "pan_material_ids", "date_start", "date_end", "pan_timer_running"]);
-        const [m] = await admin.rpc("pan.fsm.material", "read", [r.pan_material_ids, ["product_id", "quantity", "delivered"]]);
+        const [m] = await admin.rpc("pan.fsm.material", "read", [r.pan_material_ids, ["product_id", "quantity"]]);
+        const moved = await admin.rpc("stock.move", "search_read", [[["product_id", "=", product], ["state", "=", "done"]], ["quantity"]]);
         ok(r.is_closed && r.resolution.includes("burner") && r.signed_by === "Ada Lovelace" && r.pan_photo_count === 1 &&
-            m.product_id[0] === product && m.quantity === 2 && m.delivered === 2 && r.date_start && r.date_end && !r.pan_timer_running, JSON.stringify(r));
+            m.product_id[0] === product && m.quantity === 2 && moved.length === 1 && moved[0].quantity === 2 && r.date_start && r.date_end && !r.pan_timer_running, JSON.stringify(r));
         ok(listed && said.includes("is done"), `back on the list, told: ${said.replace(/\n/g, " ")}`);
         ok((await reports(id)) === 1, "one report");
         ok(await tess.locator(".o_kanban_record", { hasText: `Next ${L.RUN}` }).count(), "the next job is there");
@@ -294,6 +295,36 @@ L.run([
         await tess.goto(`${L.U}/mail/view?model=fsm.order&res_id=${id}`);
         await tess.waitForSelector(".o_form_view h1");
         ok(await tess.locator("button[name=pan_action_start]").count(), "Start is there");
+    }],
+    ["E20", "after the signature nothing is typed any more, until it is removed", async (ok) => {
+        const id = await fresh("Again");
+        await note(tess, "First");
+        await sign(tess, "Ada");
+        await tess.locator(".o_form_button_save").tap().catch(() => {});
+        await tess.waitForSelector("button[name=pan_action_remove_signature]:visible");
+        ok(!(await tess.locator("div[name=resolution] .odoo-editor-editable").count()) && !(await tess.getByText("Add Photos").count()) &&
+            !(await tess.locator("button[name=pan_action_start]:visible").count()), "nothing to type in");
+        await press(tess, "pan_action_remove_signature");
+        await tess.waitForSelector("div[name=resolution] .odoo-editor-editable");
+        const r = await s.read(id, ["signature", "signed_by"]);
+        ok(!r.signature && !r.signed_by, "removed");
+        await sign(tess, "Ada Again");
+        await press(tess, "pan_action_finish");
+        await tess.waitForSelector(".o_pan_fsm_today", { timeout: 30000 });
+        ok((await s.read(id, ["signed_by"])).signed_by === "Ada Again", "signed again and finished");
+    }],
+    ["E21", "can't do: says why, and the order is with the planner", async (ok) => {
+        const id = await fresh("Part missing");
+        await press(tess, "pan_action_start");
+        await tess.waitForSelector("button[name=pan_action_stop]:visible");
+        await press(tess, "pan_action_cant_do");
+        await dialog(tess);
+        await tess.locator(".modal div[name=reason] input").fill("No pump in the van");
+        await tess.locator(".modal button[name=action_confirm]:visible").tap();
+        await tess.waitForSelector(".o_pan_fsm_today", { timeout: 30000 });
+        const r = await s.read(id, ["stage_id", "person_id", "pan_timer_running"]);
+        ok(r.stage_id[1] === "New" && !r.person_id && !r.pan_timer_running, JSON.stringify(r));
+        ok(!(await tess.locator(".o_kanban_record", { hasText: `Part missing ${L.RUN}` }).count()), "off the list");
     }],
     ["E19", "no script errors on the way", async (ok) => ok(!tess.errors.length, tess.errors.join(" "))],
 ]);
