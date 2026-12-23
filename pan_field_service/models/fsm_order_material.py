@@ -42,56 +42,64 @@ class FSMOrder(models.Model):
         )
 
     def _pan_deliver_materials(self):
-        """What is on the order and not taken from stock yet."""
+        """What is on the order and not taken from stock yet goes out, and what
+        was taken and turned out not to be used comes back."""
         self.ensure_one()
         digits = self.env["decimal.precision"].precision_get("Product Unit")
-        used = self.pan_material_ids.filtered(
-            lambda m: (
-                m.product_id.type == "consu"
-                and float_compare(m.quantity, m.delivered, precision_digits=digits) > 0
-            )
-        )
+        out, back = {}, {}
+        for material in self.pan_material_ids:
+            left = material.quantity - material.delivered
+            sign = float_compare(left, 0, precision_digits=digits)
+            if material.product_id.type == "consu" and sign:
+                (out if sign > 0 else back)[material] = abs(left)
+        for materials, returned in ((out, False), (back, True)):
+            if materials:
+                self._pan_move_materials(materials, returned)
+
+    def _pan_move_materials(self, materials, returned):
         company = self.company_id
-        warehouse = self._pan_warehouse(company) if used else None
+        warehouse = self._pan_warehouse(company)
         if not warehouse:
             return
         customer = self.location_id.partner_id
-        source = warehouse.lot_stock_id
+        stock = warehouse.lot_stock_id
         there = customer.with_company(company).property_stock_customer
+        source, target = (there, stock) if returned else (stock, there)
+        kind = warehouse.in_type_id if returned else warehouse.out_type_id
+        moves = [
+            Command.create(
+                {
+                    "product_id": material.product_id.id,
+                    "product_uom_qty": count,
+                    "product_uom": material.product_id.uom_id.id,
+                    "location_id": source.id,
+                    "location_dest_id": target.id,
+                }
+            )
+            for material, count in materials.items()
+        ]
         picking = (
             self.env["stock.picking"]
             .with_company(company)
             .create(
                 {
-                    "picking_type_id": warehouse.out_type_id.id,
+                    "picking_type_id": kind.id,
                     "partner_id": customer.id,
                     "origin": self.name,
                     "location_id": source.id,
-                    "location_dest_id": there.id,
-                    "move_ids": [
-                        Command.create(
-                            {
-                                "product_id": material.product_id.id,
-                                "product_uom_qty": material.quantity
-                                - material.delivered,
-                                "product_uom": material.product_id.uom_id.id,
-                                "location_id": source.id,
-                                "location_dest_id": there.id,
-                            }
-                        )
-                        for material in used
-                    ],
+                    "location_dest_id": target.id,
+                    "move_ids": moves,
                 }
             )
         )
-        for material in used:
+        for material in materials:
             material.delivered = material.quantity
         picking.action_confirm()
-        if any(m.product_id.tracking != "none" for m in used):
+        if any(material.product_id.tracking != "none" for material in materials):
             # Which serial number it was, the office fills in.
             self.message_post(
                 body=self.env._(
-                    "Delivery %s waits for the lot or serial numbers.", picking.name
+                    "%s waits for the lot or serial numbers.", picking.name
                 ),
                 subtype_xmlid="mail.mt_note",
             )

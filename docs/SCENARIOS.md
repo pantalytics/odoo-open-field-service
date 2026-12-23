@@ -111,7 +111,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 75 | technician | Emoji, right to left text and HTML in name, note and subject | Shown as typed | browser E12, unit test_odd_names |
 | 76 | technician | A form per kind of work | Worksheet templates | ✗ not there |
 | 77 | customer | Sees or signs the order on the portal | A page | ✗ not there; OCA `fieldservice_portal` shows orders |
-| 78 | manager | Looks at the PDF | Fits the page | ✗ tests render HTML; looked at by hand for an earlier version |
+| 78 | manager | Looks at the PDF | Fits the page | ✗ tests render HTML; seen by hand here without its styles, the lab cannot fetch them |
 
 ## Materials and stock
 
@@ -119,7 +119,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 |---|---|---|---|---|
 | 79 | technician | Adds a product on the phone | Quantity 1, no price asked | browser E02, unit test_whose |
 | 80 | technician | Finishes, with Inventory | The stock goes down once, delivered to the customer | browser E02, unit test_out_of_stock_when_done |
-| 81 | planner | Reopens and finishes again, or adds one more after Done | Only the difference leaves the stock | unit test_out_of_stock_when_done |
+| 81 | planner | Reopens and finishes again, or corrects the quantity after Done | Only the difference leaves the stock or comes back | unit test_out_of_stock_when_done |
 | 82 | technician | Uses a product with serial numbers | A delivery waits for the office, a note says so | unit test_serial_numbers_wait_for_the_office |
 | 83 | planner | Cancels an order with materials | Nothing leaves the stock | unit test_cancelled_takes_nothing |
 | 84 | technician | Quantity zero or less | Refused | unit test_no_or_less_material |

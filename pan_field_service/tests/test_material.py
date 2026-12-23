@@ -74,6 +74,10 @@ class TestMaterial(MaterialCase):
         self.assertEqual(self.pump.qty_available, -2)
         material.quantity = 3
         self.assertEqual(self.pump.qty_available, -3)
+        # Two were in the van after all.
+        material.quantity = 1
+        self.assertEqual(self.pump.qty_available, -1)
+        self.assertEqual(material.delivered, 1)
 
     def test_cancelled_takes_nothing(self):
         order = self.order(person=self.tech)
