@@ -157,8 +157,12 @@ L.run([
     }],
     ["P10", "from a helpdesk ticket, with a link back on the ticket", async (ok) => {
         const [t] = await admin.rpc("helpdesk.ticket", "create", [[{ name: `Leak ${L.RUN}`, description: "<p>Water</p>", partner_id: s.customer }]]);
-        const [a] = await admin.rpc("ir.actions.server", "search", [[["name", "=", "Create work order"]]]);
-        await admin.rpc("ir.actions.server", "run", [[a]], { context: { active_model: "helpdesk.ticket", active_id: t, active_ids: [t] } });
+        await admin.open(`action-helpdesk_mgmt.helpdesk_ticket_action/${t}`);
+        await admin.click("button[name=pan_action_create_work_order]");
+        await admin.waitForSelector("div[name=pan_ticket_id]");
+        ok((await admin.locator("div[name=pan_ticket_id]").innerText()) !== "", "the order names the ticket");
+        await admin.open(`action-helpdesk_mgmt.helpdesk_ticket_action/${t}`);
+        ok((await admin.locator("button[name=pan_action_view_work_orders]").innerText()).includes("1"), "the ticket shows the order");
         const [o] = await admin.rpc("fsm.order", "search_read", [[["pan_title", "=", `Leak ${L.RUN}`]], ["name", "description"]]);
         const [m] = await admin.rpc("mail.message", "search_read", [[["model", "=", "helpdesk.ticket"], ["res_id", "=", t], ["body", "ilike", "Work order"]], ["body"]]);
         ok(o && o.description.includes("Water") && m.body.includes(`data-oe-id="${o.id}"`) , m?.body);
@@ -210,6 +214,22 @@ L.run([
         await pick(pia, "location_id", `Second site ${L.RUN}`);
         ok((await pia.locator("div[name=pan_customer_id] input").inputValue()).includes("Newcomer"), "the customer stays");
         await pia.click(".o_form_button_cancel");
+    }],
+    ["P15", "a bookkeeper without rights in Field Service invoices a Done order", async (ok) => {
+        const [{ res_id: group }] = await admin.rpc("ir.model.data", "search_read", [[["module", "=", "account"], ["name", "=", "group_account_invoice"]], ["res_id"]]);
+        if (!(await admin.rpc("res.users", "search_count", [[["login", "=", "bob"]]])))
+            await admin.rpc("res.users", "create", [[{ login: "bob", name: "Bob Bookkeeper", password: "bob", email: "bob@example.com", group_ids: [[6, 0, [group]]] }]]);
+        const id = await s.order({ pan_title: `Books ${L.RUN}`, scheduled_date_start: false });
+        await admin.rpc("fsm.order", "write", [[id], { pan_duration: 1 }]);
+        await admin.rpc("fsm.order", "action_complete", [[id]]);
+        const bob = await L.login("bob");
+        await bob.open("action-pan_field_service.action_work_orders_invoice");
+        await bob.locator(".o_data_row", { hasText: `Books ${L.RUN}` }).locator("td[name=pan_title]").click();
+        await bob.click("button[name=pan_action_create_invoice]");
+        await bob.waitForSelector(".modal button[name=action_without_tax], .o_form_view div[name=invoice_line_ids]");
+        if (await bob.locator(".modal").count()) await bob.click(".modal button[name=action_without_tax]");
+        await bob.waitForSelector(".o_form_view div[name=invoice_line_ids]");
+        ok((await s.read(id, ["invoice_count"])).invoice_count === 1 && !bob.errors.length, bob.errors.join(" "));
     }],
     ["P12", "no script errors on the way", async (ok) => ok(!pia.errors.length && !admin.errors.length, [...pia.errors, ...admin.errors].join(" "))],
 ]);

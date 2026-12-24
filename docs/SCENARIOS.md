@@ -47,6 +47,8 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 26 | technician | Opens an order without address or phone | No dead links | browser E17 |
 | 27 | planner | A wrong address | Nobody checks it; the route opens where the map puts it | ✗ no address check |
 | 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the order names the ticket and the ticket gets a message with the order | browser P10, unit test_seam |
+| 139 | planner | Presses Create work order on a ticket | The order at the ticket's customer, with its subject and description; Work orders on the ticket and From ticket on the order | browser P10, unit test_from_the_ticket_and_back |
+| 140 | helpdesk agent | Without a right in Field Service, opens a ticket | No button and no orders | unit test_who_sees_the_buttons |
 | 29 | planner | The order belongs to a project | Hours go on that project | unit test_time_goes_to_the_project_of_the_order |
 | 30 | seller | Sells a product that makes a work order | OCA `fieldservice_sale` makes it. The sales order bills the work, Create invoice here only the materials | unit test_sold_at_a_fixed_price; ✗ confirming the sale is OCA's, not run |
 
@@ -187,6 +189,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | # | Who | What | Expected | Checked by |
 |---|---|---|---|---|
 | 108 | manager | Installs over a Field Service in use | Its stages and teams stay | unit test_setup_over_stages_and_teams_in_use, `tools/ci_test.sh` update |
+| 141 | manager | Has Field Service or Helpdesk, and installs the other; or has both and updates | The buttons between the two come by themselves; with one of the two nothing | `tools/ci_test.sh`; the update by hand |
 | 109 | manager | Updates while somebody works | The clock goes on | unit test_the_update_keeps_a_running_clock |
 | 110 | manager | Deletes the setup, then updates | Nothing comes back, nothing breaks | `tools/ci_test.sh` update |
 | 133 | manager | Updates where the hours had no sales tax | The tax is set unless somebody took it off; the invoices without are named, none is changed | unit test_the_update_repairs_and_tells, test_the_update_leaves_what_was_set_by_hand |
