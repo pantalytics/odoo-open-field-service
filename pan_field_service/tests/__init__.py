@@ -13,6 +13,7 @@ from . import test_planning
 from . import test_rights
 from . import test_sales_order
 from . import test_setup
+from . import test_second_visit
 from . import test_signed
 from . import test_stock
 from . import test_timer

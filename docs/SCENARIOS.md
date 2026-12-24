@@ -72,6 +72,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 44 | technician | Stops an order that was not started | A sentence | unit test_refusals |
 | 45 | technician | Finds late and future orders | All my work | unit test_all_my_work_is_every_open_order |
 | 46 | technician | Did not finish yesterday | Still on My work today | unit test_started_and_not_finished_stays |
+| 163 | technician, colleague | A part is missing; a colleague comes back four days later | The time of both visits; the report starts at the first visit | unit test_the_report_starts_at_the_first_visit |
 | 143 | technician | Has work without a planned time | On My work today, after the planned work, under Not planned | browser E24, unit test_work_without_a_time_comes_last |
 | 148 | technician | Opens Field Service | My work today. Only their own work in the menu, no second icon | browser E25, unit test_a_technician_comes_to_their_own_work, test_a_menu_of_another_module_is_not_the_technicians |
 | 149 | planner, manager | Opens Field Service, also with the Technician right | The overview; My work today under Operations | browser P16, unit test_the_office_comes_to_its_overview |

@@ -165,8 +165,11 @@ class FSMOrder(models.Model):
             order._pan_check_can_start()
             vals = {
                 # Before the first Start this holds the planned time: it was
-                # filled in from the schedule.
-                "date_start": (order.pan_started_at and order.date_start) or now,
+                # filled in from the schedule. A second visit has an end already.
+                "date_start": (
+                    (order.pan_started_at or order.date_end) and order.date_start
+                )
+                or now,
             }
             if not order.pan_timer_running:
                 vals |= {
