@@ -158,8 +158,11 @@ Added here:
 - **Work orders from a ticket.** With a helpdesk next to it (OCA
   `helpdesk_mgmt`, which Helpdesk Pro builds on), the small module
   `pan_field_service_helpdesk` installs itself. A ticket has Create work order:
-  an order at the ticket's customer with its subject and description. The
-  ticket shows its work orders, the order shows its ticket. Several tickets at
+  an order at the ticket's customer, or at the delivery address the ticket is
+  for, with its subject and description. The ticket shows its work orders, the
+  order shows its ticket. Pressed in two tabs or by two people it makes one
+  order; pressed again on a ticket that shows its order it makes a second.
+  Merged with Helpdesk Pro, the order goes with the ticket. Several tickets at
   once go through Actions in the list. No dependency on a helpdesk: without one
   nothing of this is there. With OCA `helpdesk_mgmt_fieldservice` installed
   the order is also linked to the ticket through its `ticket_id`.

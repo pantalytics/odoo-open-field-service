@@ -53,6 +53,12 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the order names the ticket and the ticket gets a message with the order | browser P10, unit test_seam |
 | 145 | planner | Presses Create work order on a ticket | The order at the ticket's customer, with its subject and description; Work orders on the ticket and From ticket on the order | browser P10, unit test_from_the_ticket_and_back |
 | 146 | helpdesk agent | Without a right in Field Service, opens a ticket | No button and no orders | unit test_who_sees_the_buttons |
+| 178 | two planners | Press Create work order on one ticket: a double click, two tabs, together | One order, both see it | unit test_pressed_twice, browser P17 |
+| 179 | planner | Presses it again on a ticket that shows its order | A second one | unit test_pressed_twice, browser P17 |
+| 180 | planner, AI | Uses the Actions menu or the method again | The order that is still open; a new one when all are closed | unit test_again_without_a_screen |
+| 181 | planner | From a ticket of a delivery address, or with a location on it | The order is there, not at the head office | unit test_where_the_ticket_is_about |
+| 183 | agent | Merges a ticket that has a work order into another (Helpdesk Pro) | The ticket that goes on has the order | unit test_a_merged_ticket, with `pan_helpdesk` next to it |
+| 184 | helpdesk agent, AI | Without a right in Field Service, reads a ticket with all its fields | The ticket, without its orders; no access error | unit test_who_has_no_field_service |
 | 29 | planner | The order belongs to a project | Hours go on that project | unit test_time_goes_to_the_project_of_the_order |
 | 30 | seller | Sells a product that makes a work order | OCA `fieldservice_sale` makes it. The sales order bills the work, Create invoice here only the materials | unit test_sold_at_a_fixed_price; ✗ confirming the sale is OCA's, not run |
 
@@ -188,6 +194,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 98 | office | A customer who pays in another currency | The invoice in the currency of the company, changed on the draft | ✗ standard Odoo, not run |
 | 129 | manager | Installs before there is a chart of accounts | The hours get the default sales tax when the chart comes, per company | unit test_a_chart_that_comes_later, test_each_company_its_own, test_at_install |
 | 130 | office | The work or a material has no sales tax | Asked: Set the tax, or Invoice without tax | browser P13, unit test_asked_and_set, test_asked_and_meant, test_asked_who_may_not_change_products |
+| 182 | office | A material without a price | On the draft invoice at 0, as on a sales order: it may be free | by hand in the shell |
 | 131 | office | A customer abroad, work abroad | The tax of the fiscal position | unit test_a_customer_abroad |
 | 132 | office | A customer abroad, work in our own country | Our own sales tax | unit test_work_at_home_for_a_customer_abroad |
 

@@ -56,10 +56,11 @@ class TestHelpdeskSeam(FieldServiceCase):
         self.assertIn(order.name, ticket.message_ids[:1].body)
 
         # A customer without a service location gets one.
-        ticket.partner_id = self.env["res.partner"].create({"name": "No Location"})
+        customer = self.env["res.partner"].create({"name": "No Location"})
+        ticket = ticket.copy({"partner_id": customer.id})
         result = self.env["fsm.order"].pan_create_from_tickets(ticket)
         order = self.env["fsm.order"].browse(result["res_id"])
         self.assertEqual(order.location_id.partner_id, ticket.partner_id)
-        ticket.partner_id = False
+        ticket = ticket.copy({"partner_id": False})
         with self.assertRaisesRegex(UserError, "Set the customer"):
             self.env["fsm.order"].pan_create_from_tickets(ticket)

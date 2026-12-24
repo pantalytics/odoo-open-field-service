@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import SQL
 
 from ..hooks import speak_own_language
 
@@ -72,9 +73,54 @@ class FSMOrder(models.Model):
         return action
 
     @api.model
+    def _pan_of_ticket(self, ticket):
+        """The order somebody else made since, or an earlier press did. The button says
+        how many orders its screen showed: with all of them there, another one is meant.
+        Who does not say, as an AI or the Actions menu, gets the one still open."""
+        orders = self.search(
+            [
+                ("pan_source_model", "=", ticket._name),
+                ("pan_source_id", "=", ticket.id),
+            ],
+            order="id desc",
+        )
+        shown = self.env.context.get("pan_work_order_count")
+        if shown is None:
+            orders = orders.filtered(lambda order: not order.is_closed)
+        elif len(orders) <= shown:
+            return self.browse()
+        return orders[:1]
+
+    @api.model
+    def _pan_ticket_location(self, ticket):
+        """The one on the ticket (OCA helpdesk_mgmt_fieldservice), or that of the
+        address the ticket is for. A person mostly writes for the company."""
+        if "fsm_location_id" in ticket._fields and ticket.fsm_location_id:
+            return ticket.fsm_location_id
+        Location, contact = self.env["fsm.location"], ticket.partner_id
+        if contact.type != "delivery" and not Location.search_count(
+            [("partner_id", "=", contact.id)], limit=1
+        ):
+            contact = contact.commercial_partner_id
+        return Location._pan_for_partner(contact)
+
+    @api.model
     def pan_create_from_tickets(self, tickets):
         orders = self.browse()
+        tickets.check_access("read")
+        # Of two people who press together the database makes the second start over.
+        self.env.cr.execute(
+            SQL(
+                "UPDATE %s SET id = id WHERE id = ANY(%s)",
+                SQL.identifier(tickets._table),
+                tickets.ids,
+            )
+        )
         for ticket in tickets:
+            there = self._pan_of_ticket(ticket)
+            if there:
+                orders |= there
+                continue
             customer = ticket.partner_id.commercial_partner_id
             if not customer:
                 raise UserError(
@@ -83,7 +129,7 @@ class FSMOrder(models.Model):
                     )
                 )
             vals = {
-                "location_id": self.env["fsm.location"]._pan_for_partner(customer).id,
+                "location_id": self._pan_ticket_location(ticket).id,
                 "pan_title": ticket.name,
                 "description": ticket.description,
                 "pan_source_model": ticket._name,
