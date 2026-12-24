@@ -73,6 +73,8 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 45 | technician | Finds late and future orders | All my work | unit test_all_my_work_is_every_open_order |
 | 46 | technician | Did not finish yesterday | Still on My work today | unit test_started_and_not_finished_stays |
 | 143 | technician | Has work without a planned time | On My work today, after the planned work, under Not planned | browser E24, unit test_work_without_a_time_comes_last |
+| 148 | technician | Opens Field Service | My work today. Only their own work in the menu, no second icon | browser E25, unit test_a_technician_comes_to_their_own_work, test_a_menu_of_another_module_is_not_the_technicians |
+| 149 | planner, manager | Opens Field Service, also with the Technician right | The overview; My work today under Operations | browser P16, unit test_the_office_comes_to_its_overview |
 | 47 | technician | 1000 orders behind them | My work today within 8 seconds from the sign in page | browser L05 |
 
 ## Clocks
@@ -201,3 +203,4 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 137 | planner | Reads why a technician with another language can't do the job | In their own language | unit test_the_planner_reads_why_it_was_not_done |
 | 138 | manager | Updates with Dutch on and stages of their own name | Dutch comes in, their own names stay | unit test_a_name_somebody_gave_stays, test_our_stages_speak_dutch_after_installing |
 | 139 | manager | Installs or updates, looks at the home screen | Field Service has our icon of now, also where an older one of ours was; one they chose or uploaded stays | unit test_menu_icon |
+| 150 | manager | Updates where My Work was an app of its own | It is gone, the links to its screens work, a menu somebody added to it is under Operations | unit test_the_old_app_goes; the update by hand |

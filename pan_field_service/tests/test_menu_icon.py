@@ -79,10 +79,3 @@ class TestMenuIcon(TransactionCase):
         the databases that have this one."""
         now = hashlib.sha256(self.now).hexdigest()
         self.assertEqual(ir_ui_menu.PICTURES[-1], now)
-
-    def test_my_work_has_its_own(self):
-        menu = self.env.ref("pan_field_service.menu_my_work_root")
-        path = "pan_field_service,static/description/my_work.png"
-        self.assertEqual(menu.web_icon, path)
-        with file_open(path.replace(",", "/"), "rb") as icon:
-            self.assertEqual(base64.b64decode(menu.web_icon_data), icon.read())

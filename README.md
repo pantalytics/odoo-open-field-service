@@ -42,12 +42,13 @@ Added here:
   User. It makes the user's own contact the worker, gives the Technician
   right when they have no field service right yet, and opens My work today
   when they sign in.
-- **My work today.** A menu (My Work, and Field Service, Operations) that
-  opens the technician's own orders planned for today in their time zone,
-  plus any order they started and did not finish, and below those, under Not
-  planned, the open work without a time. A card per order: time,
-  customer, address, stage, and Working now while the clock runs. **All my
-  work** next to it is every open order they are on, late and future ones.
+- **My work today.** What Field Service opens on for a technician. The office
+  comes to its overview, and has it under Operations. It shows the technician's
+  own orders planned for today in their time zone, plus any order they started
+  and did not finish, and below those, under Not planned, the open work without
+  a time. A card per order: time, customer, address, stage, and Working now
+  while the clock runs. **All my work** next to it is every open order they are
+  on, late and future ones.
 - **The order on a phone.** Big Start and Stop buttons, Finish below the
   signature, the
   customer's phone as a tap-to-call link, the address with an Open the

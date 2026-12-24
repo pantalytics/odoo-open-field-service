@@ -597,12 +597,7 @@ msgid "Menu"
 msgstr "Menu"
 
 #. module: pan_field_service
-#: model:ir.ui.menu,name:pan_field_service.menu_my_work_root
-msgid "My Work"
-msgstr "Mijn werk"
-
-#. module: pan_field_service
-#: model:ir.actions.act_window,name:pan_field_service.action_my_work_today_window model:ir.actions.server,name:pan_field_service.action_my_work_today model:ir.ui.menu,name:pan_field_service.menu_fsm_my_work_today model:ir.ui.menu,name:pan_field_service.menu_my_work_today
+#: model:ir.actions.act_window,name:pan_field_service.action_my_work_today_window model:ir.actions.server,name:pan_field_service.action_my_work_today model:ir.ui.menu,name:pan_field_service.menu_fsm_my_work_today
 msgid "My work today"
 msgstr "Mijn werk vandaag"
 

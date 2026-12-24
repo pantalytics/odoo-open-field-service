@@ -93,7 +93,3 @@ class TestMyWorkToday(FieldServiceCase):
         self.assertEqual(
             views["form"], self.env.ref("pan_field_service.fsm_order_form_mobile").id
         )
-
-    def test_menu_visible_to_technician(self):
-        menus = self.env["ir.ui.menu"].with_user(self.tech_user)._visible_menu_ids()
-        self.assertIn(self.env.ref("pan_field_service.menu_my_work_today").id, menus)

@@ -231,5 +231,14 @@ L.run([
         await bob.waitForSelector(".o_form_view div[name=invoice_line_ids]");
         ok((await s.read(id, ["invoice_count"])).invoice_count === 1 && !bob.errors.length, bob.errors.join(" "));
     }],
+    ["P16", "Field Service opens on the overview, My work today is in the menu", async (ok) => {
+        await pia.click(".o_navbar_apps_menu button");
+        await pia.locator(".o_app", { hasText: "Field Service" }).click();
+        await pia.waitForSelector(".o_action_manager .o_kanban_view, .o_action_manager .o_list_view");
+        ok(!(await pia.locator(".o_pan_fsm_today").count()), "the overview");
+        await pia.locator(".o_menu_sections button", { hasText: "Operations" }).click();
+        await pia.locator(".o-dropdown--menu .dropdown-item", { hasText: "My work today" }).click();
+        ok(await pia.waitForSelector(".o_pan_fsm_today").then(() => true, () => false), "My work today");
+    }],
     ["P12", "no script errors on the way", async (ok) => ok(!pia.errors.length && !admin.errors.length, [...pia.errors, ...admin.errors].join(" "))],
 ]);

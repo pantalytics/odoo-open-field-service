@@ -3,7 +3,7 @@
 import base64
 import hashlib
 
-from odoo import api, models
+from odoo import Command, api, models
 
 OURS = "pan_field_service,static/description/icon.png"
 THEIRS = "fieldservice,static/description/icon.png"
@@ -37,3 +37,22 @@ class IrUiMenu(models.Model):
             if picture in PICTURES:
                 return "ours" if picture == PICTURES[-1] else "old"
         return False
+
+    @api.model
+    def _pan_open_to_technicians(self):
+        """A technician has the Field Service menu with only their own work in it, so
+        that is what it opens on. The rest is for who has a right of OCA, as it was."""
+        root = self.env.ref("fieldservice.root", raise_if_not_found=False) or self
+        operations = self.env.ref("fieldservice.operations", raise_if_not_found=False)
+        operations = operations or self
+        technician = self.env.ref("pan_field_service.group_technician")
+        for menu in (root | operations).filtered("group_ids"):
+            menu.group_ids = [Command.link(technician.id)]
+        rest = self.with_context(active_test=False).search(
+            [
+                ("parent_id", "in", (root | operations).ids),
+                ("id", "not in", operations.ids),
+                ("group_ids", "=", False),
+            ]
+        )
+        rest.group_ids = self.env.ref("fieldservice.group_fsm_user_own")

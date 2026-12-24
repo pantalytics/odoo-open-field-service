@@ -379,5 +379,15 @@ L.run([
         ok((await tess.locator(".o_pan_not_planned").count()) === 1, "one heading");
         for (const id of [planned, loose]) await admin.rpc("fsm.order", "action_cancel", [[id]]);
     }],
+    ["E25", "Field Service is the one icon of ours, and opens on My work today", async (ok) => {
+        const desk = await L.login("tess");
+        await desk.click(".o_navbar_apps_menu button");
+        const apps = await desk.locator(".o_app").allInnerTexts();
+        ok(apps.includes("Field Service") && !apps.includes("My Work"), apps.join(", "));
+        await desk.locator(".o_app", { hasText: "Field Service" }).click();
+        await desk.waitForSelector(".o_pan_fsm_today");
+        ok((await desk.locator(".o_menu_sections button, .o_menu_sections a").count()) === 1, "with only their own work in the menu");
+        await desk.context().close();
+    }],
     ["E19", "no script errors on the way", async (ok) => ok(!tess.errors.length, tess.errors.join(" "))],
 ]);
