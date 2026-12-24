@@ -5,6 +5,7 @@ from . import wizard
 def post_init_hook(env):
     env["fsm.stage"]._pan_setup()
     env["fsm.order"]._pan_sync_helpdesk_action()
+    env["res.company"].with_context(active_test=False).search([])._pan_tax_labour()
 
 
 def uninstall_hook(env):

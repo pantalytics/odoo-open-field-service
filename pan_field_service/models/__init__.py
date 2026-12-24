@@ -16,5 +16,6 @@ from . import fsm_order_signed
 from . import pan_fsm_clock
 from . import pan_fsm_material
 from . import res_partner
+from . import product_product
 from . import res_company
 from . import res_users

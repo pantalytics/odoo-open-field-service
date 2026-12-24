@@ -130,6 +130,31 @@ class FSMOrder(models.Model):
                 has_a_price = True
         return total, has_a_price
 
+    @api.model
+    def _pan_hour_product(self):
+        """Empty when somebody deleted it."""
+        product = self.env.ref(HOUR_PRODUCT, raise_if_not_found=False)
+        return product or self.env["product.product"]
+
+    def _pan_ask_about_tax(self, company, products):
+        """Forgotten more often than meant: whoever invoices decides."""
+        if not company._pan_sales_tax():
+            return False
+        bare = products.filtered(lambda p: not p._pan_sales_taxes(company))
+        if not bare:
+            return False
+        question = self.env["pan.fsm.no.tax"].create(
+            {"order_id": self.id, "product_ids": [Command.set(bare.ids)]}
+        )
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("No sales tax"),
+            "res_model": question._name,
+            "res_id": question.id,
+            "views": [(False, "form")],
+            "target": "new",
+        }
+
     def _pan_ask_hourly_rate(self, product):
         """To the form of the product, for who may save it."""
         name = product.name if product else self.env._("Field service work")
@@ -167,6 +192,9 @@ class FSMOrder(models.Model):
         return {**action, "res_id": product.id}
 
     def pan_action_create_invoice(self):
+        return self._pan_create_invoice()
+
+    def _pan_create_invoice(self, without_tax=False):
         self.ensure_one()
         if not self.stage_id.is_invoiceable:
             raise UserError(self.env._("Finish the work order before you invoice it."))
@@ -179,7 +207,7 @@ class FSMOrder(models.Model):
             self._pan_say_why_nothing_is_left()
         lines = []
         if hours:
-            product = self.env.ref(HOUR_PRODUCT, raise_if_not_found=False)
+            product = self._pan_hour_product()
             if not product or not product.lst_price:
                 return self._pan_ask_hourly_rate(product)
             name = self.env._(
@@ -198,7 +226,17 @@ class FSMOrder(models.Model):
                 }
             )
         company = self.company_id or self.env.company
+        products = self.env["product.product"].browse(li["product_id"] for li in lines)
+        question = not without_tax and self._pan_ask_about_tax(company, products)
+        if question:
+            return question
         customer = self.location_id.owner_id
+        invoice_to = customer.browse(customer.address_get(["invoice"])["invoice"])
+        vals = {}
+        home, site = company.account_fiscal_country_id, self.location_id.partner_id
+        if home and site.country_id == home and invoice_to.country_id != home:
+            # Work in our own country, for a customer abroad, is taxed here.
+            vals["partner_shipping_id"] = site.id
         move = (
             self.env["account.move"]
             .with_company(company)
@@ -206,9 +244,10 @@ class FSMOrder(models.Model):
                 {
                     "move_type": "out_invoice",
                     "company_id": company.id,
-                    "partner_id": customer.address_get(["invoice"])["invoice"],
+                    "partner_id": invoice_to.id,
                     "invoice_origin": self.name,
                     "invoice_line_ids": [Command.create(line) for line in lines],
+                    **vals,
                 }
             )
         )

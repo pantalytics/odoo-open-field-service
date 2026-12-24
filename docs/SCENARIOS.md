@@ -155,6 +155,10 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 96 | office | No hourly rate yet | Asked for, once | unit test_no_price_asks_for_one |
 | 97 | office | A customer with an invoice address | It goes there | unit test_goes_to_the_invoice_address |
 | 98 | office | A customer who pays in another currency | The invoice in the currency of the company, changed on the draft | ✗ standard Odoo, not run |
+| 129 | manager | Installs before there is a chart of accounts | The hours get the default sales tax when the chart comes, per company | unit test_a_chart_that_comes_later, test_each_company_its_own, test_at_install |
+| 130 | office | The work or a material has no sales tax | Asked: Set the tax, or Invoice without tax | browser P13, unit test_asked_and_set, test_asked_and_meant, test_asked_who_may_not_change_products |
+| 131 | office | A customer abroad, work abroad | The tax of the fiscal position | unit test_a_customer_abroad |
+| 132 | office | A customer abroad, work in our own country | Our own sales tax | unit test_work_at_home_for_a_customer_abroad |
 
 ## Rights and companies
 
@@ -180,5 +184,6 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 108 | manager | Installs over a Field Service in use | Its stages and teams stay | unit test_setup_over_stages_and_teams_in_use, `tools/ci_test.sh` update |
 | 109 | manager | Updates while somebody works | The clock goes on | unit test_the_update_keeps_a_running_clock |
 | 110 | manager | Deletes the setup, then updates | Nothing comes back, nothing breaks | `tools/ci_test.sh` update |
+| 133 | manager | Updates where the hours had no sales tax | The tax is set unless somebody took it off; the invoices without are named, none is changed | unit test_the_update_repairs_and_tells, test_the_update_leaves_what_was_set_by_hand |
 | 111 | manager | Uninstalls | Hours and orders stay | unit test_uninstall_leaves_the_hours, test_uninstall_leaves_no_order_without_a_stage |
 | 112 | manager | Works in Dutch | Dutch screens | ✗ not there, English only |

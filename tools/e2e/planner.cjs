@@ -36,7 +36,7 @@ L.run([
         await pick(pia, "person_id", "Tess Technician");
         await pia.locator("div[name=scheduled_date_start] input, div[name=scheduled_date_start] button").first().click();
         await pia.keyboard.press("Enter");
-        await pia.locator("div[name=scheduled_date_start] input").fill("12/24/2026 09:00:00 AM").catch(() => {});
+        await pia.locator("div[name=scheduled_date_start] input").fill("12/24/2030 09:00:00 AM").catch(() => {});
         await pia.keyboard.press("Tab");
         await pia.click(".o_form_button_save");
         await pia.waitForTimeout(1500);
@@ -169,6 +169,28 @@ L.run([
         await admin.rpc("fsm.person", "write", [[w], { active: false }]);
         await pia.open(`${ORDERS}/${id}`);
         ok((await pia.locator("div[name=person_id]").innerText().catch(() => "")) !== null && !(await pia.locator(".o_error_dialog").count()));
+    }],
+    ["P13", "no sales tax on the hours: asked first, then set", async (ok) => {
+        const [{ res_id: rate }] = await admin.rpc("ir.model.data", "search_read", [[["module", "=", "pan_field_service"], ["name", "=", "product_field_service_hour"]], ["res_id"]]);
+        const [{ taxes_id: before }] = await admin.rpc("product.product", "read", [[rate], ["taxes_id"]]);
+        await admin.rpc("product.product", "write", [[rate], { list_price: 80, taxes_id: [[6, 0, []]] }]);
+        const id = await s.order({ pan_title: `Tax ${L.RUN}` });
+        await admin.rpc("fsm.order", "write", [[id], { pan_duration: 1 }]);
+        await admin.rpc("fsm.order", "action_complete", [[id]]);
+        await admin.open(`${ORDERS}/${id}`);
+        await admin.click("button[name=pan_action_create_invoice]");
+        await admin.waitForSelector(".modal button[name=action_set_tax]");
+        ok((await admin.locator(".modal div[name=product_ids]").innerText()).includes("Field service work"), "names the work");
+        ok((await s.read(id, ["invoice_count"])).invoice_count === 0, "no invoice yet");
+        await admin.click(".modal button[name=action_set_tax]");
+        await admin.waitForSelector(".o_form_view div[name=taxes_id]");
+        ok(true, "opens the product");
+        await admin.open(`${ORDERS}/${id}`);
+        await admin.click("button[name=pan_action_create_invoice]");
+        await admin.click(".modal button[name=action_without_tax]");
+        await admin.waitForSelector(".o_form_view div[name=invoice_line_ids]");
+        ok((await s.read(id, ["invoice_count"])).invoice_count === 1, "Invoice without tax makes it");
+        await admin.rpc("product.product", "write", [[rate], { taxes_id: [[6, 0, before]] }]);
     }],
     ["P12", "no script errors on the way", async (ok) => ok(!pia.errors.length && !admin.errors.length, [...pia.errors, ...admin.errors].join(" "))],
 ]);
