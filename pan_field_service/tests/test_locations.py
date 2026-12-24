@@ -88,6 +88,55 @@ class TestLocations(FieldServiceCase):
         self.assertEqual(location.name, "Workshop")
         self.assertEqual(location.partner_id.parent_id, self.customer)
 
+    def at_the_customer(self):
+        """The location a work order for a customer without one gets."""
+        customer = self.customer.id
+        return self.env["fsm.location"].create(
+            {"partner_id": customer, "owner_id": customer, "contact_id": customer}
+        )
+
+    def test_another_name_for_a_location_that_is_the_customer(self):
+        self.customer.write({"street": "Main Street 1", "partner_latitude": 52.1})
+        was = self.customer.read(["name", "street", "city", "type"])
+        location = self.at_the_customer()
+        order = self.order(location_id=location.id)
+        location.write({"name": "Workshop", "city": "Delft"})
+        self.assertEqual(self.customer.read(["name", "street", "city", "type"]), was)
+        self.assertFalse(self.customer.fsm_location)
+        self.assertEqual(
+            (location.name, location.street), ("Workshop", "Main Street 1")
+        )
+        self.assertEqual(location.city, "Delft")
+        self.assertEqual(location.partner_id.parent_id, self.customer)
+        self.assertEqual(location.owner_id, self.customer)
+        self.assertEqual(order.pan_customer_id, self.customer)
+        # Its own contact by now: that one takes the next name.
+        own = location.partner_id
+        location.name = "Workshop North"
+        self.assertEqual((location.partner_id, own.name), (own, "Workshop North"))
+        self.assertEqual(self.customer.name, was[0]["name"])
+
+    def test_the_same_name_or_another_address(self):
+        """Then it goes on being the customer, whose address is in one place."""
+        location = self.at_the_customer()
+        location.write({"name": self.customer.name, "street": "Dock 2"})
+        self.assertEqual(location.partner_id, self.customer)
+        self.assertEqual(self.customer.street, "Dock 2")
+
+    def test_an_import_renames_a_location_that_is_the_customer(self):
+        location = self.at_the_customer()
+        location.write({"partner_id": self.customer.id, "name": "Workshop"})
+        self.assertEqual(self.customer.name, "Ada Customer")
+        self.assertEqual(location.name, "Workshop")
+
+    def test_an_address_takes_the_name(self):
+        site = self.env["res.partner"].create(
+            {"name": "Quay", "type": "delivery", "parent_id": self.customer.id}
+        )
+        location = self.env["fsm.location"]._pan_for_partner(site)
+        location.name = "Quay 9"
+        self.assertEqual((location.partner_id, site.name), (site, "Quay 9"))
+
     def test_the_customer_itself_as_a_location(self):
         """The same name and address, or one it does not have yet: no second contact."""
         partners = self.env["res.partner"].search_count([])

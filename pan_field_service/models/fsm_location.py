@@ -72,7 +72,35 @@ class FSMLocation(models.Model):
         ):
             # The same import again: it has a contact of its own under this one.
             vals = {name: vals[name] for name in vals if name != "partner_id"}
-        return super().write(vals)
+        res = True
+        if vals.get("name"):
+            if vals.get("partner_id"):
+                res = super().write({"partner_id": vals["partner_id"]})
+                vals = {name: vals[name] for name in vals if name != "partner_id"}
+            for location in self:
+                if location.partner_id.name != vals["name"]:
+                    location._pan_leave_customer()
+        return super().write(vals) and res
+
+    def _pan_leave_customer(self):
+        """Another name for a location that is the customer itself: it gets a contact
+        of its own under the customer, as a new one does. An address, or a contact made
+        for the location, is only that and takes the name."""
+        customer = self.partner_id
+        if customer.type != "contact" and not customer.is_company:
+            return
+        self.check_access("write")
+        values = self._pan_own_contact(customer, {})
+        values.pop("owner_id")
+        for name in ("partner_latitude", "partner_longitude"):
+            values[name] = customer[name]
+        own = customer.sudo().with_context(creating_fsm_location=True)
+        self.sudo().partner_id = own.create(
+            {**values, "type": "fsm_location", "fsm_location": True}
+        )
+        self.partner_id.sudo().parent_id = customer
+        if not customer.sudo().fsm_location_ids:
+            customer.sudo().fsm_location = False
 
     @api.model
     def _pan_of_customer(self, customer):

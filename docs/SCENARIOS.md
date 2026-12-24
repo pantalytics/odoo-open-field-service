@@ -46,6 +46,8 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 142 | planner | Gives an order to another customer | The location follows; not under a signature | unit test_another_customer_on_an_order, test_not_under_a_signature |
 | 174 | planner | Imports or adds a location at a customer with another name or address, also twice | A location of its own under the customer; the customer keeps its name, address and type | unit test_a_new_location_does_not_rename_the_customer, test_the_same_import_twice, test_a_location_at_a_tenant_of_another_owner |
 | 175 | planner | Adds the customer itself as a location | The same contact, no second one | unit test_the_customer_itself_as_a_location |
+| 176 | planner | Gives a location that is the customer itself another name | The location gets a contact of its own with that name; the customer keeps its name | unit test_another_name_for_a_location_that_is_the_customer, test_an_import_renames_a_location_that_is_the_customer |
+| 177 | planner | Changes only the address of such a location | The customer's address: it is one place | unit test_the_same_name_or_another_address |
 | 26 | technician | Opens an order without address or phone | No dead links | browser E17 |
 | 27 | planner | A wrong address | Nobody checks it; the route opens where the map puts it | ✗ no address check |
 | 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the order names the ticket and the ticket gets a message with the order | browser P10, unit test_seam |
