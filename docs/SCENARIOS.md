@@ -187,4 +187,4 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 133 | manager | Updates where the hours had no sales tax | The tax is set unless somebody took it off; the invoices without are named, none is changed | unit test_the_update_repairs_and_tells, test_the_update_leaves_what_was_set_by_hand |
 | 111 | manager | Uninstalls | Hours and orders stay | unit test_uninstall_leaves_the_hours, test_uninstall_leaves_no_order_without_a_stage |
 | 112 | manager | Works in Dutch | Dutch screens | ✗ not there, English only |
-| 134 | manager | Installs or updates, looks at the home screen | Field Service has our icon; one they chose themselves stays | unit test_menu_icon |
+| 134 | manager | Installs or updates, looks at the home screen | Field Service has our icon of now, also where an older one of ours was; one they chose or uploaded stays | unit test_menu_icon |

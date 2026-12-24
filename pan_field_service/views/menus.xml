@@ -5,7 +5,7 @@
         id="menu_my_work_root"
         name="My Work"
         sequence="9"
-        web_icon="pan_field_service,static/description/icon.png"
+        web_icon="pan_field_service,static/description/my_work.png"
         groups="group_technician,fieldservice.group_fsm_user_own"
     />
     <menuitem
