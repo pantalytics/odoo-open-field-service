@@ -18,3 +18,5 @@ access_pan_fsm_clock_dispatcher,pan.fsm.clock dispatcher,model_pan_fsm_clock,fie
 access_pan_fsm_finish_technician,pan.fsm.finish technician,model_pan_fsm_finish,group_technician,1,1,1,0
 access_pan_fsm_finish_fsm_user,pan.fsm.finish user,model_pan_fsm_finish,fieldservice.group_fsm_user_own,1,1,1,0
 access_pan_fsm_no_tax_invoice,pan.fsm.no.tax invoicing,model_pan_fsm_no_tax,account.group_account_invoice,1,1,1,0
+access_fsm_order_invoice,fsm.order invoicing,fieldservice.model_fsm_order,account.group_account_invoice,1,0,0,0
+access_pan_fsm_material_invoice,pan.fsm.material invoicing,model_pan_fsm_material,account.group_account_invoice,1,0,0,0

@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 
 class FSMLocation(models.Model):
@@ -21,6 +21,39 @@ class FSMLocation(models.Model):
                 self.env._("Only a dispatcher can give a location to another customer.")
             )
         return super().write(vals)
+
+    @api.model
+    def _pan_of_customer(self, customer):
+        """Where the work for a customer can be. A contact with an address of
+        its own is one place; a person works for the company."""
+        own = self.search([("partner_id", "=", customer.id)])
+        company = customer.commercial_partner_id
+        if customer != company and (own or customer.type != "contact"):
+            return own
+        return self.search(
+            [
+                "|",
+                ("partner_id", "child_of", company.id),
+                ("owner_id", "child_of", company.id),
+            ]
+        )
+
+    @api.model
+    def _pan_for_customer(self, customer):
+        """The one location of a customer, made when there is none. Of several
+        the planner chooses."""
+        locations = self._pan_of_customer(customer)
+        if len(locations) > 1:
+            raise UserError(
+                self.env._(
+                    "%s has several locations. Choose one.", customer.display_name
+                )
+            )
+        if locations:
+            return locations
+        if customer.type == "contact":
+            customer = customer.commercial_partner_id
+        return self._pan_for_partner(customer)
 
     @api.model
     def _pan_for_partner(self, partner):

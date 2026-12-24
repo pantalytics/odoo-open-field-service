@@ -22,11 +22,6 @@ class FSMOrder(models.Model):
     # OCA's is the number alone, which says nothing in a calendar.
     display_name = fields.Char(compute="_compute_display_name", related=None)
     pan_title = fields.Char(string="Subject", help="What the work is, in a few words.")
-    pan_customer_id = fields.Many2one(
-        "res.partner",
-        string="Customer",
-        related="location_id.owner_id",
-    )
     pan_customer_phone = fields.Char(
         string="Customer phone", compute="_compute_pan_customer_phone"
     )
@@ -195,7 +190,8 @@ class FSMOrder(models.Model):
 
     @api.model
     def _pan_my_work_today_domain(self):
-        """Planned for today, or started before and not finished yet."""
+        """Planned for today, started before and not finished yet, or without a
+        time: those come last, under Not planned."""
         start, end = map(fields.Datetime.to_string, self._pan_today_bounds())
         today = (
             Domain("scheduled_date_start", "<", end)
@@ -204,7 +200,13 @@ class FSMOrder(models.Model):
                 # A job of several days is there on each of them.
                 | Domain("scheduled_date_end", ">", start)
             )
-        ) | (Domain("pan_started_at", "!=", False) & Domain("is_closed", "=", False))
+        ) | (
+            Domain("is_closed", "=", False)
+            & (
+                Domain("pan_started_at", "!=", False)
+                | Domain("scheduled_date_start", "=", False)
+            )
+        )
         return list(self._pan_my_work_domain() & today)
 
     @api.model

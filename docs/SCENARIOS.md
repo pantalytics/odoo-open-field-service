@@ -41,9 +41,14 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 23 | planner | New work order from a contact | An order at that address, the location is made once | unit test_new_work_order_from_a_contact |
 | 24 | planner | From a contact with several sites | The contact's own site goes first | unit test_the_contacts_own_site_goes_before_one_it_owns |
 | 25 | planner | From a contact without an address | The order opens and says there is no address | browser P09, unit test_no_address |
+| 140 | planner | Picks an existing customer without a location on a new order | The order is at that customer; the location is made when it is saved, no second customer | browser P14, unit test_a_customer_without_a_location, test_a_person_at_a_company_without_a_location |
+| 141 | planner | Picks a customer with one location, or with several | The one is filled in; of several the planner chooses | browser P14, unit test_the_only_location, test_of_several_the_planner_chooses |
+| 142 | planner | Gives an order to another customer | The location follows; not under a signature | unit test_another_customer_on_an_order, test_not_under_a_signature |
 | 26 | technician | Opens an order without address or phone | No dead links | browser E17 |
 | 27 | planner | A wrong address | Nobody checks it; the route opens where the map puts it | ✗ no address check |
 | 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the order names the ticket and the ticket gets a message with the order | browser P10, unit test_seam |
+| 145 | planner | Presses Create work order on a ticket | The order at the ticket's customer, with its subject and description; Work orders on the ticket and From ticket on the order | browser P10, unit test_from_the_ticket_and_back |
+| 146 | helpdesk agent | Without a right in Field Service, opens a ticket | No button and no orders | unit test_who_sees_the_buttons |
 | 29 | planner | The order belongs to a project | Hours go on that project | unit test_time_goes_to_the_project_of_the_order |
 | 30 | seller | Sells a product that makes a work order | OCA `fieldservice_sale` makes it. The sales order bills the work, Create invoice here only the materials | unit test_sold_at_a_fixed_price; ✗ confirming the sale is OCA's, not run |
 
@@ -67,6 +72,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 44 | technician | Stops an order that was not started | A sentence | unit test_refusals |
 | 45 | technician | Finds late and future orders | All my work | unit test_all_my_work_is_every_open_order |
 | 46 | technician | Did not finish yesterday | Still on My work today | unit test_started_and_not_finished_stays |
+| 143 | technician | Has work without a planned time | On My work today, after the planned work, under Not planned | browser E24, unit test_work_without_a_time_comes_last |
 | 47 | technician | 1000 orders behind them | My work today within 8 seconds from the sign in page | browser L05 |
 
 ## Clocks
@@ -174,6 +180,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 106 | planner | Two companies, each with stages and teams | Plan, start and finish work in both | unit test_plan_start_and_finish, test_a_company_with_its_own_stages |
 | 107 | manager | Links a worker to a user | They see their orders | unit test_a_worker_with_a_user_sees_their_orders |
 | 120 | technician | Finishes an order of a ticket they may not see | Finished | unit test_a_ticket_the_technician_may_not_see |
+| 144 | bookkeeper | Invoices a Done order, without any right in Field Service | Invoicing, Customers, Work orders: only Done orders, to read and to invoice | browser P15, unit test_a_bookkeeper_invoices, test_a_bookkeeper_reads_done_orders_only, test_who_gets_nothing_more |
 | 121 | planner | Links an invoice, or changes the contact of a worker | Takes a right in Invoicing, or a manager | unit test_the_link_to_an_invoice, test_the_contact_of_a_worker |
 | 128 | technician | Changes the company, project, sales order or ticket of an order | Refused | unit test_whose_order_it_is |
 
@@ -182,6 +189,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | # | Who | What | Expected | Checked by |
 |---|---|---|---|---|
 | 108 | manager | Installs over a Field Service in use | Its stages and teams stay | unit test_setup_over_stages_and_teams_in_use, `tools/ci_test.sh` update |
+| 147 | manager | Has Field Service or Helpdesk, and installs the other; or has both and updates | The buttons between the two come by themselves; with one of the two nothing | `tools/ci_test.sh`; the update by hand |
 | 109 | manager | Updates while somebody works | The clock goes on | unit test_the_update_keeps_a_running_clock |
 | 110 | manager | Deletes the setup, then updates | Nothing comes back, nothing breaks | `tools/ci_test.sh` update |
 | 133 | manager | Updates where the hours had no sales tax | The tax is set unless somebody took it off; the invoices without are named, none is changed | unit test_the_update_repairs_and_tells, test_the_update_leaves_what_was_set_by_hand |

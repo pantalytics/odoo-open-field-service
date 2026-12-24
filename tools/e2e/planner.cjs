@@ -32,7 +32,7 @@ L.run([
         pia = await L.login("pia");
         await pia.open(`${ORDERS}/new`);
         await pia.locator("div[name=pan_title] input").fill(`New ${L.RUN}`);
-        await pick(pia, "location_id", `Bakery ${L.RUN}`);
+        await pick(pia, "pan_customer_id", `Bakery ${L.RUN}`);
         await pick(pia, "person_id", "Tess Technician");
         await pia.locator("div[name=scheduled_date_start] input, div[name=scheduled_date_start] button").first().click();
         await pia.keyboard.press("Enter");
@@ -49,7 +49,7 @@ L.run([
         await pia.locator('.fc-timegrid-slot-lane[data-time="06:00:00"]').click();
         await pia.waitForSelector(".o_form_view div[name=pan_title] input");
         await pia.locator("div[name=pan_title] input").fill(`Calendar ${L.RUN}`);
-        await pick(pia, "location_id", `Bakery ${L.RUN}`);
+        await pick(pia, "pan_customer_id", `Bakery ${L.RUN}`);
         await pia.locator(".modal .o_form_button_save, .o_form_button_save").first().click();
         let r;
         await until(async () => ([r] = await admin.rpc("fsm.order", "search_read", [[["pan_title", "=", `Calendar ${L.RUN}`]], ["name", "scheduled_date_start", "scheduled_duration"]])).length);
@@ -157,8 +157,12 @@ L.run([
     }],
     ["P10", "from a helpdesk ticket, with a link back on the ticket", async (ok) => {
         const [t] = await admin.rpc("helpdesk.ticket", "create", [[{ name: `Leak ${L.RUN}`, description: "<p>Water</p>", partner_id: s.customer }]]);
-        const [a] = await admin.rpc("ir.actions.server", "search", [[["name", "=", "Create work order"]]]);
-        await admin.rpc("ir.actions.server", "run", [[a]], { context: { active_model: "helpdesk.ticket", active_id: t, active_ids: [t] } });
+        await admin.open(`action-helpdesk_mgmt.helpdesk_ticket_action/${t}`);
+        await admin.click("button[name=pan_action_create_work_order]");
+        await admin.waitForSelector("div[name=pan_ticket_id]");
+        ok((await admin.locator("div[name=pan_ticket_id]").innerText()) !== "", "the order names the ticket");
+        await admin.open(`action-helpdesk_mgmt.helpdesk_ticket_action/${t}`);
+        ok((await admin.locator("button[name=pan_action_view_work_orders]").innerText()).includes("1"), "the ticket shows the order");
         const [o] = await admin.rpc("fsm.order", "search_read", [[["pan_title", "=", `Leak ${L.RUN}`]], ["name", "description"]]);
         const [m] = await admin.rpc("mail.message", "search_read", [[["model", "=", "helpdesk.ticket"], ["res_id", "=", t], ["body", "ilike", "Work order"]], ["body"]]);
         ok(o && o.description.includes("Water") && m.body.includes(`data-oe-id="${o.id}"`) , m?.body);
@@ -191,6 +195,41 @@ L.run([
         await admin.waitForSelector(".o_form_view div[name=invoice_line_ids]");
         ok((await s.read(id, ["invoice_count"])).invoice_count === 1, "Invoice without tax makes it");
         await admin.rpc("product.product", "write", [[rate], { taxes_id: [[6, 0, before]] }]);
+    }],
+    ["P14", "a customer without a location, and one with two", async (ok) => {
+        const [c] = await admin.rpc("res.partner", "create", [[{ name: `Newcomer ${L.RUN}`, is_company: true, city: "Utrecht" }]]);
+        await pia.open(`${ORDERS}/new`);
+        await pick(pia, "pan_customer_id", `Newcomer ${L.RUN}`);
+        await pia.click(".o_form_button_save");
+        const made = () => admin.rpc("fsm.location", "search_read", [[["owner_id", "=", c]], ["partner_id"]]);
+        await until(async () => (await made()).length);
+        const [l] = await made();
+        const named = await admin.rpc("res.partner", "search_count", [[["name", "ilike", `Newcomer ${L.RUN}`]]]);
+        ok(l?.partner_id[0] === c && named === 1, `one contact, ${JSON.stringify(l)}`);
+        await admin.rpc("fsm.location", "create", [[{ name: `Second site ${L.RUN}`, owner_id: c }]]);
+        await pia.open(`${ORDERS}/new`);
+        await pick(pia, "pan_customer_id", `Newcomer ${L.RUN}`);
+        await pia.waitForSelector("div[name=location_id].o_required_modifier");
+        ok((await pia.locator("div[name=location_id] input").inputValue()) === "", "of two none is filled in");
+        await pick(pia, "location_id", `Second site ${L.RUN}`);
+        ok((await pia.locator("div[name=pan_customer_id] input").inputValue()).includes("Newcomer"), "the customer stays");
+        await pia.click(".o_form_button_cancel");
+    }],
+    ["P15", "a bookkeeper without rights in Field Service invoices a Done order", async (ok) => {
+        const [{ res_id: group }] = await admin.rpc("ir.model.data", "search_read", [[["module", "=", "account"], ["name", "=", "group_account_invoice"]], ["res_id"]]);
+        if (!(await admin.rpc("res.users", "search_count", [[["login", "=", "bob"]]])))
+            await admin.rpc("res.users", "create", [[{ login: "bob", name: "Bob Bookkeeper", password: "bob", email: "bob@example.com", group_ids: [[6, 0, [group]]] }]]);
+        const id = await s.order({ pan_title: `Books ${L.RUN}`, scheduled_date_start: false });
+        await admin.rpc("fsm.order", "write", [[id], { pan_duration: 1 }]);
+        await admin.rpc("fsm.order", "action_complete", [[id]]);
+        const bob = await L.login("bob");
+        await bob.open("action-pan_field_service.action_work_orders_invoice");
+        await bob.locator(".o_data_row", { hasText: `Books ${L.RUN}` }).locator("td[name=pan_title]").click();
+        await bob.click("button[name=pan_action_create_invoice]");
+        await bob.waitForSelector(".modal button[name=action_without_tax], .o_form_view div[name=invoice_line_ids]");
+        if (await bob.locator(".modal").count()) await bob.click(".modal button[name=action_without_tax]");
+        await bob.waitForSelector(".o_form_view div[name=invoice_line_ids]");
+        ok((await s.read(id, ["invoice_count"])).invoice_count === 1 && !bob.errors.length, bob.errors.join(" "));
     }],
     ["P12", "no script errors on the way", async (ok) => ok(!pia.errors.length && !admin.errors.length, [...pia.errors, ...admin.errors].join(" "))],
 ]);

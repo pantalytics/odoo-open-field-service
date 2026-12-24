@@ -44,7 +44,8 @@ Added here:
   when they sign in.
 - **My work today.** A menu (My Work, and Field Service, Operations) that
   opens the technician's own orders planned for today in their time zone,
-  plus any order they started and did not finish. A card per order: time,
+  plus any order they started and did not finish, and below those, under Not
+  planned, the open work without a time. A card per order: time,
   customer, address, stage, and Working now while the clock runs. **All my
   work** next to it is every open order they are on, late and future ones.
 - **The order on a phone.** Big Start and Stop buttons, Finish below the
@@ -125,6 +126,9 @@ Added here:
   Invoices button and the invoice's Field Service button work as OCA built
   them. A field service user reads the invoice lines of work orders; other
   journal items, and linking an invoice to an order, take a right in Invoicing.
+  Who has that right and none in Field Service finds the Done orders under
+  Invoicing, Customers, Work orders: what was done, the time and the materials,
+  to read and to invoice, nothing else.
 - **Sales tax.** Field service work gets the default sales tax of every
   company: at install, or when a chart of accounts brings one later. A tax that
   you set stays. When the work or a material has no sales tax and the company
@@ -132,6 +136,10 @@ Added here:
   tax. The fiscal position of the customer does the rest, reverse charge
   included. Work in your own country for a customer abroad is taxed at home:
   the location is the delivery address on that invoice.
+- **Pick the customer.** A work order asks for the customer, any contact. The
+  service location that OCA needs follows: the customer's only one is filled
+  in, of several you choose, and a customer without one gets it when the order
+  is saved, at their own address.
 - **A work order from a contact.** Contacts, Actions, New work order opens
   an order at that contact's address. OCA needs a service location for it;
   it is made the first time, and the contact stays what it was. An order has
@@ -141,12 +149,14 @@ Added here:
   report, the mail with it and the invoice line of the hours are in the language of the
   customer, or else that of the company. A technician gets a message in their own
   language. A stage or team you named yourself keeps its name when the Dutch comes in.
-- **A seam for a helpdesk.** When `helpdesk.ticket` exists (OCA
-  `helpdesk_mgmt`, which Helpdesk Pro builds on), a ticket gets the action
-  Create work order: an order at the customer's service location with the
-  ticket's title and description. A customer without a location gets one. No dependency on a helpdesk. With OCA
-  `helpdesk_mgmt_fieldservice` installed the order is also linked to the
-  ticket through its `ticket_id`.
+- **Work orders from a ticket.** With a helpdesk next to it (OCA
+  `helpdesk_mgmt`, which Helpdesk Pro builds on), the small module
+  `pan_field_service_helpdesk` installs itself. A ticket has Create work order:
+  an order at the ticket's customer with its subject and description. The
+  ticket shows its work orders, the order shows its ticket. Several tickets at
+  once go through Actions in the list. No dependency on a helpdesk: without one
+  nothing of this is there. With OCA `helpdesk_mgmt_fieldservice` installed
+  the order is also linked to the ticket through its `ticket_id`.
 
 ## Updating from 19.0.1.6.2 or before
 
@@ -181,7 +191,8 @@ notes before you invoice.
 
 | Path | What |
 |---|---|
-| `pan_field_service/models/fsm_order.py` | Customer, phone and route; the stage an order starts in; Scheduled; My work today |
+| `pan_field_service/models/fsm_order.py` | Phone and route; the stage an order starts in; Scheduled; My work today |
+| `pan_field_service/models/fsm_order_customer.py` | The customer on an order, and the location that follows |
 | `pan_field_service/models/fsm_order_timer.py` | Start, Stop, Time worked and the timesheet line |
 | `pan_field_service/models/pan_fsm_clock.py` | A running clock of one person |
 | `pan_field_service/models/fsm_order_signed.py` | What was signed stays, and the notes of corrections |
@@ -199,8 +210,10 @@ notes before you invoice.
 | `pan_field_service/models/languages.py`, `oca_words.py` | Which language a reader gets, and what OCA's code says in Dutch |
 | `pan_field_service/models/fsm_stage.py` | The stages and the team, set up once at install |
 | `pan_field_service/models/fsm_order_helpdesk.py` | The helpdesk seam |
+| `pan_field_service_helpdesk/` | The buttons and links between a ticket and its work orders, installs itself |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
 | `pan_field_service/views/fsm_order_views.xml` | The phone kanban and form, the office form additions |
+| `pan_field_service/views/fsm_order_invoice_views.xml` | Work orders in Invoicing, for the bookkeeper |
 | `pan_field_service/report/work_order_report.xml` | The work order report |
 | `pan_field_service/security/` | The Technician group and its rules |
 
