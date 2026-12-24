@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
+    <function model="ir.ui.menu" name="_pan_field_service_icon" />
     <menuitem
         id="menu_my_work_root"
         name="My Work"
