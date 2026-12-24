@@ -43,6 +43,9 @@ did not run in the database that should have run it.
   `pan_started_at` and `pan_started_by_id` on the order follow it.
 - What a signature covers is `SIGNED` in `fsm_order_signed.py`. A model that
   hangs on an order, its files too (`ir_attachment.py`), calls `_pan_check_not_signed_off()` before and after its write.
+- A line somebody adds on the phone inherits `pan.fsm.resend` and has `pan_key` in its view, or
+  a save sent twice makes it twice. A button pressed too late answers with `_pan_say()`, not
+  with an error: after an error the screen stays as it was.
 - How many materials left the stock is never stored: `_pan_stock_moves()` reads
   the deliveries of the order.
 - What people do and whether it was run is in `docs/SCENARIOS.md`; the browser

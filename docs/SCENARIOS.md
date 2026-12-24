@@ -75,6 +75,14 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 163 | technician, colleague | A part is missing; a colleague comes back four days later | The time of both visits; the report starts at the first visit | unit test_the_report_starts_at_the_first_visit |
 | 143 | technician | Has work without a planned time | On My work today, after the planned work, under Not planned | browser E24, unit test_work_without_a_time_comes_last |
 | 148 | technician | Opens Field Service | My work today. Only their own work in the menu, no second icon | browser E25, unit test_a_technician_comes_to_their_own_work, test_a_menu_of_another_module_is_not_the_technicians |
+| 151 | technician | Presses Start or Stop, it arrives and the answer gets lost; presses again | One Start, one Stop, and the screen shows the button of now | browser E26, unit test_start_again, test_stop_again |
+| 152 | technician | Saves a material and a photo, the answer gets lost; saves again | Each there once, also on the invoice; what was changed in between counts | browser E27, unit test_sent_again_is_there_once, test_two_of_the_same_product, test_sent_again_at_the_same_moment |
+| 153 | technician | Lets the customer sign and presses Finish, the answer gets lost; presses again | Done, signed at the first moment, nobody signs twice; another text is still refused | browser E27, unit test_the_signature_sent_again, test_something_else_is_still_refused |
+| 154 | technician | Finish arrives and the answer gets lost; presses again | Told it is closed, back on the list, one report | browser E27, unit test_cannot_finish_twice |
+| 155 | technician | Types a note, then opens the camera, and the phone closes the browser | The note was saved before the camera opened; the photo itself is taken again | browser E28 |
+| 156 | technician | Types a note without a network and saves when it is back | The note waited on the screen | browser E28; half a minute without a network by hand |
+| 157 | technician | Adds a photo without a network | The dialog does not open, the rest waits on the screen | browser E28; ✗ a photo waits for the network |
+| 158 | technician | Is signed out halfway and presses Stop | Told that the session expired; the note is kept | by hand in the browser |
 | 149 | planner, manager | Opens Field Service, also with the Technician right | The overview; My work today under Operations | browser P16, unit test_the_office_comes_to_its_overview |
 | 47 | technician | 1000 orders behind them | My work today within 8 seconds from the sign in page | browser L05 |
 
@@ -88,6 +96,8 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 51 | technician | Forgot Stop, and the customer wants to sign, or presses Finish without signature | Asked first when they stopped, then signed or finished | browser E22, unit test_finish_asks_too |
 | 52 | planner | Completes an order with a clock that ran a week | No time added, a note to fill it in | unit test_closed_by_the_office_it_bills_no_week |
 | 53 | technician | Works 11 hours, or 22:00 to 03:00 | Not asked; the line is on the day they started | unit test_a_long_day_and_an_evening_are_not_asked |
+| 164 | technician | Starts at ten past eleven at night, the customer signs at a quarter past one | Still on My work today after midnight; 2:05 hours on the day they started, signed on the next | by hand in the shell |
+| 165 | technician | Answers When did you stop, the answer gets lost; answers again | The hours count once | by hand in the shell |
 | 54 | technician | Works in the night the clock goes back | The hours really worked | unit test_the_night_the_clock_goes_back |
 | 55 | technician | In another time zone than the server | Today is their today | unit test_own_orders_of_today_only |
 | 56 | two technicians | On one order together | Each their own clock and timesheet line | browser E15, unit test_each_their_own_clock |
@@ -106,6 +116,9 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 63 | planner | Gives it to somebody else | The clock stops, the time stays with who worked, both get a message | browser P05, unit test_an_order_given_to_somebody_else_stops_the_clock |
 | 64 | planner | Takes one of two workers off | Only that clock stops | unit test_one_is_taken_off |
 | 65 | technician | Saves notes on an order cancelled meanwhile | Kept | unit test_notes_after_a_cancel_are_kept |
+| 168 | technician | Saves notes on an order that was given to somebody else meanwhile | ✗ Odoo's own access error; the text stays on the screen to copy | by hand in the browser |
+| 169 | planner | Saves the subject while the technician saves notes | Both are kept | by hand in the browser |
+| 170 | planner | Gives a signed order to a colleague, who finishes it | Finished | by hand in the shell |
 | 66 | planner | Completes it | The clock stops | unit test_oca_complete_stops_the_clock |
 
 ## Sign-off and report
@@ -134,6 +147,10 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 126 | technician | Replaces or deletes the file of the signature, a photo or the report | Refused; other files in the chatter come and go | browser E23, unit test_a_technician_leaves_them_alone, test_nothing_is_put_in_their_place, test_the_chatter_goes_on |
 | 127 | planner | Replaces such a file on a Done order | A note says which | unit test_the_office_leaves_a_note |
 | 160 | technician | Finishes while the PDF cannot be made | Done all the same; a note on the order says nothing was mailed | unit test_no_report_does_not_stop_finish |
+| 161 | technician | Finishes with twelve photos | One PDF of three pages; Finish took 3.4 seconds | by hand in the browser |
+| 162 | technician | Taps the button of Finish without signature twice, with a reason of 4000 characters | One report | by hand in the browser |
+| 166 | technician | Finishes while the mail server is down | Done; the mail shows as failed on the order | by hand in the shell |
+| 167 | technician | Says Can't do, the answer gets lost; says it again | ✗ the order is back with the planner, and the second time Odoo's own access error shows | by hand in the shell |
 
 ## Materials and stock
 
@@ -180,6 +197,8 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 102 | technician | Adds material to somebody else's order | Refused | unit test_whose |
 | 103 | field service user | Changes an invoice line | Refused, reading works | unit test_a_field_service_user_changes_no_invoice |
 | 104 | portal user | Reads orders, photos, materials or clocks | Refused | unit test_nothing_for_the_portal |
+| 171 | portal user | Opens a work order by its link | Their own portal, nothing of the order | by hand in the browser |
+| 172 | technician | Has work in two companies | On My work today of both, Start works | by hand in the shell |
 | 105 | planner | Of another company | Sees nothing of it | unit test_another_company, test_other_company_photos_are_out_of_reach |
 | 106 | planner | Two companies, each with stages and teams | Plan, start and finish work in both | unit test_plan_start_and_finish, test_a_company_with_its_own_stages |
 | 107 | manager | Links a worker to a user | They see their orders | unit test_a_worker_with_a_user_sees_their_orders |
@@ -198,6 +217,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 110 | manager | Deletes the setup, then updates | Nothing comes back, nothing breaks | `tools/ci_test.sh` update |
 | 133 | manager | Updates where the hours had no sales tax | The tax is set unless somebody took it off; the invoices without are named, none is changed | unit test_the_update_repairs_and_tells, test_the_update_leaves_what_was_set_by_hand |
 | 111 | manager | Uninstalls | Hours and orders stay | unit test_uninstall_leaves_the_hours, test_uninstall_leaves_no_order_without_a_stage |
+| 173 | manager | Updates from 1.8.0 with Done, signed and running orders; uninstalls; installs again | Nothing changed, Stop and Finish work; the five orders and their hours stay | by hand |
 | 112 | manager | Works in Dutch | Dutch screens, buttons and errors, OCA's too | unit test_every_string_of_ours_has_dutch, test_every_string_of_the_bridge_has_dutch, test_our_mails_have_dutch_as_they_are_shipped, test_dutch_for_oca_still_fits, test_the_planners_form_is_dutch, test_what_oca_says_is_dutch_too |
 | 134 | customer | Reads Dutch, the technician English, or the other way round | The report, the mail and the invoice line in the customer's language | unit test_the_customer_gets_their_own_language, test_the_report_is_the_customers, test_an_english_customer_of_a_dutch_technician, test_the_invoice_line_is_the_customers |
 | 135 | customer | Has no language | That of the company | unit test_a_customer_without_a_language_gets_that_of_the_company |

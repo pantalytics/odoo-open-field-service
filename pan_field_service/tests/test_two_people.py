@@ -59,8 +59,8 @@ class TestTwoPeople(ClockCase):
 
     def test_nobody_stops_a_colleague(self):
         self.run_clock(self.job, self.tech_user, "2026-12-10 08:00:00")
-        with self.assertRaisesRegex(UserError, "not started"):
-            self.job.with_user(self.other_user).pan_action_stop()
+        said = self.job.with_user(self.other_user).pan_action_stop()
+        self.assertIn("not started", said["params"]["message"])
         self.assertTrue(self.job.pan_timer_running)
         with self.at("2026-12-10 09:00:00"):  # the office can
             self.job.with_user(self.planner).pan_action_stop()
@@ -116,8 +116,8 @@ class TestTwoPeople(ClockCase):
         )
         self.assertEqual(told.partner_ids, self.tech_user.partner_id)
         self.assertIn("Pia Planner", told.body)
-        with self.assertRaisesRegex(UserError, "was closed"):
-            self.job.with_user(self.tech_user).pan_action_stop()
+        said = self.job.with_user(self.tech_user).pan_action_stop()
+        self.assertIn("was closed", said["params"]["message"])
 
 
 class TestForgottenClock(ClockCase):

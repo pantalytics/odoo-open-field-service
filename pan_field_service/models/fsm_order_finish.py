@@ -79,6 +79,9 @@ class FSMOrder(models.Model):
         }
 
     def pan_action_finish(self):
+        if self and all(order.is_closed for order in self):
+            text = self.env._("%s is already closed.", ", ".join(self.mapped("name")))
+            return self._pan_to_my_work(text, kind="warning")
         for order in self:
             order._pan_check_open()
             if not order.signature or not (order.signed_by or "").strip():
@@ -204,15 +207,11 @@ class FSMOrder(models.Model):
             self.env._("%s is done.", ", ".join(self.mapped("display_name")))
         )
 
-    def _pan_to_my_work(self, message):
+    def _pan_to_my_work(self, message, kind="success"):
         """Back to the list: the next job is there."""
         action = self.pan_action_my_work_today()
         action["target"] = "main"
-        return {
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {"type": "success", "message": message, "next": action},
-        }
+        return self._pan_say(message, kind, after=action)
 
     def _pan_for_customer(self):
         """In the language of the customer: the report and the mail with it."""

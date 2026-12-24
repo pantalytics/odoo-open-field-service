@@ -113,8 +113,11 @@ class TestFinish(FieldServiceCase):
         with self.at("2026-12-10 09:00:00"):
             order.write({"signature": PNG, "signed_by": "Ada Lovelace"})
             order.pan_action_finish()
-        with self.assertRaises(UserError):
-            order.pan_action_finish()
+        reports = order.sudo().pan_report_ids
+        said = order.pan_action_finish()["params"]
+        self.assertIn("already closed", said["message"])
+        self.assertEqual(said["next"]["res_model"], "fsm.order")
+        self.assertEqual(order.sudo().pan_report_ids, reports)
 
     def test_no_report_does_not_stop_finish(self):
         """wkhtmltopdf that crashes, with the customer at the door."""

@@ -12,7 +12,7 @@ class PanFsmPhoto(models.Model):
 
     _name = "pan.fsm.photo"
     _description = "Work order photo"
-    _inherit = ["image.mixin"]
+    _inherit = ["image.mixin", "pan.fsm.resend"]
     _order = "sequence, id"
 
     order_id = fields.Many2one(
@@ -20,6 +20,8 @@ class PanFsmPhoto(models.Model):
     )
     name = fields.Char(string="Caption")
     sequence = fields.Integer(default=10)
+    # Sent again while the first is still being saved.
+    _once = models.UniqueIndex("(order_id, pan_key)", "This is saved already.")
 
     @api.model_create_multi
     def create(self, vals_list):

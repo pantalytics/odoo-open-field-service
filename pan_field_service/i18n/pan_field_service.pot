@@ -137,12 +137,6 @@ msgstr ""
 
 #. module: pan_field_service
 #. odoo-python
-#: code:addons/pan_field_service/models/fsm_order_timer.py:0
-msgid "%s is already started."
-msgstr ""
-
-#. module: pan_field_service
-#. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0
 msgid "%s is back with the planner."
 msgstr ""
@@ -623,6 +617,11 @@ msgid "Journal Item"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__pan_key model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__pan_key model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_resend__pan_key
+msgid "Key"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__write_uid
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__write_uid
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__write_uid
@@ -648,6 +647,11 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__request_late
 msgid "Latest Request Date"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_pan_fsm_resend
+msgid "Line that can be sent twice"
 msgstr ""
 
 #. module: pan_field_service
@@ -1150,6 +1154,11 @@ msgstr ""
 msgid ""
 "These work order invoices were made without sales tax. An update changed "
 "none of them: set the tax on a draft, credit a posted one and make it again."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_material__once model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_photo__once
+msgid "This is saved already."
 msgstr ""
 
 #. module: pan_field_service

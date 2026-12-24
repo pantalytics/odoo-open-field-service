@@ -1,6 +1,7 @@
 from . import account_analytic_line
 from . import account_move_line
 from . import ir_attachment
+from . import pan_fsm_resend
 from . import pan_fsm_photo
 from . import fsm_location
 from . import fsm_person
@@ -15,6 +16,7 @@ from . import fsm_order_plan
 from . import fsm_order_helpdesk
 from . import fsm_order_signed
 from . import fsm_order_customer
+from . import fsm_order_resend  # after fsm_order_signed
 from . import pan_fsm_clock
 from . import pan_fsm_material
 from . import res_partner

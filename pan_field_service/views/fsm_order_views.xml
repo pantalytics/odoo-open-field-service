@@ -76,6 +76,7 @@
                         >
                             <list editable="bottom">
                                 <field name="company_id" column_invisible="1" />
+                                <field name="pan_key" column_invisible="1" />
                                 <field name="product_id" options="{'no_create': True, 'no_open': True}" />
                                 <field name="quantity" width="80px" />
                             </list>
@@ -84,6 +85,7 @@
                     <group string="Photos">
                         <field
                             name="pan_photo_ids"
+                            widget="pan_photos"
                             mode="kanban"
                             nolabel="1"
                             colspan="2"
@@ -101,6 +103,7 @@
                                 </templates>
                             </kanban>
                             <form string="Photo">
+                                <field name="pan_key" invisible="1" />
                                 <field name="image_1920" widget="image" required="1" options="{'preview_image': 'image_512'}" />
                                 <field name="name" placeholder="Caption" />
                             </form>
@@ -335,6 +338,7 @@
                     <field name="pan_material_ids" readonly="pan_signed and not is_closed">
                         <list editable="bottom">
                             <field name="company_id" column_invisible="1" />
+                            <field name="pan_key" column_invisible="1" />
                             <field name="product_id" />
                             <field name="quantity" />
                             <field name="uom_id" groups="uom.group_uom" />
@@ -352,6 +356,7 @@
                             </templates>
                         </kanban>
                         <form string="Photo">
+                            <field name="pan_key" invisible="1" />
                             <field name="image_1920" widget="image" required="1" options="{'preview_image': 'image_512'}" />
                             <field name="name" placeholder="Caption" />
                         </form>

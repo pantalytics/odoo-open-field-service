@@ -1,3 +1,4 @@
+from . import test_bad_network
 from . import test_billed_once
 from . import test_companies
 from . import test_dutch
