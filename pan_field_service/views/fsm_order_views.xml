@@ -172,7 +172,7 @@
         <field name="model">fsm.order</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <kanban class="o_pan_fsm_today" create="0" records_draggable="0" group_create="0" default_order="scheduled_date_start">
+            <kanban class="o_pan_fsm_today" js_class="pan_my_work" create="0" records_draggable="0" group_create="0" default_order="scheduled_date_start">
                 <field name="pan_my_clock" />
                 <templates>
                     <t t-name="card">

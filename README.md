@@ -44,7 +44,8 @@ Added here:
   when they sign in.
 - **My work today.** A menu (My Work, and Field Service, Operations) that
   opens the technician's own orders planned for today in their time zone,
-  plus any order they started and did not finish. A card per order: time,
+  plus any order they started and did not finish, and below those, under Not
+  planned, the open work without a time. A card per order: time,
   customer, address, stage, and Working now while the clock runs. **All my
   work** next to it is every open order they are on, late and future ones.
 - **The order on a phone.** Big Start and Stop buttons, Finish below the

@@ -25,6 +25,9 @@
         "views/fsm_person_views.xml",
         "views/menus.xml",
     ],
+    "assets": {
+        "web.assets_backend": ["pan_field_service/static/src/**/*"],
+    },
     "post_init_hook": "post_init_hook",
     "uninstall_hook": "uninstall_hook",
     "installable": True,

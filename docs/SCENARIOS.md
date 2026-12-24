@@ -70,6 +70,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 44 | technician | Stops an order that was not started | A sentence | unit test_refusals |
 | 45 | technician | Finds late and future orders | All my work | unit test_all_my_work_is_every_open_order |
 | 46 | technician | Did not finish yesterday | Still on My work today | unit test_started_and_not_finished_stays |
+| 137 | technician | Has work without a planned time | On My work today, after the planned work, under Not planned | browser E24, unit test_work_without_a_time_comes_last |
 | 47 | technician | 1000 orders behind them | My work today within 8 seconds from the sign in page | browser L05 |
 
 ## Clocks
