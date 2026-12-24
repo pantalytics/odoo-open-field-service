@@ -64,6 +64,15 @@ class FieldServiceCase(TransactionCase):
                 self.env.cr._now = None
 
     @classmethod
+    def load_a_chart(cls):
+        """A database without a localization has no journals yet."""
+        company = cls.env.company
+        if not cls.env["account.journal"].search_count(
+            [("type", "=", "sale"), ("company_id", "=", company.id)]
+        ):
+            cls.env["account.chart.template"].try_loading("generic_coa", company)
+
+    @classmethod
     def make_employees(cls):
         """Start asks for one when hr_timesheet is installed."""
         if "project_id" in cls.env["account.analytic.line"]._fields:

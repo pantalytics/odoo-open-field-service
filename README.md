@@ -125,6 +125,13 @@ Added here:
   Invoices button and the invoice's Field Service button work as OCA built
   them. A field service user reads the invoice lines of work orders; other
   journal items, and linking an invoice to an order, take a right in Invoicing.
+- **Sales tax.** Field service work gets the default sales tax of every
+  company: at install, or when a chart of accounts brings one later. A tax that
+  you set stays. When the work or a material has no sales tax and the company
+  has a default one, Create invoice asks first: Set the tax, or Invoice without
+  tax. The fiscal position of the customer does the rest, reverse charge
+  included. Work in your own country for a customer abroad is taxed at home:
+  the location is the delivery address on that invoice.
 - **A work order from a contact.** Contacts, Actions, New work order opens
   an order at that contact's address. OCA needs a service location for it;
   it is made the first time, and the contact stays what it was. An order has
@@ -135,6 +142,14 @@ Added here:
   ticket's title and description. A customer without a location gets one. No dependency on a helpdesk. With OCA
   `helpdesk_mgmt_fieldservice` installed the order is also linked to the
   ticket through its `ticket_id`.
+
+## Updating from 19.0.1.6.2 or before
+
+Where this module was installed before the chart of accounts, the hours went
+on the invoice without sales tax. The update sets the tax on Field service work
+when it never had one, and leaves it alone when somebody took it off. It
+changes no invoice: a note on the contact of the company, and the log, name the
+draft and posted invoices of work orders that have no sales tax.
 
 ## Updating from 19.0.1.4.0 or before
 
@@ -171,6 +186,7 @@ notes before you invoice.
 | `pan_field_service/wizard/pan_fsm_finish.py` | When did you stop, and why nobody signed |
 | `pan_field_service/models/account_analytic_line.py` | A corrected timesheet line, and hours that are invoiced already |
 | `pan_field_service/models/fsm_order_invoice.py` | Create invoice: what is left to bill |
+| `pan_field_service/models/res_company.py`, `product_product.py`, `wizard/pan_fsm_no_tax.py` | Sales tax on the hours, and the question when it is missing |
 | `pan_field_service/models/account_move_line.py` | Credit notes belong to the order too; what counts as hours |
 | `pan_field_service/models/fsm_order_finish.py` | Finish and the report mail |
 | `pan_field_service/models/fsm_person.py` | The User of a worker |

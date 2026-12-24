@@ -17,3 +17,4 @@ from . import test_stock
 from . import test_timer
 from . import test_two_people
 from . import test_views
+from . import test_tax

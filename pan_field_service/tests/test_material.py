@@ -99,11 +99,8 @@ class TestMaterialInvoice(MaterialCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        company = cls.env.company
-        if not cls.env["account.journal"].search_count(
-            [("type", "=", "sale"), ("company_id", "=", company.id)]
-        ):
-            cls.env["account.chart.template"].try_loading("generic_coa", company)
+        cls.load_a_chart()
+        (cls.pump | cls.hose).taxes_id = cls.env.company.account_sale_tax_id
         cls.hour = cls.env.ref("pan_field_service.product_field_service_hour")
         cls.hour.list_price = 80
         cls.office = new_test_user(
