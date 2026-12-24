@@ -31,6 +31,8 @@ did not run in the database that should have run it.
   fields where they exist: `signature`, `signed_by`, `signed_on` for the
   sign-off, `resolution` for the work notes, `date_start` / `date_end` for
   the actual start and end, `invoice_lines` for the invoice link.
+- What a ticket and an order show of each other is `pan_field_service_helpdesk`,
+  an `auto_install` module that depends on both.
 - Timesheets, the helpdesk and stock are seams, never dependencies: check the
   model or field (`env.get(...)`, `"project_id" in ..._fields`).
 - Time worked (`pan_duration`) and the timesheet lines of the clock
@@ -45,9 +47,12 @@ did not run in the database that should have run it.
   the deliveries of the order.
 - What people do and whether it was run is in `docs/SCENARIOS.md`; the browser
   ones are `tools/e2e/run.sh`. A scenario nobody ran is `✗`.
-- Bump `version` in `pan_field_service/__manifest__.py` on every change to
-  the module.
+- Bump `version` in the module's `__manifest__.py` on every change to it.
 - Tests that depend on time freeze both clocks (`FieldServiceCase.at`):
   freezegun for Python, `cr._now` for the database.
+- Every new text gets its Dutch in `i18n/nl.po` (`tests/test_dutch.py` stops
+  without), one in OCA's screens in `i18n_extra/nl.po`. Make the `.pot` from a fresh
+  database, not from one the tests or a person changed. What a customer or a
+  technician reads goes through `models/languages.py`.
 - English for code, commits and docs. No em-dashes in user-facing text.
   Public repository: no customer names.

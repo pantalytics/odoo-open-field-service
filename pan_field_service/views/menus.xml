@@ -1,31 +1,21 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <menuitem
-        id="menu_my_work_root"
-        name="My Work"
-        sequence="9"
-        web_icon="pan_field_service,static/description/icon.png"
-        groups="group_technician,fieldservice.group_fsm_user_own"
-    />
-    <menuitem
-        id="menu_my_work_today"
-        name="My work today"
-        parent="menu_my_work_root"
-        action="action_my_work_today"
-        sequence="10"
-    />
-    <menuitem
-        id="menu_my_work"
-        name="All my work"
-        parent="menu_my_work_root"
-        action="action_my_work"
-        sequence="20"
-    />
+    <function model="ir.ui.menu" name="_pan_field_service_icon" />
     <menuitem
         id="menu_fsm_my_work_today"
         name="My work today"
         parent="fieldservice.operations"
         action="action_my_work_today"
+        groups="group_technician,fieldservice.group_fsm_user_own"
         sequence="10"
     />
+    <menuitem
+        id="menu_my_work"
+        name="All my work"
+        parent="fieldservice.operations"
+        action="action_my_work"
+        groups="group_technician,fieldservice.group_fsm_user_own"
+        sequence="20"
+    />
+    <function model="ir.ui.menu" name="_pan_open_to_technicians" />
 </odoo>

@@ -1,5 +1,6 @@
 from . import test_billed_once
 from . import test_companies
+from . import test_dutch
 from . import test_edges
 from . import test_finish
 from . import test_guards
@@ -18,3 +19,6 @@ from . import test_timer
 from . import test_two_people
 from . import test_views
 from . import test_tax
+from . import test_menu_icon
+from . import test_menus
+from . import test_bookkeeper

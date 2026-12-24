@@ -1,0 +1,1410 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_field_service
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 05:34+0000\n"
+"PO-Revision-Date: 2026-12-24 05:34+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_material.py:0
+msgid "%(count)s of %(product)s are on an invoice. Credit that first."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_plan.py:0
+msgid "%(day)s is a day off: %(name)s."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_plan.py:0
+msgid "%(day)s is a holiday: %(name)s"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "%(order)s is with %(names)s now."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid "%(product)s, work order %(order)s"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "%(user)s can't do this: %(reason)s"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_clock.py:0
+msgid "%(user)s closed work order %(order)s. Your clock on it stopped."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid ""
+"%(user)s forgot to press Stop after %(start)s. That time is not on the "
+"order: fill in Time worked."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_clock.py:0
+msgid ""
+"%(user)s lets the customer sign work order %(order)s. Your clock on it "
+"stopped."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "%(user)s removed the signature of %(signer)s, signed on %(when)s."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_clock.py:0
+msgid "%(user)s took you off work order %(order)s. Your clock on it stopped."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_plan.py:0
+msgid "%(worker)s is also planned on %(order)s, %(when)s."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_plan.py:0
+msgid "%(worker)s is off on %(day)s."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_plan.py:0
+msgid "%s has no address."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid ""
+"%s has no price yet. Ask someone who may change products to set your hourly "
+"rate."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid "%s has no price yet. Set your hourly rate first."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_location.py:0
+msgid "%s has several locations. Choose one."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_person.py:0
+msgid "%s is already a worker."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "%s is already closed."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "%s is already started."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "%s is back with the planner."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "%s is closed."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "%s is done."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "%s is not started."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_material.py:0
+msgid "%s is on an invoice. Credit that first."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_material.py:0
+msgid "%s waits for the lot or serial numbers."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "%s was closed, and your clock stopped then."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_photo.py:0
+msgid "%s, another photo"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.report,print_report_name:pan_field_service.action_report_work_order
+msgid "'Work order %s' % object.name"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+msgid "A part is missing"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "A technician moves a work order with Start and Finish."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order.py:0
+msgid ""
+"A work order needs an open stage to start in. Make one, or take New out of "
+"the archive."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_person.py:0
+msgid "A worker keeps their user. Archive %s instead."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__date_end
+msgid "Actual End"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__date_start
+msgid "Actual Start"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_address
+msgid "Address"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_my_work_window
+#: model:ir.actions.server,name:pan_field_service.action_my_work
+#: model:ir.ui.menu,name:pan_field_service.menu_my_work
+msgid "All my work"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_account_analytic_line
+msgid "Analytic Line"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__ask_stop
+msgid "Ask Stop"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "Ask the customer to sign and fill in their name before you finish."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "Ask the office to change whose work order this is."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_attachment
+msgid "Attachment"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/migrations/19.0.1.5.0/end-migrate.py:0
+msgid ""
+"Billed already: %(invoiced)s hours on %(invoices)s and %(sold)s hours on a "
+"sales order. If %(right)s hours is right that is too much: credit the "
+"difference."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__can_set
+msgid "Can Set"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+msgid "Can't do"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/oca_words.py:0
+msgid "Cannot move to completed from Kanban"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__cant_do
+msgid "Cant Do"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__name
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Caption"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_timer_running
+msgid "Clock running"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,help:pan_field_service.field_pan_fsm_material__company_id
+msgid "Company related to this order"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice
+msgid "Create invoice"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.server,name:pan_field_service.action_helpdesk_ticket_create_work_order
+msgid "Create work order"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__create_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__create_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__create_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__create_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__create_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__create_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__create_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__create_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_customer_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Customer"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_customer_phone
+msgid "Customer phone"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Customer signature"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,help:pan_field_service.field_pan_fsm_material__uom_id
+msgid "Default unit of measure used for all stock operations."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_no_tax_form
+msgid "Discard"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_location__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_person__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_product_product__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_res_partner__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
+msgid "Done without time"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/migrations/19.0.1.6.3/end-migrate.py:0
+msgid "Draft"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__request_early
+msgid "Earliest Request Date"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_fsm_order_sign_wizard
+msgid "FSM Order Sign Wizard"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "Field Service"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order.py:0
+msgid "Field Service (%s)"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_fsm_location
+msgid "Field Service Location"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_fsm_order
+msgid "Field Service Order"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_fsm_stage
+msgid "Field Service Stage"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_fsm_person
+msgid "Field Service Worker"
+msgstr ""
+
+#. module: pan_field_service
+#: model:res.groups.privilege,name:pan_field_service.privilege_field_service_pro
+msgid "Field Service technicians"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+#: model:product.template,name:pan_field_service.product_field_service_hour_product_template
+msgid "Field service work"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/ir_attachment.py:0
+msgid "Files changed or deleted: %s"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_material_quantity_positive
+msgid "Fill in how many were used."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/wizard/pan_fsm_finish.py:0
+msgid "Fill in when you stopped."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "Fill in why there is no signature."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "Fill in why you can't do it."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__finish
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+msgid "Finish"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid "Finish the work order before you invoice it."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Finish without signature"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Finished"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid ""
+"Here is the report of work order %(order)s, signed by %(signer)s. Thank you."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "Here is the report of work order %s. Thank you."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,help:pan_field_service.field_fsm_order__pan_duration
+#: model:ir.model.fields,help:pan_field_service.field_fsm_order_sign_wizard__pan_duration
+msgid ""
+"Hours worked on this order, every Start to Stop added up, as corrected here "
+"or in Timesheets."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__id
+#: model:ir.model.fields,field_description:pan_field_service.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_location__id
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__id
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__id
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_person__id
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__id
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__id
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__id
+#: model:ir.model.fields,field_description:pan_field_service.field_product_product__id
+#: model:ir.model.fields,field_description:pan_field_service.field_res_company__id
+#: model:ir.model.fields,field_description:pan_field_service.field_res_partner__id
+#: model:ir.model.fields,field_description:pan_field_service.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__image_1920
+msgid "Image"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__image_1024
+msgid "Image 1024"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__image_128
+msgid "Image 128"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__image_256
+msgid "Image 256"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__image_512
+msgid "Image 512"
+msgstr ""
+
+#. module: pan_field_service
+#: model:fsm.stage,name:pan_field_service.fsm_stage_in_progress
+msgid "In progress"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_pan_fsm_no_tax
+msgid "Invoice a work order without sales tax"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_no_tax_form
+msgid "Invoice without tax"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice
+msgid "Invoices"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__write_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__write_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__write_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__write_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__write_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__write_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__write_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__write_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
+msgid "Late"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__request_late
+msgid "Latest Request Date"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid "Linking an invoice to a work order takes a right in Invoicing."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Location"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_location_ids
+msgid "Locations of the customer"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_material.py:0
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_material_ids
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Materials"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_ui_menu
+msgid "Menu"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_my_work_today_window
+#: model:ir.actions.server,name:pan_field_service.action_my_work_today
+#: model:ir.ui.menu,name:pan_field_service.menu_fsm_my_work_today
+msgid "My work today"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Name"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.server,name:pan_field_service.action_partner_new_work_order
+msgid "New work order"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_my_work_window
+msgid "No open work for you."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_no_tax_form
+msgid "No sales tax"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__product_ids
+msgid "No sales tax on"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid ""
+"No time was recorded on this work order. Fill in Time worked under Execution"
+" first."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "No timesheet line was made: %s is not linked to an employee any more."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_work_orders_invoice
+msgid "No work orders to invoice."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+msgid "Nobody was there"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/my_work.xml:0
+msgid "Not planned"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_unsigned_reason
+msgid "Not signed because"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Not signed:"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_my_work_today_window
+msgid "Nothing planned for you today."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/account_analytic_line.py:0
+msgid "Only Start and Stop put a timesheet line on a work order."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_location.py:0
+msgid "Only a dispatcher can give a location to another customer."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_person.py:0
+msgid "Only a field service manager can link a worker to a user."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Open the route"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__order_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__order_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__order_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__order_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__order_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
+msgid "Order"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/oca_words.py:0
+msgid "Order signed by %s"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_company__pan_own_stages
+msgid "Own work order stages"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_choose_location
+msgid "Pan Choose Location"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_clock_ids
+msgid "Pan Clock"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_delivery_ids
+msgid "Pan Delivery"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_my_clock
+msgid "Pan My Clock"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_on_order
+msgid "Pan On Order"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_photo_count
+msgid "Pan Photo Count"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_plan_warning
+msgid "Pan Plan Warning"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_report_ids
+msgid "Pan Report"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_signed
+msgid "Pan Signed"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_source_id
+msgid "Pan Source"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_source_model
+msgid "Pan Source Model"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_to_invoice
+msgid "Pan To Invoice"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_photo.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Photo"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_photo_ids
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Photos"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Planned"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/migrations/19.0.1.6.3/end-migrate.py:0
+msgid "Posted"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__product_id
+msgid "Product"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_product_product
+msgid "Product Variant"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/wizard/pan_fsm_no_tax.py:0
+msgid "Products"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__quantity
+msgid "Quantity"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__pan_from_clock
+msgid "Recorded by Start and Stop"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Remove signature"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__resolution
+msgid "Resolution"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_maps_url
+msgid "Route"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_pan_fsm_clock
+msgid "Running clock on a work order"
+msgstr ""
+
+#. module: pan_field_service
+#: model:fsm.stage,name:pan_field_service.fsm_stage_scheduled
+msgid "Scheduled"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__scheduled_date_end
+msgid "Scheduled End"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__scheduled_date_start
+msgid "Scheduled Start (ETA)"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_helpdesk.py:0
+msgid "Set the customer on ticket %s first."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid "Set the price"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_no_tax_form
+msgid "Set the tax"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__sign
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Sign"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "Signed by"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Signed for the customer"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "Signing and Finish fill in how an order was signed."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Start"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Started"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__started_at
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__started_at
+msgid "Started At"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_started_at
+msgid "Started at"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_started_by_id
+msgid "Started by"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+msgid "Stop"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_pan_fsm_finish
+msgid "Stop or finish a work order"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_stopped_at
+msgid "Stopped at"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_title
+msgid "Subject"
+msgstr ""
+
+#. module: pan_field_service
+#: model:res.groups,name:pan_field_service.group_technician
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Technician"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/migrations/19.0.1.5.0/end-migrate.py:0
+msgid ""
+"The clock on this order was still running when the next order was started. "
+"An update stopped it at that moment: Time worked is %(worked)s hours now, "
+"and the last stretch has no timesheet line. Check the hours before you "
+"invoice."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "The customer reads this on the report"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "The customer signed %s. Ask the office to change it."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid ""
+"The customer signed %s. Remove the signature first, and let them sign again."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "The customer's name"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/account_analytic_line.py:0
+msgid ""
+"The hours of work order %s are on its own invoice. Credit that before you "
+"put them on a sales order."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid "The hours on this work order are on a sales order. Invoice them there."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "The request"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid ""
+"The time of %(user)s cannot go on a timesheet: the user is not linked to an "
+"employee of %(company)s. Ask your manager to link it."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid ""
+"The time on %s is on several timesheet lines. Correct the right one in "
+"Timesheets, and Time worked follows."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "The time on a work order is set by Start and Stop only."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "There are hours on %s. Cancel it instead of deleting it."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/migrations/19.0.1.6.3/end-migrate.py:0
+msgid ""
+"These work order invoices were made without sales tax. An update changed "
+"none of them: set the tax on a draft, credit a posted one and make it again."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_invoice.py:0
+msgid "This work order already has an invoice."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+msgid "Time"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_duration
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__pan_duration
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Time worked"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+msgid "Time worked (billed)"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/migrations/19.0.1.5.0/end-migrate.py:0
+msgid ""
+"Time worked is %(worked)s hours, but the timesheet lines of Start and Stop "
+"come to %(logged)s hours. Check which is right: Create invoice goes by Time "
+"worked."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/migrations/19.0.1.5.0/end-migrate.py:0
+msgid ""
+"Time worked was %(worked)s hours. It is %(logged)s now, as corrected in "
+"Timesheets."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_timesheet_ids
+msgid "Timesheet lines"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
+msgid "To invoice"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__uom_id
+msgid "Unit"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__unsigned
+msgid "Unsigned"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_res_users
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_person__pan_user_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__user_id
+msgid "User"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+msgid "What is the work?"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,help:pan_field_service.field_fsm_order__pan_title
+msgid "What the work is, in a few words."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "What was done"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__stopped_at
+msgid "When did you stop?"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,help:pan_field_service.field_fsm_person__pan_user_id
+msgid "Who signs in to see this worker's orders."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+msgid "Why can't it be done?"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+msgid "Why is there no signature?"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__reason
+msgid "Why?"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__pan_fsm_order_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+msgid "Work order"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+#: code:addons/pan_field_service/models/fsm_order_plan.py:0
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "Work order %s"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_helpdesk.py:0
+msgid "Work order %s created."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid ""
+"Work order %s is done. The customer has no email address, so the report was "
+"not mailed."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "Work order %s.pdf"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_pan_fsm_material
+#: model:ir.model.fields,field_description:pan_field_service.field_account_move_line__pan_fsm_material_id
+msgid "Work order material"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_pan_fsm_photo
+msgid "Work order photo"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.report,name:pan_field_service.action_report_work_order
+msgid "Work order report"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_work_orders_invoice
+#: model:ir.ui.menu,name:pan_field_service.menu_work_orders_invoice
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
+msgid "Work orders"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_stage.py:0
+msgid "Work orders need the stage %s. Archive it instead."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,help:pan_field_service.field_res_company__pan_own_stages
+msgid "Work orders start in this company's own first stage, not in New."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_working_names
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_kanban_today
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
+msgid "Working now"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "You are not on %s."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid "You are still working on %s. Stop it first."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_clock_one_per_user
+msgid "You are still working on another order. Stop it first."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/oca_words.py:0
+msgid "You cannot delete this order."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_plan.py:0
+msgid "You have been assigned to work order %s."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+msgid "You started"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/wizard/pan_fsm_finish.py:0
+msgid "You stopped after you started, and not in the future."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid ""
+"Your clock on %s ran on after the work. Press Stop and fill in when you "
+"stopped, then let the customer sign."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "nothing"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/migrations/19.0.1.6.3/end-migrate.py:0
+msgid "posted"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "the customer"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_photo.py:0
+msgid "without a caption"
+msgstr ""

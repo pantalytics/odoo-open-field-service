@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service.MyWorkRenderer" t-inherit="web.KanbanRenderer" t-inherit-mode="primary">
+        <xpath expr="//t[@t-else='']/KanbanRecord" position="before">
+            <h4 t-if="groupOrRecord.record === firstNotPlanned" class="o_pan_not_planned w-100 mt-4 mb-2 px-2">Not planned</h4>
+        </xpath>
+    </t>
+</templates>

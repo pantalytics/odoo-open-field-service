@@ -5,7 +5,8 @@
 #   with:  the same plus hr_timesheet, sale_timesheet, sale_stock and OCA's
 #          helpdesk_mgmt, helpdesk_mgmt_fieldservice, fieldservice_project and
 #          fieldservice_sale, so the timesheet line, stock, hours on a sales order
-#          and the helpdesk seams are tested both ways.
+#          and the helpdesk seams are tested both ways. pan_field_service_helpdesk
+#          installs itself here, and only here.
 #   update: comes into a database with Field Service in use, a manager deletes all the
 #          setup made, and an update neither stops nor brings any of it back.
 #
@@ -73,6 +74,9 @@ run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must repor
   [[ "$summary" =~ \ 0\ failed,\ 0\ error ]] || exit 1
   [[ ! "$summary" =~ of\ 0\ tests ]] || { echo "Zero tests ran."; exit 1; }
   grep -q "pan_field_service.tests" "$log" || { echo "pan_field_service's own tests did not run."; exit 1; }
+  # The module between Field Service and Helpdesk comes by itself, or stays away.
+  local bridge=off; ! grep -q "Loading module pan_field_service_helpdesk" "$log" || bridge=on
+  [[ "$bridge" == "$branch" ]] || { echo "pan_field_service_helpdesk is $bridge in $mode."; exit 1; }
   for b in timesheets helpdesk sales stock tickets sold; do
     grep -q "pan_field_service branch: $b $branch" "$log" || { echo "The $b tests did not run with $b $branch."; exit 1; }
   done
@@ -113,7 +117,7 @@ update() {  # Field Service in use, then this module, then everything of it dele
 for mode in ${MODES:-alone with update}; do
   case "$mode" in
     alone) run alone pan_field_service "/pan_field_service,/fieldservice" off ;;
-    with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet,sale_stock,helpdesk_mgmt_fieldservice,fieldservice_sale "/pan_field_service" on ;;
+    with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet,sale_stock,helpdesk_mgmt_fieldservice,fieldservice_sale "/pan_field_service,/pan_field_service_helpdesk" on ;;
     update) update ;;
     *) echo "Unknown mode $mode"; exit 1 ;;
   esac

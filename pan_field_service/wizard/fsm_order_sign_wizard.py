@@ -8,3 +8,8 @@ class FSMOrderSignWizard(models.TransientModel):
 
     # The customer signs for the time too.
     pan_duration = fields.Float(related="order_id.pan_duration")
+
+    def action_sign(self):
+        return super(
+            FSMOrderSignWizard, self.with_context(pan_sign_wizard=True)
+        ).action_sign()

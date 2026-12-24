@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.pan.field.service</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='stage_id']" position="before">
+                <button
+                    name="pan_action_create_work_order"
+                    type="object"
+                    string="Create work order"
+                    groups="fieldservice.group_fsm_dispatcher"
+                    invisible="closed"
+                />
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="pan_action_view_work_orders"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-wrench"
+                    groups="fieldservice.group_fsm_user_own"
+                    invisible="not pan_work_order_count"
+                >
+                    <field name="pan_work_order_count" widget="statinfo" string="Work orders" />
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

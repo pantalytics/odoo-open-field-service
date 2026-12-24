@@ -3,6 +3,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from ..hooks import speak_own_language
+
 HELPDESK_ACTION = "pan_field_service.action_helpdesk_ticket_create_work_order"
 
 
@@ -66,6 +68,7 @@ class FSMOrder(models.Model):
         self.env["ir.model.data"].sudo()._update_xmlids(
             [{"xml_id": HELPDESK_ACTION, "record": action, "noupdate": True}]
         )
+        speak_own_language(self.env)
         return action
 
     @api.model

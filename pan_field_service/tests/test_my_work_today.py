@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from lxml import etree
+
 from .common import FieldServiceCase
 
 
@@ -27,6 +29,20 @@ class TestMyWorkToday(FieldServiceCase):
         self.assertNotIn(theirs, seen)
         with self.at("2026-12-10 09:00:00"):
             self.assertEqual(self.visible_today(self.other_user), theirs | helper)
+
+    def test_work_without_a_time_comes_last(self):
+        loose = self.order(person=self.tech, start=False)
+        noon = self.order(person=self.tech, start="2026-12-10 11:00:00")
+        self.order(person=self.other, start=False)
+        self.order(person=self.tech, start=False).action_cancel()
+        with self.at("2026-12-10 09:00:00"):
+            Order = self.env["fsm.order"].with_user(self.tech_user)
+            action = Order.pan_action_my_work_today()
+        view = self.env.ref("pan_field_service.fsm_order_kanban_today")
+        arch = etree.fromstring(Order.get_view(view.id, "kanban")["arch"])
+        self.assertEqual(arch.get("js_class"), "pan_my_work")
+        seen = Order.search(action["domain"], order=arch.get("default_order"))
+        self.assertEqual(seen.ids, [noon.id, loose.id])
 
     def test_order_still_running_from_yesterday_stays(self):
         order = self.order(person=self.tech, start="2026-12-09 15:00:00")
@@ -77,7 +93,3 @@ class TestMyWorkToday(FieldServiceCase):
         self.assertEqual(
             views["form"], self.env.ref("pan_field_service.fsm_order_form_mobile").id
         )
-
-    def test_menu_visible_to_technician(self):
-        menus = self.env["ir.ui.menu"].with_user(self.tech_user)._visible_menu_ids()
-        self.assertIn(self.env.ref("pan_field_service.menu_my_work_today").id, menus)

@@ -1,8 +1,9 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo.tests import new_test_user
+from odoo.exceptions import UserError
+from odoo.tests import Form, new_test_user
 
-from .common import FieldServiceCase
+from .common import PNG, FieldServiceCase
 
 
 class TestLocations(FieldServiceCase):
@@ -45,3 +46,110 @@ class TestLocations(FieldServiceCase):
     def test_known_location_is_used(self):
         action = self.customer.pan_action_new_work_order()
         self.assertEqual(action["context"]["default_location_id"], self.location.id)
+
+
+class TestPickTheCustomer(FieldServiceCase):
+    """On the order itself: the customer first, the location follows."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.planner = new_test_user(
+            cls.env, login="planner", groups="fieldservice.group_fsm_dispatcher"
+        )
+        cls.new = cls.env["res.partner"].create(
+            {"name": "Bakery", "is_company": True, "city": "Utrecht"}
+        )
+        cls.jan = cls.env["res.partner"].create(
+            {"name": "Jan", "parent_id": cls.new.id}
+        )
+        cls.Order = cls.env["fsm.order"].with_user(cls.planner)
+        cls.Location = cls.env["fsm.location"]
+
+    def form(self, order=None):
+        view = "fieldservice.fsm_order_form"
+        return Form(self.Order if order is None else order, view=view)
+
+    def test_a_customer_without_a_location(self):
+        partners = self.env["res.partner"].search_count([])
+        with self.form() as form:
+            form.pan_customer_id = self.new
+            self.assertFalse(form.location_id)
+            form.pan_title = "The oven stays cold"
+            self.assertEqual(form.pan_customer_id, self.new)
+        location = form.record.location_id
+        self.assertEqual(location.partner_id, self.new)
+        self.assertEqual(form.record.pan_customer_id, self.new)
+        self.assertEqual(form.record.city, "Utrecht")
+        self.assertEqual(self.new.type, "contact")
+        self.assertEqual(self.env["res.partner"].search_count([]), partners)
+        # The next order goes to the same one, also for somebody who works there.
+        with self.form() as form:
+            form.pan_customer_id = self.jan
+            self.assertEqual(form.location_id, location)
+        self.assertEqual(form.record.pan_customer_id, self.new)
+
+    def test_a_person_at_a_company_without_a_location(self):
+        order = self.Order.create({"pan_customer_id": self.jan.id})
+        self.assertEqual(order.location_id.partner_id, self.new)
+
+    def test_an_address_of_the_customer(self):
+        site = self.env["res.partner"].create(
+            {"name": "Mill", "type": "delivery", "parent_id": self.new.id}
+        )
+        self.Location._pan_for_partner(self.new)
+        order = self.Order.create({"pan_customer_id": site.id})
+        self.assertEqual(order.location_id.partner_id, site)
+        self.assertEqual(order.pan_customer_id, self.new)
+
+    def test_the_only_location(self):
+        with self.form() as form:
+            form.pan_customer_id = self.customer
+            self.assertEqual(form.location_id, self.location)
+        self.assertEqual(form.record.location_id, self.location)
+
+    def test_of_several_the_planner_chooses(self):
+        second = self.Location.create({"name": "Second", "owner_id": self.customer.id})
+        with self.assertRaisesRegex(UserError, "several locations"):
+            self.Order.create({"pan_customer_id": self.customer.id})
+        form = self.form()
+        form.pan_customer_id = self.customer
+        self.assertFalse(form.location_id)
+        with self.assertRaisesRegex(AssertionError, "location_id is a required"):
+            form.save()
+        form.location_id = second
+        self.assertEqual(form.pan_customer_id, self.customer)
+        self.assertEqual(form.save().location_id, second)
+
+    def test_the_location_first(self):
+        with self.form() as form:
+            form.location_id = self.location
+            self.assertEqual(form.pan_customer_id, self.customer)
+
+    def test_another_customer_on_an_order(self):
+        order = self.order().with_user(self.planner)
+        with self.form(order) as form:
+            form.pan_customer_id = self.new
+            self.assertFalse(form.location_id)
+        self.assertEqual(order.location_id.partner_id, self.new)
+        order.pan_customer_id = self.customer
+        self.assertEqual(order.location_id, self.location)
+        order.write({"pan_customer_id": self.customer.id})
+        self.assertEqual(order.location_id, self.location)
+
+    def test_not_under_a_signature(self):
+        order = self.order()
+        order.write({"signature": PNG, "signed_by": "Ada"})
+        with self.assertRaisesRegex(UserError, "Remove the signature first"):
+            order.with_user(self.planner).write({"pan_customer_id": self.new.id})
+
+    def test_the_order_keeps_its_location(self):
+        self.Location.create({"name": "Second", "owner_id": self.customer.id})
+        order = self.order()
+        order.with_user(self.planner).write({"pan_customer_id": self.customer.id})
+        self.assertEqual(order.location_id, self.location)
+
+    def test_found_by_customer(self):
+        order = self.order()
+        found = self.Order.search([("pan_customer_id", "ilike", "Ada")])
+        self.assertEqual(found, order)

@@ -367,5 +367,27 @@ L.run([
         const there = await admin.rpc("ir.attachment", "search_count", [[["id", "=", m.attachment_ids[0]]]]);
         ok(there === 1 && r.error?.data?.message.includes("customer signed"), r.error?.data?.message);
     }],
+    ["E24", "work without a time: on My work today, last, under Not planned", async (ok) => {
+        await stopAll();
+        const planned = await s.order({ pan_title: `Planned ${L.RUN}` });
+        const loose = await s.order({ pan_title: `Loose ${L.RUN}`, scheduled_date_start: false });
+        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_today`);
+        await tess.waitForSelector(".o_kanban_record");
+        const text = await tess.locator(".o_kanban_renderer").innerText();
+        const at = [`Planned ${L.RUN}`, "Not planned", `Loose ${L.RUN}`].map((t) => text.indexOf(t));
+        ok(at[0] >= 0 && at[0] < at[1] && at[1] < at[2], at.join(" "));
+        ok((await tess.locator(".o_pan_not_planned").count()) === 1, "one heading");
+        for (const id of [planned, loose]) await admin.rpc("fsm.order", "action_cancel", [[id]]);
+    }],
+    ["E25", "Field Service is the one icon of ours, and opens on My work today", async (ok) => {
+        const desk = await L.login("tess");
+        await desk.click(".o_navbar_apps_menu button");
+        const apps = await desk.locator(".o_app").allInnerTexts();
+        ok(apps.includes("Field Service") && !apps.includes("My Work"), apps.join(", "));
+        await desk.locator(".o_app", { hasText: "Field Service" }).click();
+        await desk.waitForSelector(".o_pan_fsm_today");
+        ok((await desk.locator(".o_menu_sections button, .o_menu_sections a").count()) === 1, "with only their own work in the menu");
+        await desk.context().close();
+    }],
     ["E19", "no script errors on the way", async (ok) => ok(!tess.errors.length, tess.errors.join(" "))],
 ]);
