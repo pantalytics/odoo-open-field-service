@@ -49,6 +49,7 @@ class FSMOrder(models.Model):
                 location.contact_id.phone or location.owner_id.phone or location.phone
             )
 
+    @api.depends_context("lang")  # the name of the country
     @api.depends(
         "location_id.street",
         "location_id.street2",

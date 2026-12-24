@@ -5,6 +5,7 @@ from markupsafe import Markup
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
+from . import languages
 from .fsm_order import STAGE_NEW
 
 REPORT = "pan_field_service.action_report_work_order"
@@ -166,29 +167,32 @@ class FSMOrder(models.Model):
                     self._pan_stage(STAGE_NEW) or order._default_stage_id()
                 ).id,
             }
-        if others:
-            now = self.env._(
-                "%(order)s is with %(names)s now.",
-                order=order.display_name,
-                names=", ".join(others.mapped("name")),
-            )
-        else:
-            now = self.env._("%s is back with the planner.", order.display_name)
-        after = self._pan_to_my_work(now)
+        after = self._pan_to_my_work(self._pan_who_has_it_now(others))
         order.write(vals)
         planner = order.create_uid.filtered(lambda u: u.active and not u.share) - me
-        order.message_post(
+        lang = languages.reads(self.env, (planner or me).partner_id, order.company_id)
+        reader = order.with_context(lang=lang)
+        reader.message_post(
             body=Markup("%s<br/>%s")
             % (
-                self.env._(
+                reader.env._(
                     "%(user)s can't do this: %(reason)s", user=me.name, reason=reason
                 ),
-                now,
+                reader._pan_who_has_it_now(others),
             ),
             partner_ids=planner.partner_id.ids,
             subtype_xmlid="mail.mt_note",
         )
         return after
+
+    def _pan_who_has_it_now(self, others):
+        if not others:
+            return self.env._("%s is back with the planner.", self.display_name)
+        return self.env._(
+            "%(order)s is with %(names)s now.",
+            order=self.display_name,
+            names=", ".join(others.mapped("name")),
+        )
 
     def _pan_after_finish(self):
         return self._pan_to_my_work(
@@ -205,6 +209,14 @@ class FSMOrder(models.Model):
             "params": {"type": "success", "message": message, "next": action},
         }
 
+    def _pan_for_customer(self):
+        """In the language of the customer: the report and the mail with it."""
+        self.ensure_one()
+        order = self.sudo()
+        customer = order.location_id.owner_id
+        lang = languages.reads(self.env, customer, order.company_id)
+        return self.with_context(lang=lang)
+
     def _pan_report_recipients(self):
         location = self.location_id
         partners = location.owner_id | location.contact_id
@@ -215,14 +227,16 @@ class FSMOrder(models.Model):
         content, _kind = self.env["ir.actions.report"]._render_qweb_pdf(
             REPORT, res_ids=self.ids
         )
-        filename = self.env._("Work order %s.pdf", self.name)
         recipients = self._pan_report_recipients()
+        # The customer reads it, or else the office.
+        reader = self._pan_for_customer() if recipients else self
+        filename = reader.env._("Work order %s.pdf", self.name)
         if recipients and not self.signature:
-            body = self.env._(
+            body = reader.env._(
                 "Here is the report of work order %s. Thank you.", self.name
             )
         elif recipients:
-            body = self.env._(
+            body = reader.env._(
                 "Here is the report of work order %(order)s, signed by %(signer)s. Thank you.",
                 order=self.name,
                 signer=self.signed_by,
@@ -232,9 +246,9 @@ class FSMOrder(models.Model):
                 "Work order %s is done. The customer has no email address, so the report was not mailed.",
                 self.name,
             )
-        message = self.message_post(
+        message = reader.message_post(
             body=Markup("<p>%s</p>") % body,
-            subject=self.env._("Work order %s", self.name),
+            subject=reader.env._("Work order %s", self.name),
             partner_ids=recipients.ids,
             attachments=[(filename, content)],
             message_type="comment",

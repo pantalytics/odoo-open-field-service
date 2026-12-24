@@ -5,6 +5,8 @@ from odoo.exceptions import AccessError, RedirectWarning, UserError
 from odoo.fields import Domain
 from odoo.tools import float_compare, float_round
 
+from . import languages
+
 HOUR_PRODUCT = "pan_field_service.product_field_service_hour"
 
 
@@ -205,12 +207,17 @@ class FSMOrder(models.Model):
         materials = self._pan_materials_to_invoice()
         if not hours and not materials:
             self._pan_say_why_nothing_is_left()
+        company = self.company_id or self.env.company
+        customer = self.location_id.owner_id
+        invoice_to = customer.browse(customer.address_get(["invoice"])["invoice"])
         lines = []
         if hours:
             product = self._pan_hour_product()
             if not product or not product.lst_price:
                 return self._pan_ask_hourly_rate(product)
-            name = self.env._(
+            lang = languages.reads(self.env, invoice_to, company)
+            product = product.with_context(lang=lang)
+            name = product.env._(
                 "%(product)s, work order %(order)s",
                 product=product.name,
                 order=self.name,
@@ -225,13 +232,10 @@ class FSMOrder(models.Model):
                     "pan_fsm_material_id": material.id,
                 }
             )
-        company = self.company_id or self.env.company
         products = self.env["product.product"].browse(li["product_id"] for li in lines)
         question = not without_tax and self._pan_ask_about_tax(company, products)
         if question:
             return question
-        customer = self.location_id.owner_id
-        invoice_to = customer.browse(customer.address_get(["invoice"])["invoice"])
         vals = {}
         home, site = company.account_fiscal_country_id, self.location_id.partner_id
         if home and site.country_id == home and invoice_to.country_id != home:
