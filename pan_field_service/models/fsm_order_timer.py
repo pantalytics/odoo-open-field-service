@@ -159,14 +159,17 @@ class FSMOrder(models.Model):
             if order.is_closed:
                 raise UserError(self.env._("%s is closed.", order.name))
             if order.pan_my_clock:
-                raise UserError(self.env._("%s is already started.", order.name))
+                continue  # the answer to the first Start got lost
             # The time is on what they signed.
             order._pan_check_not_signed_off()
             order._pan_check_can_start()
             vals = {
                 # Before the first Start this holds the planned time: it was
-                # filled in from the schedule.
-                "date_start": (order.pan_started_at and order.date_start) or now,
+                # filled in from the schedule. A second visit has an end already.
+                "date_start": (
+                    (order.pan_started_at or order.date_end) and order.date_start
+                )
+                or now,
             }
             if not order.pan_timer_running:
                 vals |= {
@@ -221,6 +224,7 @@ class FSMOrder(models.Model):
     def pan_action_stop(self):
         """The clock of the user; the office, without one, stops everybody's."""
         self.check_access("write")
+        said = None
         for order in self:
             clocks = order.sudo().pan_clock_ids
             own = clocks.filtered(lambda c: c.user_id == self.env.user)
@@ -231,14 +235,26 @@ class FSMOrder(models.Model):
                 return order._pan_open_finish(self.env._("Stop"))
             if not own and not (office and clocks):
                 if order.is_closed:
-                    raise UserError(
-                        self.env._(
-                            "%s was closed, and your clock stopped then.", order.name
-                        )
+                    text = self.env._(
+                        "%s was closed, and your clock stopped then.", order.name
                     )
-                raise UserError(self.env._("%s is not started.", order.name))
+                else:
+                    text = self.env._("%s is not started.", order.name)
+                said = self._pan_say(text)
+                continue
             order._pan_stop_clocks(own or clocks)
-        return True
+        return said or True
+
+    @api.model
+    def _pan_say(self, message, kind="warning", after=None):
+        """Not an error: after one the screen keeps the button that was
+        pressed, and here what it shows is old. This reads it again."""
+        after = after or {"type": "ir.actions.act_window_close"}
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {"type": kind, "message": message, "next": after},
+        }
 
     def _pan_stop_clocks(self, clocks=None, at=None):
         """Turn running clocks into Time worked and timesheet lines.

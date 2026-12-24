@@ -127,12 +127,6 @@ msgstr "%s is al gesloten."
 
 #. module: pan_field_service
 #. odoo-python
-#: code:addons/pan_field_service/models/fsm_order_timer.py:0
-msgid "%s is already started."
-msgstr "%s is al gestart."
-
-#. module: pan_field_service
-#. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0
 msgid "%s is back with the planner."
 msgstr "%s is terug bij de planner."
@@ -550,6 +544,11 @@ msgid "Journal Item"
 msgstr "Boekingsregel"
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__pan_key model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__pan_key model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_resend__pan_key
+msgid "Key"
+msgstr "Sleutel"
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__write_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__write_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__write_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__write_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__write_uid
 msgid "Last Updated by"
 msgstr "Laatst bijgewerkt door"
@@ -568,6 +567,11 @@ msgstr "Te laat"
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__request_late
 msgid "Latest Request Date"
 msgstr "Gevraagd tot"
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_pan_fsm_resend
+msgid "Line that can be sent twice"
+msgstr "Regel die twee keer verstuurd kan worden"
 
 #. module: pan_field_service
 #. odoo-python
@@ -988,6 +992,12 @@ msgid "The hours on this work order are on a sales order. Invoice them there."
 msgstr "De uren van deze werkbon staan op een verkooporder. Factureer ze daar."
 
 #. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "The report could not be made, so nothing was mailed to the customer. Print it and send it."
+msgstr "Het rapport kon niet worden gemaakt, dus de klant heeft niets gemaild gekregen. Druk het af en stuur het op."
+
+#. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
 msgid "The request"
 msgstr "De vraag"
@@ -1021,6 +1031,11 @@ msgstr "Er staan uren op %s. Annuleer de werkbon in plaats van hem te verwijdere
 #: code:addons/pan_field_service/migrations/19.0.1.6.3/end-migrate.py:0
 msgid "These work order invoices were made without sales tax. An update changed none of them: set the tax on a draft, credit a posted one and make it again."
 msgstr "Deze facturen van werkbonnen zijn zonder btw gemaakt. Een update heeft er niets aan veranderd: zet de btw op een concept, en crediteer een geboekte factuur en maak hem opnieuw."
+
+#. module: pan_field_service
+#: model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_material__once model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_photo__once
+msgid "This is saved already."
+msgstr "Dit is al opgeslagen."
 
 #. module: pan_field_service
 #. odoo-python

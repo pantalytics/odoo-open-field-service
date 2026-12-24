@@ -95,6 +95,10 @@ Added here:
   clock on the order and shows the time worked. A clock that was forgotten asks
   when the work stopped before anybody signs. After the signature no clock
   starts until it is removed.
+- **A bad connection.** A press or a save that arrived while its answer got lost can be
+  done again: materials, photos, hours, the signature and the report are there once,
+  and the screen shows how it is now. Notes are saved before the camera opens. Without a
+  connection what you typed waits on the screen.
 - **Finish.** Needs the customer's signature and name, or Finish without
   signature with the reason, which the report shows. What is signed stays.
   Before Finish nobody changes the notes, materials, photos or time under a
@@ -106,7 +110,8 @@ Added here:
   clock when there is no signature, closes the order (Done), renders the work order report (what was
   asked, what was done, the time, the photos, the signature) and posts it
   on the order to the customer's address, so the customer gets it by mail.
-  A customer without an email address gets nothing, and the order says so.
+  A customer without an email address gets nothing, and the order says so. It says so too when
+  the report could not be made; Finish does not wait for that.
 - **Can't do.** For who is on the order. Asks why, and gives the order back to
   the planner: New again and without a plan, or to the colleague who is also on
   it. An order with hours cannot be deleted, only cancelled.
@@ -197,6 +202,7 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order_timer.py` | Start, Stop, Time worked and the timesheet line |
 | `pan_field_service/models/pan_fsm_clock.py` | A running clock of one person |
 | `pan_field_service/models/fsm_order_signed.py` | What was signed stays, and the notes of corrections |
+| `pan_field_service/models/fsm_order_resend.py`, `pan_fsm_resend.py`, `static/src/my_work/photos.js` | What a phone sends twice on a bad connection, and saving before the camera |
 | `pan_field_service/models/ir_attachment.py` | The files of a signed order |
 | `pan_field_service/models/fsm_order_plan.py` | Planning: dates, warnings, messages to workers |
 | `pan_field_service/models/fsm_order_material.py`, `pan_fsm_material.py` | Materials and their delivery |

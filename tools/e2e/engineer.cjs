@@ -48,6 +48,42 @@ const note = async (page, text) => {
     await page.locator("div[name=resolution] .odoo-editor-editable").tap();
     await page.keyboard.type(text);
 };
+const material = async (page, name) => {
+    await page.locator("div[name=pan_material_ids] .o_field_x2many_list_row_add a").tap();
+    await page.locator("div[name=pan_material_ids] div[name=product_id] input").tap();
+    await page.locator(".modal .o_kanban_record").first().waitFor();
+    await page.locator(".modal .o_control_panel button:has(.oi-search), .modal .o_control_panel button:has(.fa-search)").first().tap().catch(() => {});
+    await page.locator(".modal .o_searchview_input").fill(name);
+    // Enter before the menu is there searches nothing.
+    await page.locator(".o_searchview_autocomplete .o-dropdown-item").first().waitFor();
+    await page.keyboard.press("Enter");
+    await page.locator(".modal .o_kanban_record", { hasText: name }).first().tap();
+    await page.waitForSelector(".modal", { state: "detached" });
+};
+const photo = async (page, name) => {
+    await page.locator("div[name=pan_photo_ids]").getByText("Add Photos").tap();
+    await page.waitForSelector(".modal");
+    await page.locator(".modal input[type=file]").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: L.PNG });
+    await page.locator(".modal div[name=name] input").fill(name);
+    await page.waitForTimeout(500);
+    await page.locator(".modal").getByText("Save & Close").tap();
+    await page.waitForSelector(".modal", { state: "detached" });
+};
+// The server does what is asked, and the connection drops before its answer is there.
+const loseAnswer = async (page, url, act) => {
+    let lost = false;
+    const drop = async (route) => {
+        if (lost) return route.continue().catch(() => {});
+        lost = true;
+        await route.fetch().catch(() => {});
+        await route.abort("connectionreset").catch(() => {});
+    };
+    await page.route(url, drop);
+    await act();
+    await until(() => lost);
+    await page.waitForTimeout(4500);  // it says so, and that it is back
+    await page.unroute(url, drop);
+};
 const reports = (id) => admin.rpc("mail.message", "search_count", [[
     ["model", "=", "fsm.order"], ["res_id", "=", id], ["attachment_ids", "!=", false], ["message_type", "=", "comment"]]]);
 
@@ -71,24 +107,9 @@ L.run([
         await press(tess, "pan_action_start");
         await tess.waitForSelector("button[name=pan_action_stop]:visible");
         await note(tess, "Cleaned the burner");
-        await tess.locator("div[name=pan_material_ids] .o_field_x2many_list_row_add a").tap();
-        await tess.locator("div[name=pan_material_ids] div[name=product_id] input").tap();
-        await tess.locator(".modal .o_kanban_record").first().waitFor();
-        await tess.locator(".modal .o_control_panel button:has(.oi-search), .modal .o_control_panel button:has(.fa-search)").first().tap().catch(() => {});
-        await tess.locator(".modal .o_searchview_input").fill(`Valve ${L.RUN}`);
-        // Enter before the menu is there searches nothing.
-        await tess.locator(".o_searchview_autocomplete .o-dropdown-item").first().waitFor();
-        await tess.keyboard.press("Enter");
-        await tess.locator(".modal .o_kanban_record", { hasText: `Valve ${L.RUN}` }).first().tap();
-        await tess.waitForSelector(".modal", { state: "detached" });
+        await material(tess, `Valve ${L.RUN}`);
         await tess.locator("div[name=pan_material_ids] div[name=quantity] input").fill("2");
-        await tess.locator("div[name=pan_photo_ids]").getByText("Add Photos").tap();
-        await tess.waitForSelector(".modal");
-        await tess.locator(".modal input[type=file]").setInputFiles({ name: "burner.png", mimeType: "image/png", buffer: L.PNG });
-        await tess.locator(".modal div[name=name] input").fill("The burner");
-        await tess.waitForTimeout(500);
-        await tess.locator(".modal").getByText("Save & Close").tap();
-        await tess.waitForSelector(".modal", { state: "detached" });
+        await photo(tess, "The burner");
         await sign(tess, "Ada Lovelace");
         await press(tess, "pan_action_finish");
         const listed = await tess.waitForSelector(".o_pan_fsm_today", { timeout: 30000 }).then(() => true, () => false);
@@ -119,7 +140,8 @@ L.run([
         await press(tess, "pan_action_finish");
         await tess.waitForSelector(".o_pan_fsm_today", { timeout: 30000 });
         await press(second, "pan_action_finish");
-        const text = await dialog(second);
+        await second.waitForSelector(".o_pan_fsm_today", { timeout: 15000 });
+        const text = await second.locator(".o_notification").innerText();
         ok(text.includes("already closed") && (await reports(id)) === 1, text.replace(/\n/g, " "));
         await second.close();
     }],
@@ -167,8 +189,10 @@ L.run([
         await tess.waitForSelector("button[name=pan_action_stop]:visible");
         await admin.rpc("fsm.order", "action_cancel", [[id]]);
         await press(tess, "pan_action_stop");
-        const text = await dialog(tess);
+        const text = await tess.locator(".o_notification").first().innerText();
         ok(text.includes("was closed"), text.replace(/\n/g, " "));
+        await tess.waitForSelector("button[name=pan_action_stop]", { state: "detached" });
+        ok(true, "and Stop is gone");
         const told = await admin.rpc("mail.message", "search_count", [[["res_id", "=", id], ["model", "=", "fsm.order"], ["message_type", "=", "user_notification"], ["body", "ilike", "clock on it stopped"]]]);
         ok(told === 1, "and got a message");
     }],
@@ -386,8 +410,56 @@ L.run([
         ok(apps.includes("Field Service") && !apps.includes("My Work"), apps.join(", "));
         await desk.locator(".o_app", { hasText: "Field Service" }).click();
         await desk.waitForSelector(".o_pan_fsm_today");
+        await desk.waitForSelector(".o_menu_sections button, .o_menu_sections a");
         ok((await desk.locator(".o_menu_sections button, .o_menu_sections a").count()) === 1, "with only their own work in the menu");
         await desk.context().close();
+    }],
+    ["E26", "Start and Stop arrive, the answer does not: pressed again the screen is right", async (ok) => {
+        const id = await fresh("Lost clock");
+        await loseAnswer(tess, "**/call_button/**/pan_action_start", () => press(tess, "pan_action_start"));
+        await press(tess, "pan_action_start");
+        ok(await tess.waitForSelector("button[name=pan_action_stop]:visible", { timeout: 8000 }).then(() => true, () => false), "Stop is there");
+        await loseAnswer(tess, "**/call_button/**/pan_action_stop", () => press(tess, "pan_action_stop"));
+        await press(tess, "pan_action_stop");
+        ok(await tess.waitForSelector("button[name=pan_action_start]:visible", { timeout: 8000 }).then(() => true, () => false), "Start is there");
+        ok(!(await s.read(id, ["pan_timer_running"])).pan_timer_running, "and the clock stands still");
+    }],
+    ["E27", "saved, signed and finished, each with its answer lost: everything once", async (ok) => {
+        await admin.rpc("product.product", "create", [[{ name: `Seal ${L.RUN}`, type: "consu", list_price: 5 }]]);
+        const id = await fresh("Lost answers");
+        await photo(tess, "Before");
+        await material(tess, `Seal ${L.RUN}`);
+        await loseAnswer(tess, "**/web_save", () => tess.locator(".o_form_button_save").tap());
+        await tess.locator(".o_form_button_save").tap();
+        await tess.waitForTimeout(1500);
+        let r = await s.read(id, ["pan_material_ids", "pan_photo_count"]);
+        ok(r.pan_material_ids.length === 1 && r.pan_photo_count === 1, JSON.stringify(r));
+        await note(tess, "New seal");
+        await sign(tess, "Ada");
+        await loseAnswer(tess, "**/web_save", () => press(tess, "pan_action_finish"));
+        await loseAnswer(tess, "**/call_button/**/pan_action_finish", () => press(tess, "pan_action_finish"));
+        await press(tess, "pan_action_finish");
+        ok(await tess.waitForSelector(".o_pan_fsm_today", { timeout: 15000 }).then(() => true, () => false), "back on the list");
+        r = await s.read(id, ["is_closed", "signed_by", "pan_material_ids"]);
+        ok(r.is_closed && r.signed_by === "Ada" && r.pan_material_ids.length === 1 && (await reports(id)) === 1, JSON.stringify(r));
+    }],
+    ["E28", "the browser is closed while the camera is open: the note is there", async (ok) => {
+        const id = await fresh("Camera");
+        await note(tess, "Typed before the photo");
+        await tess.locator("div[name=pan_photo_ids]").getByText("Add Photos").tap();
+        await tess.waitForSelector(".modal");
+        ok(((await s.read(id, ["resolution"])).resolution || "").includes("Typed before"), "saved");
+        await tess.keyboard.press("Escape");
+        await tess.waitForSelector(".modal", { state: "detached" });
+        await note(tess, " and after");
+        await tess.context().setOffline(true);
+        await tess.locator("div[name=pan_photo_ids]").getByText("Add Photos").tap();
+        await tess.waitForTimeout(2500);
+        await tess.context().setOffline(false);
+        await tess.waitForTimeout(5000);
+        await tess.keyboard.press("Escape");
+        await tess.locator(".o_form_button_save").tap();
+        ok(await until(async () => (await s.read(id, ["resolution"])).resolution.includes("and after")), "without a connection the note waits on the screen");
     }],
     ["E19", "no script errors on the way", async (ok) => ok(!tess.errors.length, tess.errors.join(" "))],
 ]);

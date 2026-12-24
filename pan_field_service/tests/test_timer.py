@@ -67,11 +67,8 @@ class TestTimer(FieldServiceCase):
 
     def test_refusals(self):
         order = self.as_tech(self.order(person=self.tech))
-        with self.assertRaises(UserError):
-            order.pan_action_stop()
-        order.pan_action_start()
-        with self.assertRaises(UserError):
-            order.pan_action_start()
+        said = order.pan_action_stop()
+        self.assertIn("not started", said["params"]["message"])
         closed = self.order(person=self.tech)
         closed.action_cancel()
         with self.assertRaises(UserError):

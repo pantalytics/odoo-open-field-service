@@ -12,6 +12,7 @@ class PanFsmMaterial(models.Model):
 
     _name = "pan.fsm.material"
     _description = "Work order material"
+    _inherit = ["pan.fsm.resend"]
     _order = "id"
     _rec_name = "product_id"
     _check_company_auto = True
@@ -34,6 +35,8 @@ class PanFsmMaterial(models.Model):
     _quantity_positive = models.Constraint(
         "CHECK (quantity >= 0)", "Fill in how many were used."
     )
+    # Sent again while the first is still being saved.
+    _once = models.UniqueIndex("(order_id, pan_key)", "This is saved already.")
 
     @api.model_create_multi
     def create(self, vals_list):
