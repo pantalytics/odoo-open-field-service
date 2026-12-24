@@ -7,6 +7,50 @@ from odoo.exceptions import AccessError, UserError
 class FSMLocation(models.Model):
     _inherit = "fsm.location"
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """At a contact that exists. OCA writes the name and address of the location
+        over those of that contact. Its type becomes Location too, and then its delivery
+        and invoice addresses are no longer found."""
+        vals_list, at = [dict(vals) for vals in vals_list], {}
+        for index, vals in enumerate(vals_list):
+            partner = self.env["res.partner"].browse(vals.get("partner_id") or [])
+            if not partner:
+                continue
+            own = self._pan_differs(partner, vals)
+            at[index] = partner, partner.type, own
+            if own:
+                vals.update(self._pan_own_contact(partner, vals), partner_id=False)
+        locations = super().create(vals_list)
+        for index, (partner, kind, own) in at.items():
+            if own:
+                locations[index].partner_id.sudo().parent_id = partner
+            elif partner.type != kind:
+                partner.sudo().type = kind
+        return locations
+
+    def _pan_differs(self, partner, vals):
+        """Would these values replace something the contact has already?"""
+        for name in ("name", "phone", "email", *partner._address_fields()):
+            field, value = partner._fields[name], vals.get(name)
+            now = field.convert_to_write(partner[name], partner)
+            if value and now and value != now:
+                return True
+        return False
+
+    def _pan_own_contact(self, partner, vals):
+        """What a location of its own takes from the contact it was asked for."""
+        values = {
+            "name": vals.get("name") or partner.name,
+            "owner_id": vals.get("owner_id") or partner.commercial_partner_id.id,
+        }
+        address = partner._address_fields()
+        if not any(vals.get(name) for name in address):
+            for name in address:
+                field = partner._fields[name]
+                values[name] = field.convert_to_write(partner[name], partner)
+        return values
+
     def write(self, vals):
         """The owner gets the report and the invoice."""
         office = "fieldservice.group_fsm_dispatcher"
@@ -20,6 +64,14 @@ class FSMLocation(models.Model):
             raise AccessError(
                 self.env._("Only a dispatcher can give a location to another customer.")
             )
+        partner = self.env["res.partner"].browse(vals.get("partner_id") or [])
+        if (
+            partner
+            and self.partner_id.parent_id == partner
+            and self._pan_differs(partner, vals)
+        ):
+            # The same import again: it has a contact of its own under this one.
+            vals = {name: vals[name] for name in vals if name != "partner_id"}
         return super().write(vals)
 
     @api.model
@@ -59,10 +111,7 @@ class FSMLocation(models.Model):
     def _pan_for_partner(self, partner):
         """The service location of a contact, made the first time it is needed.
 
-        The location is the contact itself, so its address stays in one place.
-        OCA turns the contact's type into Location; a customer keeps the type it
-        had, or its delivery and invoice addresses would no longer be found.
-        """
+        The location is the contact itself, so its address stays in one place."""
         location = self.search([("partner_id", "=", partner.id)], limit=1)
         if location:
             return location
@@ -70,7 +119,6 @@ class FSMLocation(models.Model):
         owned = self.search([("owner_id", "=", partner.id)], limit=2)
         if len(owned) == 1:
             return owned
-        kind = partner.type
         # OCA marks the contact as a location, which takes a right on contacts
         # that somebody who plans does not need for it.
         self.check_access("create")
@@ -81,6 +129,4 @@ class FSMLocation(models.Model):
                 "contact_id": partner.id,
             }
         )
-        if partner.type != kind:
-            partner.sudo().type = kind
         return location.with_env(self.env)

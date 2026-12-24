@@ -47,6 +47,75 @@ class TestLocations(FieldServiceCase):
         action = self.customer.pan_action_new_work_order()
         self.assertEqual(action["context"]["default_location_id"], self.location.id)
 
+    def test_a_new_location_does_not_rename_the_customer(self):
+        """As an import or an AI makes one: the customer as its contact."""
+        self.customer.write({"street": "Main Street 1", "city": "Utrecht"})
+        was = self.customer.read(["name", "street", "city", "type"])
+        by_name, by_street = self.env["fsm.location"].create(
+            [
+                {"name": "Workshop", "partner_id": self.customer.id},
+                {
+                    "partner_id": self.customer.id,
+                    "owner_id": self.customer.id,
+                    "street": "Dock 2",
+                },
+            ]
+        )
+        self.assertEqual(self.customer.read(["name", "street", "city", "type"]), was)
+        self.assertEqual(by_name.name, "Workshop")
+        self.assertEqual(by_name.street, "Main Street 1", "no other address known")
+        self.assertEqual(by_street.name, self.customer.name)
+        self.assertEqual((by_street.street, by_street.city), ("Dock 2", False))
+        for location in by_name | by_street:
+            self.assertEqual(location.owner_id, self.customer)
+            self.assertEqual(location.partner_id.parent_id, self.customer)
+            self.assertIn(
+                location, self.env["fsm.location"]._pan_of_customer(self.customer)
+            )
+
+    def test_the_same_import_twice(self):
+        fields = ["id", "name", "partner_id/.id", "owner_id/.id"]
+        customer = str(self.customer.id)
+        row = ["__import__.site_1", "Workshop", customer, customer]
+        ids = []
+        for _time in range(2):
+            result = self.env["fsm.location"].load(fields, [row])
+            self.assertFalse(result["messages"])
+            ids += result["ids"]
+            self.assertEqual(self.customer.name, "Ada Customer")
+        self.assertEqual(ids[0], ids[1])
+        location = self.env["fsm.location"].browse(ids[0])
+        self.assertEqual(location.name, "Workshop")
+        self.assertEqual(location.partner_id.parent_id, self.customer)
+
+    def test_the_customer_itself_as_a_location(self):
+        """The same name and address, or one it does not have yet: no second contact."""
+        partners = self.env["res.partner"].search_count([])
+        location = self.env["fsm.location"].create(
+            {
+                "name": self.customer.name,
+                "partner_id": self.customer.id,
+                "owner_id": self.customer.id,
+                "city": "Utrecht",
+            }
+        )
+        self.assertEqual(location.partner_id, self.customer)
+        self.assertEqual(self.customer.city, "Utrecht")
+        self.assertEqual(self.customer.type, "contact")
+        self.assertEqual(self.env["res.partner"].search_count([]), partners)
+
+    def test_a_location_at_a_tenant_of_another_owner(self):
+        landlord = self.env["res.partner"].create({"name": "Landlord"})
+        location = self.env["fsm.location"].create(
+            {
+                "name": "Floor 3",
+                "partner_id": self.customer.id,
+                "owner_id": landlord.id,
+            }
+        )
+        self.assertEqual(location.owner_id, landlord)
+        self.assertEqual(location.partner_id.parent_id, self.customer)
+
 
 class TestPickTheCustomer(FieldServiceCase):
     """On the order itself: the customer first, the location follows."""
