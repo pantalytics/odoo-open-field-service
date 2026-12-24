@@ -1105,6 +1105,12 @@ msgid "The hours on this work order are on a sales order. Invoice them there."
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_finish.py:0
+msgid "The report could not be made, so nothing was mailed to the customer. Print it and send it."
+msgstr ""
+
+#. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
 #: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
 msgid "The request"

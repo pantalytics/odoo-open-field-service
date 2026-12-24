@@ -1,12 +1,17 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import logging
+
 from markupsafe import Markup
 
 from odoo import Command, api, fields, models
+from odoo.addons.base.models.ir_qweb import QWebError
 from odoo.exceptions import UserError
 
 from . import languages
 from .fsm_order import STAGE_NEW
+
+_logger = logging.getLogger(__name__)
 
 REPORT = "pan_field_service.action_report_work_order"
 
@@ -224,9 +229,20 @@ class FSMOrder(models.Model):
 
     def _pan_send_report(self):
         self.ensure_one()
-        content, _kind = self.env["ir.actions.report"]._render_qweb_pdf(
-            REPORT, res_ids=self.ids
-        )
+        try:
+            with self.env.cr.savepoint():
+                content, _kind = self.env["ir.actions.report"]._render_qweb_pdf(
+                    REPORT, res_ids=self.ids
+                )
+        except (UserError, QWebError):
+            # The work is done and the customer signed: that stands.
+            _logger.exception("No report of work order %s", self.name)
+            self._pan_note(
+                self.env._(
+                    "The report could not be made, so nothing was mailed to the customer. Print it and send it."
+                )
+            )
+            return
         recipients = self._pan_report_recipients()
         # The customer reads it, or else the office.
         reader = self._pan_for_customer() if recipients else self

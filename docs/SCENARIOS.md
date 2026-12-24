@@ -133,6 +133,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 125 | planner | Lets the customer sign on the office form | The same, the time is in the dialog | unit test_the_office_signs_for_the_time |
 | 126 | technician | Replaces or deletes the file of the signature, a photo or the report | Refused; other files in the chatter come and go | browser E23, unit test_a_technician_leaves_them_alone, test_nothing_is_put_in_their_place, test_the_chatter_goes_on |
 | 127 | planner | Replaces such a file on a Done order | A note says which | unit test_the_office_leaves_a_note |
+| 160 | technician | Finishes while the PDF cannot be made | Done all the same; a note on the order says nothing was mailed | unit test_no_report_does_not_stop_finish |
 
 ## Materials and stock
 

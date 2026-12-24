@@ -106,7 +106,8 @@ Added here:
   clock when there is no signature, closes the order (Done), renders the work order report (what was
   asked, what was done, the time, the photos, the signature) and posts it
   on the order to the customer's address, so the customer gets it by mail.
-  A customer without an email address gets nothing, and the order says so.
+  A customer without an email address gets nothing, and the order says so. It says so too when
+  the report could not be made; Finish does not wait for that.
 - **Can't do.** For who is on the order. Asks why, and gives the order back to
   the planner: New again and without a plan, or to the colleague who is also on
   it. An order with hours cannot be deleted, only cancelled.
