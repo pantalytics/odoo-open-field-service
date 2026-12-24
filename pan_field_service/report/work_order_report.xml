@@ -9,6 +9,7 @@
         <field name="print_report_name">'Work order %s' % object.name</field>
         <field name="binding_model_id" ref="fieldservice.model_fsm_order" />
         <field name="binding_type">report</field>
+        <field name="group_ids" eval="[(4, ref('group_technician')), (4, ref('fieldservice.group_fsm_user_own'))]" />
     </record>
 
     <template id="report_work_order_document">

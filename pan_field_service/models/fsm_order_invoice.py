@@ -196,7 +196,10 @@ class FSMOrder(models.Model):
 
     def _pan_create_invoice(self, without_tax=False):
         self.ensure_one()
-        if not self.stage_id.is_invoiceable:
+        self.check_access("read")
+        # Who invoices may read the order, not its stage or location.
+        order = self.sudo()
+        if not order.stage_id.is_invoiceable:
             raise UserError(self.env._("Finish the work order before you invoice it."))
         # Of two people who press the button together the database makes the
         # second one start over, and see the invoice of the first.
@@ -230,10 +233,10 @@ class FSMOrder(models.Model):
         question = not without_tax and self._pan_ask_about_tax(company, products)
         if question:
             return question
-        customer = self.location_id.owner_id
+        customer = order.location_id.owner_id.with_env(self.env)
         invoice_to = customer.browse(customer.address_get(["invoice"])["invoice"])
         vals = {}
-        home, site = company.account_fiscal_country_id, self.location_id.partner_id
+        home, site = company.account_fiscal_country_id, order.location_id.partner_id
         if home and site.country_id == home and invoice_to.country_id != home:
             # Work in our own country, for a customer abroad, is taxed here.
             vals["partner_shipping_id"] = site.id

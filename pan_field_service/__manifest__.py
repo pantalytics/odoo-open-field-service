@@ -21,6 +21,7 @@
         "wizard/pan_fsm_finish_views.xml",
         "wizard/pan_fsm_no_tax_views.xml",
         "views/fsm_order_views.xml",
+        "views/fsm_order_invoice_views.xml",
         "views/res_partner_views.xml",
         "views/fsm_person_views.xml",
         "views/menus.xml",

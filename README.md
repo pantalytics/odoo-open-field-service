@@ -126,6 +126,9 @@ Added here:
   Invoices button and the invoice's Field Service button work as OCA built
   them. A field service user reads the invoice lines of work orders; other
   journal items, and linking an invoice to an order, take a right in Invoicing.
+  Who has that right and none in Field Service finds the Done orders under
+  Invoicing, Customers, Work orders: what was done, the time and the materials,
+  to read and to invoice, nothing else.
 - **Sales tax.** Field service work gets the default sales tax of every
   company: at install, or when a chart of accounts brings one later. A tax that
   you set stays. When the work or a material has no sales tax and the company
@@ -200,6 +203,7 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order_helpdesk.py` | The helpdesk seam |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
 | `pan_field_service/views/fsm_order_views.xml` | The phone kanban and form, the office form additions |
+| `pan_field_service/views/fsm_order_invoice_views.xml` | Work orders in Invoicing, for the bookkeeper |
 | `pan_field_service/report/work_order_report.xml` | The work order report |
 | `pan_field_service/security/` | The Technician group and its rules |
 

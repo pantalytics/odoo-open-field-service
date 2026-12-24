@@ -178,6 +178,7 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 106 | planner | Two companies, each with stages and teams | Plan, start and finish work in both | unit test_plan_start_and_finish, test_a_company_with_its_own_stages |
 | 107 | manager | Links a worker to a user | They see their orders | unit test_a_worker_with_a_user_sees_their_orders |
 | 120 | technician | Finishes an order of a ticket they may not see | Finished | unit test_a_ticket_the_technician_may_not_see |
+| 138 | bookkeeper | Invoices a Done order, without any right in Field Service | Invoicing, Customers, Work orders: only Done orders, to read and to invoice | browser P15, unit test_a_bookkeeper_invoices, test_a_bookkeeper_reads_done_orders_only, test_who_gets_nothing_more |
 | 121 | planner | Links an invoice, or changes the contact of a worker | Takes a right in Invoicing, or a manager | unit test_the_link_to_an_invoice, test_the_contact_of_a_worker |
 | 128 | technician | Changes the company, project, sales order or ticket of an order | Refused | unit test_whose_order_it_is |
 

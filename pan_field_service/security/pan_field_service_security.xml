@@ -38,6 +38,26 @@
         <field name="groups" eval="[(4, ref('fieldservice.group_fsm_user'))]" />
         <field name="perm_read" eval="False" />
     </record>
+    <!-- Who invoices reads the Done orders and their materials, whatever else
+         they may do in Field Service. Create invoice does the rest. -->
+    <record id="rule_fsm_order_invoice" model="ir.rule">
+        <field name="name">Work orders: Done ones, to invoice</field>
+        <field name="model_id" ref="fieldservice.model_fsm_order" />
+        <field name="domain_force">[('stage_id.is_invoiceable', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('account.group_account_invoice'))]" />
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <record id="rule_material_invoice" model="ir.rule">
+        <field name="name">Work order materials: Done ones, to invoice</field>
+        <field name="model_id" ref="model_pan_fsm_material" />
+        <field name="domain_force">[('order_id.stage_id.is_invoiceable', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('account.group_account_invoice'))]" />
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
     <record id="rule_photo_technician" model="ir.rule">
         <field name="name">Work order photos: a technician's own orders</field>
         <field name="model_id" ref="model_pan_fsm_photo" />
