@@ -109,6 +109,12 @@ msgstr "%s heeft nog geen prijs. Vul eerst je uurtarief in."
 
 #. module: pan_field_service
 #. odoo-python
+#: code:addons/pan_field_service/models/fsm_location.py:0
+msgid "%s has several locations. Choose one."
+msgstr "%s heeft meerdere locaties. Kies er een."
+
+#. module: pan_field_service
+#. odoo-python
 #: code:addons/pan_field_service/models/fsm_person.py:0
 msgid "%s is already a worker."
 msgstr "%s is al monteur."
@@ -307,7 +313,7 @@ msgid "Contact"
 msgstr "Contact"
 
 #. module: pan_field_service
-#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice
 msgid "Create invoice"
 msgstr "Factuur maken"
 
@@ -352,7 +358,7 @@ msgid "Discard"
 msgstr "Annuleren"
 
 #. module: pan_field_service
-#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__display_name model:ir.model.fields,field_description:pan_field_service.field_account_move_line__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_location__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_person__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__display_name model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__display_name model:ir.model.fields,field_description:pan_field_service.field_product_product__display_name model:ir.model.fields,field_description:pan_field_service.field_res_company__display_name model:ir.model.fields,field_description:pan_field_service.field_res_partner__display_name model:ir.model.fields,field_description:pan_field_service.field_res_users__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__display_name model:ir.model.fields,field_description:pan_field_service.field_account_move_line__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_location__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_person__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__display_name model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__display_name model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__display_name model:ir.model.fields,field_description:pan_field_service.field_product_product__display_name model:ir.model.fields,field_description:pan_field_service.field_res_company__display_name model:ir.model.fields,field_description:pan_field_service.field_res_partner__display_name model:ir.model.fields,field_description:pan_field_service.field_res_users__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
@@ -489,7 +495,7 @@ msgid "Hours worked on this order, every Start to Stop added up, as corrected he
 msgstr "De uren op deze werkbon, van elke Start tot Stop, zoals verbeterd hier of in Urenstaten."
 
 #. module: pan_field_service
-#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__id model:ir.model.fields,field_description:pan_field_service.field_account_move_line__id model:ir.model.fields,field_description:pan_field_service.field_fsm_location__id model:ir.model.fields,field_description:pan_field_service.field_fsm_order__id model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__id model:ir.model.fields,field_description:pan_field_service.field_fsm_person__id model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__id model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__id model:ir.model.fields,field_description:pan_field_service.field_product_product__id model:ir.model.fields,field_description:pan_field_service.field_res_company__id model:ir.model.fields,field_description:pan_field_service.field_res_partner__id model:ir.model.fields,field_description:pan_field_service.field_res_users__id
+#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__id model:ir.model.fields,field_description:pan_field_service.field_account_move_line__id model:ir.model.fields,field_description:pan_field_service.field_fsm_location__id model:ir.model.fields,field_description:pan_field_service.field_fsm_order__id model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__id model:ir.model.fields,field_description:pan_field_service.field_fsm_person__id model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__id model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__id model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__id model:ir.model.fields,field_description:pan_field_service.field_product_product__id model:ir.model.fields,field_description:pan_field_service.field_res_company__id model:ir.model.fields,field_description:pan_field_service.field_res_partner__id model:ir.model.fields,field_description:pan_field_service.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -534,6 +540,11 @@ msgid "Invoice without tax"
 msgstr "Factureren zonder btw"
 
 #. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice
+msgid "Invoices"
+msgstr "Facturen"
+
+#. module: pan_field_service
 #: model:ir.model,name:pan_field_service.model_account_move_line
 msgid "Journal Item"
 msgstr "Boekingsregel"
@@ -570,10 +581,20 @@ msgid "Location"
 msgstr "Locatie"
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_location_ids
+msgid "Locations of the customer"
+msgstr "Locaties van de klant"
+
+#. module: pan_field_service
 #. odoo-python
-#: code:addons/pan_field_service/models/pan_fsm_material.py:0 model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_material_ids model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+#: code:addons/pan_field_service/models/pan_fsm_material.py:0 model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_material_ids model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_inherit model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
 msgid "Materials"
 msgstr "Materiaal"
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
 
 #. module: pan_field_service
 #: model:ir.ui.menu,name:pan_field_service.menu_my_work_root
@@ -624,9 +645,20 @@ msgid "No timesheet line was made: %s is not linked to an employee any more."
 msgstr "Er is geen urenregel gemaakt: %s is niet meer gekoppeld aan een werknemer."
 
 #. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_work_orders_invoice
+msgid "No work orders to invoice."
+msgstr "Geen werkbonnen om te factureren."
+
+#. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
 msgid "Nobody was there"
 msgstr "Er was niemand"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/my_work.xml:0
+msgid "Not planned"
+msgstr "Niet gepland"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_unsigned_reason
@@ -667,7 +699,7 @@ msgid "Open the route"
 msgstr "Route openen"
 
 #. module: pan_field_service
-#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__order_id model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__order_id model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
 msgid "Order"
 msgstr "Werkbon"
 
@@ -681,6 +713,11 @@ msgstr "Werkbon getekend door %s"
 #: model:ir.model.fields,field_description:pan_field_service.field_res_company__pan_own_stages
 msgid "Own work order stages"
 msgstr "Eigen fasen voor werkbonnen"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_choose_location
+msgid "Pan Choose Location"
+msgstr "Locatie kiezen"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_clock_ids
@@ -829,7 +866,7 @@ msgstr "Volgorde"
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_helpdesk.py:0
 msgid "Set the customer on ticket %s first."
-msgstr "Vul eerst de klant in op ticket %s."
+msgstr "Vul eerst de klant in op vraag %s."
 
 #. module: pan_field_service
 #. odoo-python
@@ -1030,7 +1067,7 @@ msgid "Timesheet lines"
 msgstr "Urenregels"
 
 #. module: pan_field_service
-#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
 msgid "To invoice"
 msgstr "Te factureren"
 
@@ -1061,7 +1098,7 @@ msgstr "Het werk in een paar woorden."
 
 #. module: pan_field_service
 #. odoo-python
-#: code:addons/pan_field_service/models/fsm_order_signed.py:0 model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0 model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
 msgid "What was done"
 msgstr "Uitgevoerd werk"
 
@@ -1091,7 +1128,7 @@ msgid "Why?"
 msgstr "Waarom?"
 
 #. module: pan_field_service
-#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__pan_fsm_order_id model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+#: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__pan_fsm_order_id model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
 msgid "Work order"
 msgstr "Werkbon"
 
@@ -1133,6 +1170,11 @@ msgstr "Foto werkbon"
 #: model:ir.actions.report,name:pan_field_service.action_report_work_order
 msgid "Work order report"
 msgstr "Werkbon"
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_work_orders_invoice model:ir.ui.menu,name:pan_field_service.menu_work_orders_invoice model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
+msgid "Work orders"
+msgstr "Werkbonnen"
 
 #. module: pan_field_service
 #. odoo-python
