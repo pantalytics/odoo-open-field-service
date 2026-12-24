@@ -49,5 +49,9 @@ did not run in the database that should have run it.
   the module.
 - Tests that depend on time freeze both clocks (`FieldServiceCase.at`):
   freezegun for Python, `cr._now` for the database.
+- Every new text gets its Dutch in `i18n/nl.po` (`tests/test_dutch.py` stops
+  without), one in OCA's screens in `i18n_extra/nl.po`. Make the `.pot` from a fresh
+  database, not from one the tests or a person changed. What a customer or a
+  technician reads goes through `models/languages.py`.
 - English for code, commits and docs. No em-dashes in user-facing text.
   Public repository: no customer names.

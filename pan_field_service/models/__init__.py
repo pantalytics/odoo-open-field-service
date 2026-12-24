@@ -5,6 +5,7 @@ from . import pan_fsm_photo
 from . import fsm_location
 from . import fsm_person
 from . import fsm_stage
+from . import oca_words
 from . import fsm_order
 from . import fsm_order_timer
 from . import fsm_order_invoice
