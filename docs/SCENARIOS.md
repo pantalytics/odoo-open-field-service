@@ -41,6 +41,9 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 23 | planner | New work order from a contact | An order at that address, the location is made once | unit test_new_work_order_from_a_contact |
 | 24 | planner | From a contact with several sites | The contact's own site goes first | unit test_the_contacts_own_site_goes_before_one_it_owns |
 | 25 | planner | From a contact without an address | The order opens and says there is no address | browser P09, unit test_no_address |
+| 134 | planner | Picks an existing customer without a location on a new order | The order is at that customer; the location is made when it is saved, no second customer | browser P14, unit test_a_customer_without_a_location, test_a_person_at_a_company_without_a_location |
+| 135 | planner | Picks a customer with one location, or with several | The one is filled in; of several the planner chooses | browser P14, unit test_the_only_location, test_of_several_the_planner_chooses |
+| 136 | planner | Gives an order to another customer | The location follows; not under a signature | unit test_another_customer_on_an_order, test_not_under_a_signature |
 | 26 | technician | Opens an order without address or phone | No dead links | browser E17 |
 | 27 | planner | A wrong address | Nobody checks it; the route opens where the map puts it | ✗ no address check |
 | 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the order names the ticket and the ticket gets a message with the order | browser P10, unit test_seam |

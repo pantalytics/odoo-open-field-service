@@ -32,7 +32,7 @@ L.run([
         pia = await L.login("pia");
         await pia.open(`${ORDERS}/new`);
         await pia.locator("div[name=pan_title] input").fill(`New ${L.RUN}`);
-        await pick(pia, "location_id", `Bakery ${L.RUN}`);
+        await pick(pia, "pan_customer_id", `Bakery ${L.RUN}`);
         await pick(pia, "person_id", "Tess Technician");
         await pia.locator("div[name=scheduled_date_start] input, div[name=scheduled_date_start] button").first().click();
         await pia.keyboard.press("Enter");
@@ -49,7 +49,7 @@ L.run([
         await pia.locator('.fc-timegrid-slot-lane[data-time="06:00:00"]').click();
         await pia.waitForSelector(".o_form_view div[name=pan_title] input");
         await pia.locator("div[name=pan_title] input").fill(`Calendar ${L.RUN}`);
-        await pick(pia, "location_id", `Bakery ${L.RUN}`);
+        await pick(pia, "pan_customer_id", `Bakery ${L.RUN}`);
         await pia.locator(".modal .o_form_button_save, .o_form_button_save").first().click();
         let r;
         await until(async () => ([r] = await admin.rpc("fsm.order", "search_read", [[["pan_title", "=", `Calendar ${L.RUN}`]], ["name", "scheduled_date_start", "scheduled_duration"]])).length);
@@ -191,6 +191,25 @@ L.run([
         await admin.waitForSelector(".o_form_view div[name=invoice_line_ids]");
         ok((await s.read(id, ["invoice_count"])).invoice_count === 1, "Invoice without tax makes it");
         await admin.rpc("product.product", "write", [[rate], { taxes_id: [[6, 0, before]] }]);
+    }],
+    ["P14", "a customer without a location, and one with two", async (ok) => {
+        const [c] = await admin.rpc("res.partner", "create", [[{ name: `Newcomer ${L.RUN}`, is_company: true, city: "Utrecht" }]]);
+        await pia.open(`${ORDERS}/new`);
+        await pick(pia, "pan_customer_id", `Newcomer ${L.RUN}`);
+        await pia.click(".o_form_button_save");
+        const made = () => admin.rpc("fsm.location", "search_read", [[["owner_id", "=", c]], ["partner_id"]]);
+        await until(async () => (await made()).length);
+        const [l] = await made();
+        const named = await admin.rpc("res.partner", "search_count", [[["name", "ilike", `Newcomer ${L.RUN}`]]]);
+        ok(l?.partner_id[0] === c && named === 1, `one contact, ${JSON.stringify(l)}`);
+        await admin.rpc("fsm.location", "create", [[{ name: `Second site ${L.RUN}`, owner_id: c }]]);
+        await pia.open(`${ORDERS}/new`);
+        await pick(pia, "pan_customer_id", `Newcomer ${L.RUN}`);
+        await pia.waitForSelector("div[name=location_id].o_required_modifier");
+        ok((await pia.locator("div[name=location_id] input").inputValue()) === "", "of two none is filled in");
+        await pick(pia, "location_id", `Second site ${L.RUN}`);
+        ok((await pia.locator("div[name=pan_customer_id] input").inputValue()).includes("Newcomer"), "the customer stays");
+        await pia.click(".o_form_button_cancel");
     }],
     ["P12", "no script errors on the way", async (ok) => ok(!pia.errors.length && !admin.errors.length, [...pia.errors, ...admin.errors].join(" "))],
 ]);

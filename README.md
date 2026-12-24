@@ -132,6 +132,10 @@ Added here:
   tax. The fiscal position of the customer does the rest, reverse charge
   included. Work in your own country for a customer abroad is taxed at home:
   the location is the delivery address on that invoice.
+- **Pick the customer.** A work order asks for the customer, any contact. The
+  service location that OCA needs follows: the customer's only one is filled
+  in, of several you choose, and a customer without one gets it when the order
+  is saved, at their own address.
 - **A work order from a contact.** Contacts, Actions, New work order opens
   an order at that contact's address. OCA needs a service location for it;
   it is made the first time, and the contact stays what it was. An order has
@@ -176,7 +180,8 @@ notes before you invoice.
 
 | Path | What |
 |---|---|
-| `pan_field_service/models/fsm_order.py` | Customer, phone and route; the stage an order starts in; Scheduled; My work today |
+| `pan_field_service/models/fsm_order.py` | Phone and route; the stage an order starts in; Scheduled; My work today |
+| `pan_field_service/models/fsm_order_customer.py` | The customer on an order, and the location that follows |
 | `pan_field_service/models/fsm_order_timer.py` | Start, Stop, Time worked and the timesheet line |
 | `pan_field_service/models/pan_fsm_clock.py` | A running clock of one person |
 | `pan_field_service/models/fsm_order_signed.py` | What was signed stays, and the notes of corrections |

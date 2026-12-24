@@ -13,6 +13,7 @@ from . import fsm_order_material
 from . import fsm_order_plan
 from . import fsm_order_helpdesk
 from . import fsm_order_signed
+from . import fsm_order_customer
 from . import pan_fsm_clock
 from . import pan_fsm_material
 from . import res_partner

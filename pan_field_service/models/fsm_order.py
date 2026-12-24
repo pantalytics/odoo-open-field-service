@@ -22,11 +22,6 @@ class FSMOrder(models.Model):
     # OCA's is the number alone, which says nothing in a calendar.
     display_name = fields.Char(compute="_compute_display_name", related=None)
     pan_title = fields.Char(string="Subject", help="What the work is, in a few words.")
-    pan_customer_id = fields.Many2one(
-        "res.partner",
-        string="Customer",
-        related="location_id.owner_id",
-    )
     pan_customer_phone = fields.Char(
         string="Customer phone", compute="_compute_pan_customer_phone"
     )
