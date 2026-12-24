@@ -4,6 +4,7 @@ from markupsafe import Markup
 
 from odoo import fields, models
 
+from . import languages
 from .fsm_order_timer import FORGOTTEN_AFTER, FORGOTTEN_AFTER_MIDNIGHT
 
 
@@ -59,26 +60,29 @@ class PanFsmClock(models.Model):
             partner = clock.user_id.partner_id
             if partner == self.env.user.partner_id:
                 continue
+            company = clock.order_id.company_id
+            lang = languages.reads(self.env, partner, company)
+            _ = self.with_context(lang=lang).env._
             values = {
                 "user": self.env.user.name,
                 "order": clock.order_id.display_name,
             }
             if why == "taken":
-                body = self.env._(
+                body = _(
                     "%(user)s took you off work order %(order)s. Your clock on it stopped.",
                     **values,
                 )
             elif why == "signed":
-                body = self.env._(
+                body = _(
                     "%(user)s lets the customer sign work order %(order)s. Your clock on it stopped.",
                     **values,
                 )
             else:
-                body = self.env._(
+                body = _(
                     "%(user)s closed work order %(order)s. Your clock on it stopped.",
                     **values,
                 )
-            clock.order_id.message_notify(
+            clock.order_id.with_context(lang=lang).message_notify(
                 partner_ids=partner.ids,
                 subject=clock.order_id.display_name,
                 body=Markup("<p>%s</p>") % body,

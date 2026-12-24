@@ -186,5 +186,10 @@ scenario in `tools/e2e/` (E engineer, P planner, L load; one command:
 | 110 | manager | Deletes the setup, then updates | Nothing comes back, nothing breaks | `tools/ci_test.sh` update |
 | 133 | manager | Updates where the hours had no sales tax | The tax is set unless somebody took it off; the invoices without are named, none is changed | unit test_the_update_repairs_and_tells, test_the_update_leaves_what_was_set_by_hand |
 | 111 | manager | Uninstalls | Hours and orders stay | unit test_uninstall_leaves_the_hours, test_uninstall_leaves_no_order_without_a_stage |
-| 112 | manager | Works in Dutch | Dutch screens | ✗ not there, English only |
-| 134 | manager | Installs or updates, looks at the home screen | Field Service has our icon of now, also where an older one of ours was; one they chose or uploaded stays | unit test_menu_icon |
+| 112 | manager | Works in Dutch | Dutch screens, buttons and errors, OCA's too | unit test_every_string_of_ours_has_dutch, test_our_mails_have_dutch_as_they_are_shipped, test_dutch_for_oca_still_fits, test_the_planners_form_is_dutch, test_what_oca_says_is_dutch_too |
+| 134 | customer | Reads Dutch, the technician English, or the other way round | The report, the mail and the invoice line in the customer's language | unit test_the_customer_gets_their_own_language, test_the_report_is_the_customers, test_an_english_customer_of_a_dutch_technician, test_the_invoice_line_is_the_customers |
+| 135 | customer | Has no language | That of the company | unit test_a_customer_without_a_language_gets_that_of_the_company |
+| 136 | technician | Gets an order, or loses one, from a planner with another language | The message in their own language | unit test_the_technician_hears_it_in_their_own_language |
+| 137 | planner | Reads why a technician with another language can't do the job | In their own language | unit test_the_planner_reads_why_it_was_not_done |
+| 138 | manager | Updates with Dutch on and stages of their own name | Dutch comes in, their own names stay | unit test_a_name_somebody_gave_stays, test_our_stages_speak_dutch_after_installing |
+| 139 | manager | Installs or updates, looks at the home screen | Field Service has our icon of now, also where an older one of ours was; one they chose or uploaded stays | unit test_menu_icon |

@@ -1,0 +1,2243 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* fieldservice, fieldservice_account and base_territory, which have no Dutch of their own
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__owned_location_count model:ir.model.fields,field_description:fieldservice.field_fsm_person__owned_location_count model:ir.model.fields,field_description:fieldservice.field_res_partner__owned_location_count model:ir.model.fields,field_description:fieldservice.field_res_users__owned_location_count
+msgid "# of Owned Locations"
+msgstr "Aantal eigen locaties"
+
+#. module: fieldservice
+#: model:ir.actions.report,print_report_name:fieldservice.action_report_fsm_order
+msgid "'Service Order - %s' % (object.name)"
+msgstr "'Werkbon - %s' % (object.name)"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "<span>Reporting</span>"
+msgstr "<span>Rapportage</span>"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "<span>View</span>"
+msgstr "<span>Bekijken</span>"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.report_fsm_order_document
+msgid "<strong>Assigned To:</strong>"
+msgstr "<strong>Monteur:</strong>"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.report_fsm_order_document
+msgid "<strong>Date Completed:</strong>"
+msgstr "<strong>Voltooid op:</strong>"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.report_fsm_order_document
+msgid "<strong>ETA:</strong>"
+msgstr "<strong>Gepland:</strong>"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "<strong>The contact linked to this user is still active</strong>"
+msgstr "<strong>Het contact van deze gebruiker is nog actief</strong>"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_needaction model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_needaction model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_needaction
+msgid "Action Needed"
+msgstr "Actie gevraagd"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__active model:ir.model.fields,field_description:fieldservice.field_fsm_person__active model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__active model:ir.model.fields,field_description:fieldservice.field_fsm_stage__active model:ir.model.fields,field_description:fieldservice.field_fsm_team__active
+msgid "Active"
+msgstr "Actief"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_ids model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_ids model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_ids
+msgid "Activities"
+msgstr "Activiteiten"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_exception_decoration model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_exception_decoration model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Activiteit uitzondering decoratie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_state model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_state model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_state
+msgid "Activity State"
+msgstr "Activiteitsfase"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_type_icon model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_type_icon model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Activiteitstype icoon"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__date_end
+msgid "Actual End"
+msgstr "Werkelijk einde"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__date_start
+msgid "Actual Start"
+msgstr "Werkelijke start"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__duration
+msgid "Actual duration"
+msgstr "Werkelijke duur"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_order__duration
+msgid "Actual duration in hours"
+msgstr "Werkelijke duur in uren"
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_person
+msgid "Add Field Service Workers here."
+msgstr "Voeg hier monteurs toe."
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_dash_equipment model_terms:ir.actions.act_window,help:fieldservice.action_fsm_equipment
+msgid "Add a Field Service Equipment here."
+msgstr "Voeg hier apparatuur toe."
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_category
+msgid "Add a Field Service Worker Category here."
+msgstr "Voeg hier een soort monteur toe."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Add a description for the order..."
+msgstr "Omschrijf het werk..."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_stage_form_view
+msgid "Add a description..."
+msgstr "Voeg een omschrijving toe..."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Address"
+msgstr "Adres"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_order__state_name
+msgid "Administrative divisions of a country. E.g. Fed. State, Department, Canton"
+msgstr "Een provincie of staat van een land."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "All"
+msgstr "Alles"
+
+#. module: fieldservice
+#: model:ir.ui.menu,name:fieldservice.menu_fsm_operation_order
+msgid "All Orders"
+msgstr "Alle werkbonnen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_company__fsm_order_allow_schedule_on_leave model:ir.model.fields,field_description:fieldservice.field_res_config_settings__fsm_order_allow_schedule_on_leave
+msgid "Allow FSM Orders to be scheduled during holidays"
+msgstr "Plannen op vrije dagen toestaan"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_google_map
+msgid "Allow Field Service Google Map"
+msgstr "Google Maps voor de buitendienst"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Allow Field Service Google Maps"
+msgstr "Google Maps voor de buitendienst"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_timeline model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Allow Field Service Web Timeline View"
+msgstr "Tijdlijn voor de buitendienst"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form model_terms:ir.ui.view,arch_db:fieldservice.fsm_stage_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_stage_search_view model_terms:ir.ui.view,arch_db:fieldservice.view_team_form model_terms:ir.ui.view,arch_db:fieldservice.view_team_search
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__location_id
+msgid "Assigned Location"
+msgstr "Hoort bij locatie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__person_id
+msgid "Assigned Operator"
+msgstr "Gebruiker"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__person_id
+msgid "Assigned To"
+msgstr "Monteur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_attachment_count model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_attachment_count model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_attachment_count
+msgid "Attachment Count"
+msgstr "Aantal bijlagen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Auto-fill the equipments on the order"
+msgstr "Vul de apparatuur op de werkbon in"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Auto-fill the workers on the location"
+msgstr "Vul de monteurs op de locatie in"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_company__auto_populate_equipments_on_order
+msgid "Auto-populate Equipments on Order based on Location"
+msgstr "Apparatuur van de locatie op de werkbon"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_company__auto_populate_persons_on_location model:ir.model.fields,field_description:fieldservice.field_res_config_settings__auto_populate_persons_on_location
+msgid "Auto-populate Workers on Location based on Territory"
+msgstr "Monteurs van het gebied op de locatie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__auto_populate_equipments_on_order
+msgid "Auto-populate equipments on Order based on the Location"
+msgstr "Apparatuur van de locatie op de werkbon"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Auto-populate the equipments on the order based on the location content"
+msgstr "De apparatuur van de locatie komt op de werkbon"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Auto-populate the preferred workers of a location based on the territory"
+msgstr "De monteurs van het gebied worden de voorkeursmonteurs van de locatie"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Automatically creates a day route when an order is assigned and scheduled"
+msgstr "Maakt een dagroute als een werkbon een monteur en een tijd krijgt"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_territory__branch_id model_terms:ir.ui.view,arch_db:base_territory.res_branch_form_view model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__branch_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__branch_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__branch_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_search_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Branch"
+msgstr "Vestiging"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_branch__partner_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__branch_manager_id
+msgid "Branch Manager"
+msgstr "Vestigingsmanager"
+
+#. module: base_territory
+#: model:ir.actions.act_window,name:base_territory.action_res_branch model:ir.ui.menu,name:base_territory.menu_res_branch
+msgid "Branches"
+msgstr "Vestigingen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_crm model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "CRM"
+msgstr "CRM"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_sign_wizard_view_form model_terms:ir.ui.view,arch_db:fieldservice.partner_wizard_view
+msgid "Cancel"
+msgstr "Annuleren"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Cancel Order"
+msgstr "Werkbon annuleren"
+
+#. module: fieldservice
+#: model:fsm.stage,name:fieldservice.fsm_stage_cancelled
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__category_ids model:ir.model.fields,field_description:fieldservice.field_fsm_person__category_ids model:ir.model.fields,field_description:fieldservice.field_fsm_template__category_ids model:ir.ui.menu,name:fieldservice.menu_hr_skill
+msgid "Categories"
+msgstr "Categorieën"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_category_form_view
+msgid "Category"
+msgstr "Categorie"
+
+#. module: fieldservice
+#: model:ir.model.constraint,message:fieldservice.constraint_fsm_category_name_uniq
+msgid "Category name already exists!"
+msgstr "Er is al een categorie met deze naam."
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_change_management
+msgid "Change Management"
+msgstr "Wijzigingsbeheer"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Check collected payments"
+msgstr "Ontvangen betalingen controleren"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Check inventory"
+msgstr "Voorraad controleren"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Check the amount collected by the worker during the route"
+msgstr "Controleer wat de monteur onderweg heeft ontvangen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_route_account
+msgid "Check the amount collected during the route"
+msgstr "Ontvangen bedrag van de route controleren"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_route_stock model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Check the inventory of the vehicle at the end of the route"
+msgstr "Voorraad in de bus controleren aan het einde van de route"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__child_id
+msgid "Child Categories"
+msgstr "Onderliggende categorieën"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__child_ids model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_form_view
+msgid "Children"
+msgstr "Onderdelen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__child_ids
+msgid "Children Locations"
+msgstr "Onderliggende locaties"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_template__team_id
+msgid "Choose a team to be set on orders of this template"
+msgstr "Het team voor werkbonnen met dit sjabloon"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__city model:ir.model.fields,field_description:fieldservice.field_fsm_order__city model:ir.model.fields,field_description:fieldservice.field_fsm_person__city model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "City"
+msgstr "Plaats"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_order__tag_ids
+msgid "Classify and analyze your orders"
+msgstr "Werkbonnen indelen en analyseren"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_stage__custom_color
+msgid "Color Code"
+msgstr "Kleurcode"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__color model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__color model:ir.model.fields,field_description:fieldservice.field_fsm_location__color model:ir.model.fields,field_description:fieldservice.field_fsm_order__color model:ir.model.fields,field_description:fieldservice.field_fsm_person__color model:ir.model.fields,field_description:fieldservice.field_fsm_tag__color model:ir.model.fields,field_description:fieldservice.field_fsm_team__color
+msgid "Color Index"
+msgstr "Kleurindex"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__company_id model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__company_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__company_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__company_id model:ir.model.fields,field_description:fieldservice.field_fsm_person__company_id model:ir.model.fields,field_description:fieldservice.field_fsm_stage__company_id model:ir.model.fields,field_description:fieldservice.field_fsm_tag__company_id model:ir.model.fields,field_description:fieldservice.field_fsm_team__company_id model:ir.model.fields,field_description:fieldservice.field_fsm_template__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_category__company_id
+msgid "Company related to this category"
+msgstr "Bedrijf van deze categorie"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__company_id
+msgid "Company related to this equipment"
+msgstr "Bedrijf van deze apparatuur"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_order__company_id
+msgid "Company related to this order"
+msgstr "Bedrijf van deze werkbon"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_tag__company_id
+msgid "Company related to this tag"
+msgstr "Bedrijf van dit label"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_team__company_id
+msgid "Company related to this team"
+msgstr "Bedrijf van dit team"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_template__company_id
+msgid "Company related to this template"
+msgstr "Bedrijf van dit sjabloon"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Complete"
+msgstr "Voltooien"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__complete_direction
+msgid "Complete Direction"
+msgstr "Volledige routebeschrijving"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__complete_name model:ir.model.fields,field_description:fieldservice.field_fsm_person__complete_name
+msgid "Complete Name"
+msgstr "Volledige naam"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Compute Localization"
+msgstr "Locatie bepalen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Compute based on address"
+msgstr "Bepalen met het adres"
+
+#. module: fieldservice
+#: model:ir.ui.menu,name:fieldservice.config model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "Configuration"
+msgstr "Configuratie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__contact_id model:ir.model.fields,field_description:fieldservice.field_fsm_person__child_ids
+msgid "Contact"
+msgstr "Contactpersoon"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Contacts"
+msgstr "Contactpersonen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__contact_count
+msgid "Contacts Count"
+msgstr "Aantal contactpersonen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.partner_wizard_view
+msgid "Convert"
+msgstr "Omzetten"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_partner_fields
+msgid "Convert to FS Location"
+msgstr "Maak er een locatie van"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_partner_fields
+msgid "Convert to FS Worker"
+msgstr "Maak er een monteur van"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.partner_fsm_action
+msgid "Convert to FSM Record"
+msgstr "Omzetten voor de buitendienst"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.partner_wizard_view
+msgid "Convert to a Field Service Worker or Location"
+msgstr "Omzetten naar een monteur of een locatie"
+
+#. module: base_territory
+#: model:ir.model.fields.selection,name:base_territory.selection__res_territory__type__country model:ir.model.fields,field_description:fieldservice.field_fsm_location__country_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__country_name model:ir.model.fields,field_description:fieldservice.field_fsm_person__country_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Country"
+msgstr "Land"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_territory__country_ids
+msgid "Country Names"
+msgstr "Landen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Create FSM Orders from Opportunities"
+msgstr "Werkbonnen maken van kansen"
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_customer
+msgid "Create a Customer."
+msgstr "Maak een klant aan."
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_location
+msgid "Create a Service Location"
+msgstr "Maak een locatie aan"
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_stage
+msgid "Create a Stage."
+msgstr "Maak een fase aan."
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_team_settings
+msgid "Create a new team"
+msgstr "Maak een team aan"
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_tag
+msgid "Create a tag."
+msgstr "Maak een label aan."
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_dash_order model_terms:ir.actions.act_window,help:fieldservice.action_fsm_operation_order
+msgid "Create an Order."
+msgstr "Maak een werkbon aan."
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_template
+msgid "Create an order template"
+msgstr "Maak een sjabloon aan"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Create multiple FSM Locations at once using Location Builder Wizard"
+msgstr "Maak meerdere locaties tegelijk aan"
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_location_person
+msgid "Create the linked locations of a worker."
+msgstr "Koppel locaties aan een monteur."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Create vendor bills and customer invoices when completing service orders."
+msgstr "Maak facturen bij het voltooien van werkbonnen."
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_order__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_order_type__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_stage__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_tag__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_team__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_template__create_uid model:ir.model.fields,field_description:fieldservice.field_fsm_wizard__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_order__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_order_type__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_stage__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_tag__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_team__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_template__create_date model:ir.model.fields,field_description:fieldservice.field_fsm_wizard__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__current_date
+msgid "Current Date"
+msgstr "Huidige datum"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__current_location_id
+msgid "Current Location"
+msgstr "Huidige locatie"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.fsm_order_sign_wizard_action model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Customer Signature"
+msgstr "Handtekening klant"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_customer model:ir.ui.menu,name:fieldservice.menu_fsm_customer
+msgid "Customers"
+msgstr "Klanten"
+
+#. module: fieldservice
+#: model:ir.ui.menu,name:fieldservice.dashboard
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_template__duration
+msgid "Default duration in hours"
+msgstr "Standaardduur in uren"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_location__team_id
+msgid "Default team assigned to orders in this location"
+msgstr "Het team voor werkbonnen op deze locatie"
+
+#. module: base_territory
+#: model_terms:ir.ui.view,arch_db:base_territory.res_territory_form_view
+msgid "Definition"
+msgstr "Definitie"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_branch__description model:ir.model.fields,field_description:base_territory.field_res_district__description model:ir.model.fields,field_description:base_territory.field_res_region__description model:ir.model.fields,field_description:base_territory.field_res_territory__description model:ir.model.fields,field_description:fieldservice.field_fsm_category__description model:ir.model.fields,field_description:fieldservice.field_fsm_location__description model:ir.model.fields,field_description:fieldservice.field_fsm_order__description model:ir.model.fields,field_description:fieldservice.field_fsm_stage__description model:ir.model.fields,field_description:fieldservice.field_fsm_team__description model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form model_terms:ir.ui.view,arch_db:fieldservice.report_fsm_order_document
+msgid "Description"
+msgstr "Omschrijving"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__direction
+msgid "Direction"
+msgstr "Routebeschrijving"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Directions"
+msgstr "Routebeschrijving"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_dispatcher
+msgid "Dispatcher"
+msgstr "Planner"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Display Field Service orders in a timeline view"
+msgstr "Toon werkbonnen op een tijdlijn"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_model_mixin__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_order_type__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_stage__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_tag__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_team__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_template__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_wizard__display_name model:ir.model.fields,field_description:fieldservice_account.field_account_move__display_name model:ir.model.fields,field_description:fieldservice_account.field_account_move_line__display_name model:ir.model.fields,field_description:fieldservice_account.field_fsm_stage__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Display locations and orders on a map with Google Maps"
+msgstr "Toon locaties en werkbonnen op Google Maps"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Display locations and orders on a map with OpenStreetMap"
+msgstr "Toon locaties en werkbonnen op OpenStreetMap"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_branch__district_id model:ir.model.fields,field_description:base_territory.field_res_territory__district_id model_terms:ir.ui.view,arch_db:base_territory.res_district_form_view model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__district_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__district_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__district_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_search_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "District"
+msgstr "District"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_district__partner_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__district_manager_id
+msgid "District Manager"
+msgstr "Districtsmanager"
+
+#. module: base_territory
+#: model:ir.actions.act_window,name:base_territory.action_res_district model:ir.ui.menu,name:base_territory.menu_res_district
+msgid "Districts"
+msgstr "Districten"
+
+#. module: fieldservice
+#: model:fsm.stage,name:fieldservice.fsm_stage_completed model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "Done"
+msgstr "Voltooid"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Due Within 30 Days"
+msgstr "Binnen 30 dagen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Due Within 7 Days"
+msgstr "Binnen 7 dagen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_template__duration
+msgid "Duration"
+msgstr "Duur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__request_early
+msgid "Earliest Request Date"
+msgstr "Gevraagd vanaf"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_kanban_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_kanban_view
+msgid "Edit"
+msgstr "Bewerken"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__email model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__email model:ir.model.fields,field_description:fieldservice.field_fsm_person__email
+msgid "Email"
+msgstr "E-mail"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Enter the resolution for the order..."
+msgstr "Wat is er gedaan?"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__equipment_count model:ir.model.fields.selection,name:fieldservice.selection__fsm_stage__stage_type__equipment model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Equipment"
+msgstr "Apparatuur"
+
+#. module: fieldservice
+#: model:ir.model.constraint,message:fieldservice.constraint_fsm_equipment_name_uniq
+msgid "Equipment name already exists!"
+msgstr "Er is al apparatuur met deze naam."
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_report_equipment model:ir.model.fields,field_description:fieldservice.field_fsm_order__equipment_ids model:ir.ui.menu,name:fieldservice.menu_fsm_dash_equipment model:ir.ui.menu,name:fieldservice.menu_fsm_equipment model:ir.ui.menu,name:fieldservice.menu_fsm_report_equipment model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_graph_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_pivot_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_search_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Equipments"
+msgstr "Apparatuur"
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_report_equipment
+msgid "Equipments Report"
+msgstr "Rapport apparatuur"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Execution"
+msgstr "Uitvoering"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_stage__legend_priority
+msgid "Explanation text to help users using the star and priority mechanism on stages or orders that are in this stage."
+msgstr "Uitleg bij de ster en de prioriteit van werkbonnen in deze fase."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.report_fsm_order_document
+msgid "FS Order #"
+msgstr "Werkbon"
+
+#. module: fieldservice
+#: model:ir.model.fields.selection,name:fieldservice.selection__fsm_order_type__internal_type__fsm
+msgid "FSM"
+msgstr "Buitendienst"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_search_view
+msgid "FSM Equipment Name"
+msgstr "Apparatuur"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "FSM Location Builder"
+msgstr "Locaties aanmaken"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_graph_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_pivot_view
+msgid "FSM Locations"
+msgstr "Locaties"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "FSM Order Name"
+msgstr "Werkbon"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_order_sign_wizard
+msgid "FSM Order Sign Wizard"
+msgstr "Werkbon ondertekenen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_calendar_view model:ir.model.fields,field_description:fieldservice_account.field_account_bank_statement_line__fsm_order_count model:ir.model.fields,field_description:fieldservice_account.field_account_move__fsm_order_count model:ir.model.fields,field_description:fieldservice_account.field_account_move_line__fsm_order_ids model_terms:ir.ui.view,arch_db:fieldservice_account.account_invoice_form model_terms:ir.ui.view,arch_db:fieldservice_account.invoice_search_view_fso
+msgid "FSM Orders"
+msgstr "Werkbonnen"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_person_calendar_filter
+msgid "FSM Person Calendar Filter"
+msgstr "Agendafilter monteurs"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_wizard
+msgid "FSM Record Conversion"
+msgstr "Omzetten voor de buitendienst"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__person_id
+msgid "FSM Worker"
+msgstr "Monteur"
+
+#. module: fieldservice
+#: model:fsm.team,name:fieldservice.fsm_team_default model:ir.module.category,name:fieldservice.fsm model:ir.ui.menu,name:fieldservice.root model_terms:ir.ui.view,arch_db:fieldservice.fsm_partner_fields model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Field Service"
+msgstr "Buitendienst"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_category
+msgid "Field Service Category"
+msgstr "Soort monteur"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_dash_equipment model:ir.actions.act_window,name:fieldservice.action_fsm_equipment model:ir.model,name:fieldservice.model_fsm_equipment
+msgid "Field Service Equipment"
+msgstr "Apparatuur"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_location
+msgid "Field Service Location"
+msgstr "Locatie"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_location_person
+msgid "Field Service Location Person Info"
+msgstr "Monteur van een locatie"
+
+#. module: fieldservice
+#: model:res.groups.privilege,name:fieldservice.privilege_fsm
+msgid "Field Service Management"
+msgstr "Buitendienst"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_order model:ir.model,name:fieldservice_account.model_fsm_order
+msgid "Field Service Order"
+msgstr "Werkbon"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_template
+msgid "Field Service Order Template"
+msgstr "Sjabloon werkbon"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_order_type
+msgid "Field Service Order Type"
+msgstr "Soort werkbon"
+
+#. module: fieldservice_account
+#: model_terms:ir.ui.view,arch_db:fieldservice_account.vendor_bill_form_view_fso
+msgid "Field Service Orders"
+msgstr "Werkbonnen"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_stage model:ir.model,name:fieldservice_account.model_fsm_stage
+msgid "Field Service Stage"
+msgstr "Fase buitendienst"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_tag
+msgid "Field Service Tag"
+msgstr "Label buitendienst"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_team
+msgid "Field Service Team"
+msgstr "Team buitendienst"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_web_timeline_view
+msgid "Field Service Timeline"
+msgstr "Tijdlijn buitendienst"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_person model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Field Service Worker"
+msgstr "Monteur"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_category
+msgid "Field Service Worker Category"
+msgstr "Soort monteur"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_person model:ir.model.fields,field_description:fieldservice.field_fsm_order__person_ids model:ir.model.fields,field_description:fieldservice.field_res_territory__person_ids model_terms:ir.ui.view,arch_db:fieldservice.res_territory_form_view_inherit
+msgid "Field Service Workers"
+msgstr "Monteurs"
+
+#. module: fieldservice_account
+#: model:ir.model.fields,field_description:fieldservice_account.field_account_bank_statement_line__fsm_order_ids model:ir.model.fields,field_description:fieldservice_account.field_account_move__fsm_order_ids
+msgid "Field Service orders associated to this invoice"
+msgstr "Werkbonnen bij deze factuur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_stage__fold
+msgid "Folded in Kanban"
+msgstr "Ingeklapt in kanban"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_follower_ids model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_follower_ids model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_follower_ids
+msgid "Followers"
+msgstr "Volgers"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_partner_ids model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_partner_ids model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Volgers (Partners)"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__activity_type_icon model:ir.model.fields,help:fieldservice.field_fsm_order__activity_type_icon model:ir.model.fields,help:fieldservice.field_fsm_team__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font awesome icoon bijv. fa-tasks"
+
+#. module: fieldservice
+#: model:ir.model,name:fieldservice.model_fsm_model_mixin
+msgid "Fsm Model Mixin"
+msgstr "FSM-model"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__full_name model:ir.model.fields,field_description:fieldservice.field_fsm_tag__full_name
+msgid "Full Name"
+msgstr "Volledige naam"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Future Orders"
+msgstr "Komende werkbonnen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "General Notes"
+msgstr "Algemene notities"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Geo Location"
+msgstr "Geolocatie"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Geolocation"
+msgstr "Geolocatie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__has_message model:ir.model.fields,field_description:fieldservice.field_fsm_order__has_message model:ir.model.fields,field_description:fieldservice.field_fsm_team__has_message
+msgid "Has Message"
+msgstr "Heeft bericht"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__hide model:ir.model.fields,field_description:fieldservice.field_fsm_location__hide model:ir.model.fields,field_description:fieldservice.field_fsm_model_mixin__hide model:ir.model.fields,field_description:fieldservice.field_fsm_person__hide
+msgid "Hide"
+msgstr "Verbergen"
+
+#. module: fieldservice
+#: model:ir.model.fields.selection,name:fieldservice.selection__fsm_order__priority__2
+msgid "High"
+msgstr "Hoog"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_company__fsm_order_request_late_high model:ir.model.fields,field_description:fieldservice.field_res_config_settings__fsm_order_request_late_high
+msgid "Hours of Buffer for High Priority FS Orders"
+msgstr "Uren speling bij hoge prioriteit"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_company__fsm_order_request_late_low model:ir.model.fields,field_description:fieldservice.field_res_config_settings__fsm_order_request_late_low
+msgid "Hours of Buffer for Low Priority FS Orders"
+msgstr "Uren speling bij lage prioriteit"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_company__fsm_order_request_late_lowest model:ir.model.fields,field_description:fieldservice.field_res_config_settings__fsm_order_request_late_lowest
+msgid "Hours of Buffer for Lowest Priority FS Orders"
+msgstr "Uren speling bij de laagste prioriteit"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_company__fsm_order_request_late_medium model:ir.model.fields,field_description:fieldservice.field_res_config_settings__fsm_order_request_late_medium
+msgid "Hours of Buffer for Medium Priority FS Orders"
+msgstr "Uren speling bij normale prioriteit"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__id model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__id model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__id model:ir.model.fields,field_description:fieldservice.field_fsm_model_mixin__id model:ir.model.fields,field_description:fieldservice.field_fsm_order__id model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__id model:ir.model.fields,field_description:fieldservice.field_fsm_order_type__id model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__id model:ir.model.fields,field_description:fieldservice.field_fsm_stage__id model:ir.model.fields,field_description:fieldservice.field_fsm_tag__id model:ir.model.fields,field_description:fieldservice.field_fsm_team__id model:ir.model.fields,field_description:fieldservice.field_fsm_template__id model:ir.model.fields,field_description:fieldservice.field_fsm_wizard__id model:ir.model.fields,field_description:fieldservice_account.field_account_move__id model:ir.model.fields,field_description:fieldservice_account.field_account_move_line__id model:ir.model.fields,field_description:fieldservice_account.field_fsm_order__id model:ir.model.fields,field_description:fieldservice_account.field_fsm_stage__id
+msgid "ID"
+msgstr "ID"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_exception_icon model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_exception_icon model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_exception_icon
+msgid "Icon"
+msgstr "Icoon"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__activity_exception_icon model:ir.model.fields,help:fieldservice.field_fsm_order__activity_exception_icon model:ir.model.fields,help:fieldservice.field_fsm_team__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icoon om uitzondering op activiteit aan te geven."
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__message_needaction model:ir.model.fields,help:fieldservice.field_fsm_order__message_needaction model:ir.model.fields,help:fieldservice.field_fsm_team__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Indien aangevinkt vragen nieuwe berichten je aandacht."
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__message_has_error model:ir.model.fields,help:fieldservice.field_fsm_order__message_has_error model:ir.model.fields,help:fieldservice.field_fsm_team__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Indien aangevinkt hebben sommige berichten een leveringsfout."
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__todo model:ir.model.fields,field_description:fieldservice.field_fsm_template__instructions model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form model_terms:ir.ui.view,arch_db:fieldservice.fsm_template_form_view model_terms:ir.ui.view,arch_db:fieldservice.report_fsm_order_document
+msgid "Instructions"
+msgstr "Instructies"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__internal_type model:ir.model.fields,field_description:fieldservice.field_fsm_order_type__internal_type
+msgid "Internal Type"
+msgstr "Intern type"
+
+#. module: fieldservice_account
+#: model:ir.model.fields,field_description:fieldservice_account.field_fsm_order__invoice_count
+msgid "Invoice Count"
+msgstr "Aantal facturen"
+
+#. module: fieldservice_account
+#: model:ir.model.fields,field_description:fieldservice_account.field_fsm_order__invoice_lines
+msgid "Invoice Lines"
+msgstr "Factuurregels"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_account
+msgid "Invoice your FSM orders"
+msgstr "Werkbonnen factureren"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Invoice your Service Orders"
+msgstr "Werkbonnen factureren"
+
+#. module: fieldservice_account
+#: model:ir.model.fields,field_description:fieldservice_account.field_fsm_order__invoice_ids
+msgid "Invoices"
+msgstr "Facturen"
+
+#. module: fieldservice_account
+#: model_terms:ir.ui.view,arch_db:fieldservice_account.view_fsm_order_form_inherit_account
+msgid "Invoices/Bills"
+msgstr "Facturen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_is_follower model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_is_follower model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_is_follower
+msgid "Is Follower"
+msgstr "Is een volger"
+
+#. module: fieldservice_account
+#: model:ir.model.fields,field_description:fieldservice_account.field_fsm_stage__is_invoiceable
+msgid "Is Invoiceable"
+msgstr "Te factureren"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__fsm_location model:ir.model.fields,field_description:fieldservice.field_fsm_person__fsm_location model:ir.model.fields,field_description:fieldservice.field_res_partner__fsm_location model:ir.model.fields,field_description:fieldservice.field_res_users__fsm_location
+msgid "Is a FS Location"
+msgstr "Is een locatie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__fsm_person model:ir.model.fields,field_description:fieldservice.field_fsm_person__fsm_person model:ir.model.fields,field_description:fieldservice.field_res_partner__fsm_person model:ir.model.fields,field_description:fieldservice.field_res_users__fsm_person
+msgid "Is a FS Worker"
+msgstr "Is een monteur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_stage__is_closed
+msgid "Is a close stage"
+msgstr "Is een eindfase"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_stage__is_default
+msgid "Is a default stage"
+msgstr "Is een standaardfase"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__is_closed
+msgid "Is closed"
+msgstr "Is gesloten"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_order__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_order_type__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_stage__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_tag__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_team__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_template__write_uid model:ir.model.fields,field_description:fieldservice.field_fsm_wizard__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_order__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_order_type__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_stage__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_tag__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_team__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_template__write_date model:ir.model.fields,field_description:fieldservice.field_fsm_wizard__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Lat:"
+msgstr "Breedte:"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__request_late
+msgid "Latest Request Date"
+msgstr "Gevraagd tot"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_repair
+msgid "Link FSM orders to MRP Repair orders"
+msgstr "Werkbonnen koppelen aan reparaties"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_maintenance
+msgid "Link FSM orders to maintenance requests"
+msgstr "Werkbonnen koppelen aan onderhoudsaanvragen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_fleet
+msgid "Link FSM vehicles to Fleet vehicles"
+msgstr "Bussen koppelen aan het wagenpark"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Link Field Service vehicles with Fleet vehicles"
+msgstr "Koppel de bussen aan het wagenpark"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Link to Fleet Vehicles"
+msgstr "Koppelen aan het wagenpark"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Link your FSM orders to MRP repair orders"
+msgstr "Koppel werkbonnen aan reparaties"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Link your FSM orders to Projects and Project Tasks"
+msgstr "Koppel werkbonnen aan projecten en taken"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Link your FSM orders to maintenance requests"
+msgstr "Koppel werkbonnen aan onderhoudsaanvragen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_person__location_ids model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Linked Locations"
+msgstr "Gekoppelde locaties"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__location_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__location_id model:ir.model.fields.selection,name:fieldservice.selection__fsm_stage__stage_type__location model:ir.model.fields.selection,name:fieldservice.selection__fsm_wizard__fsm_record_type__location model:ir.model.fields.selection,name:fieldservice.selection__res_partner__type__fsm_location model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_person_search_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_search_view
+msgid "Location"
+msgstr "Locatie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__location_directions model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Location Directions"
+msgstr "Routebeschrijving"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__notes
+msgid "Location Notes"
+msgstr "Notities bij de locatie"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_location_person
+msgid "Location Persons"
+msgstr "Monteurs per locatie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__phone
+msgid "Location Phone"
+msgstr "Telefoon van de locatie"
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_report_location
+msgid "Location Reports."
+msgstr "Rapport locaties."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_person_form_view
+msgid "Location Worker"
+msgstr "Monteur van de locatie"
+
+#. module: fieldservice
+#: model:ir.ui.menu,name:fieldservice.menu_fsm_location_person
+msgid "Location Workers"
+msgstr "Monteurs per locatie"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_report_location model:ir.ui.menu,name:fieldservice.menu_fsm_config_location model:ir.ui.menu,name:fieldservice.menu_fsm_fsm_location model:ir.ui.menu,name:fieldservice.menu_fsm_report_location
+msgid "Locations"
+msgstr "Locaties"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Long:"
+msgstr "Lengte:"
+
+#. module: fieldservice
+#: model:ir.model.fields.selection,name:fieldservice.selection__fsm_order__priority__1
+msgid "Low"
+msgstr "Laag"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "MRP Repair"
+msgstr "Reparatie"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Make sure to send the right worker with the appropriate skills"
+msgstr "Stuur een monteur met de juiste vaardigheden"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_agreement model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Agreements"
+msgstr "Overeenkomsten"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__group_fsm_category model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Categories"
+msgstr "Categorieën"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_distribution model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Distribution"
+msgstr "Distributie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__group_fsm_equipment
+msgid "Manage Equipment"
+msgstr "Apparatuur"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Equipments"
+msgstr "Apparatuur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_activity
+msgid "Manage FSM Activities"
+msgstr "Activiteiten"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_equipment
+msgid "Manage Field Service Equipment"
+msgstr "Apparatuur beheren"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_template
+msgid "Manage Field Service Order Templates"
+msgstr "Sjablonen beheren"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_tag
+msgid "Manage Field Service Tags"
+msgstr "Labels beheren"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_team
+msgid "Manage Field Service Teams"
+msgstr "Teams beheren"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_category
+msgid "Manage Field Service Worker Categories"
+msgstr "Soorten monteurs beheren"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Inventory Logistics"
+msgstr "Voorraad en logistiek"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Maintenance Requests"
+msgstr "Onderhoudsaanvragen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Order Activities"
+msgstr "Activiteiten op werkbonnen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Order Sizes"
+msgstr "Omvang van werkbonnen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Order Sub-Statuses"
+msgstr "Substatussen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Order Templates"
+msgstr "Sjablonen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_recurring model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Recurring Orders"
+msgstr "Terugkerende werkbonnen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_skill model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Skills"
+msgstr "Vaardigheden"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_substatus
+msgid "Manage Sub-Statuses"
+msgstr "Substatussen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__group_fsm_tag model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Tags"
+msgstr "Labels"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__group_fsm_team model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Teams"
+msgstr "Teams"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__group_fsm_template
+msgid "Manage Template"
+msgstr "Sjablonen"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_territory model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Territories"
+msgstr "Gebieden"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__group_fsm_territory
+msgid "Manage Territory"
+msgstr "Gebieden"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_vehicle model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage Vehicles"
+msgstr "Bussen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage activities"
+msgstr "Activiteiten beheren"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage agreements and contracts"
+msgstr "Overeenkomsten en contracten beheren"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage different categories of Field Service workers"
+msgstr "Deel monteurs in naar soort"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage different teams of Field Service workers"
+msgstr "Deel monteurs in teams in"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage equipments at the service location"
+msgstr "Beheer de apparatuur bij de klant"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage materials and stock operations. Automatically activate Lots & Serial Numbers."
+msgstr "Beheer materiaal en voorraad. Zet partijen en serienummers aan."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage recurrence of field service orders"
+msgstr "Plan werkbonnen die terugkomen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_route
+msgid "Manage routes"
+msgstr "Routes"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage routes of your workers"
+msgstr "Beheer de routes van je monteurs"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_size model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage sizes for orders and locations"
+msgstr "Omvang van werkbonnen en locaties"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage sub-status of orders"
+msgstr "Beheer substatussen van werkbonnen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_purchase
+msgid "Manage subcontractors and their pricelists"
+msgstr "Onderaannemers en hun prijslijsten"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage subcontractors with pricelists"
+msgstr "Beheer onderaannemers met prijslijsten"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage tags on service orders"
+msgstr "Zet labels op werkbonnen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage templates"
+msgstr "Beheer sjablonen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage territories, branches, districts and regions"
+msgstr "Beheer gebieden, vestigingen, districten en regio's"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage vehicles for Field Service operations"
+msgstr "Beheer de bussen van de buitendienst"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Manage your distribution structure"
+msgstr "Beheer je distributie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__managed_by_id
+msgid "Managed By"
+msgstr "Beheerd door"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_manager
+msgid "Manager"
+msgstr "Beheerder"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Mapping Tools"
+msgstr "Kaarten"
+
+#. module: fieldservice
+#: model:ir.ui.menu,name:fieldservice.data
+msgid "Master Data"
+msgstr "Stamgegevens"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__user_id
+msgid "Me"
+msgstr "Ik"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_has_error model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_has_error model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_has_error
+msgid "Message Delivery error"
+msgstr "Bericht afleverfout"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_ids model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_ids model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_ids
+msgid "Messages"
+msgstr "Berichten"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_person__mobile
+msgid "Mobile"
+msgstr "Mobiel"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__my_activity_date_deadline model:ir.model.fields,field_description:fieldservice.field_fsm_order__my_activity_date_deadline model:ir.model.fields,field_description:fieldservice.field_fsm_team__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Mijn activiteit deadline"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "My Orders"
+msgstr "Mijn werkbonnen"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_branch__name model:ir.model.fields,field_description:base_territory.field_res_district__name model:ir.model.fields,field_description:base_territory.field_res_region__name model:ir.model.fields,field_description:base_territory.field_res_territory__name model:ir.model.fields,field_description:fieldservice.field_fsm_category__name model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__name model:ir.model.fields,field_description:fieldservice.field_fsm_location__name model:ir.model.fields,field_description:fieldservice.field_fsm_order__name model:ir.model.fields,field_description:fieldservice.field_fsm_order_type__name model:ir.model.fields,field_description:fieldservice.field_fsm_person__name model:ir.model.fields,field_description:fieldservice.field_fsm_stage__name model:ir.model.fields,field_description:fieldservice.field_fsm_tag__name model:ir.model.fields,field_description:fieldservice.field_fsm_team__name model:ir.model.fields,field_description:fieldservice.field_fsm_template__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "Need Assigned"
+msgstr "Zonder monteur"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "Need Scheduled"
+msgstr "Zonder datum"
+
+#. module: fieldservice
+#. odoo-python
+#: model:fsm.stage,name:fieldservice.fsm_stage_new
+msgid "New"
+msgstr "Nieuw"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_date_deadline model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_date_deadline model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Volgende activiteit deadline"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_summary model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_summary model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_summary
+msgid "Next Activity Summary"
+msgstr "Volgende activiteit overzicht"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_type_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_type_id model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_type_id
+msgid "Next Activity Type"
+msgstr "Volgende activiteit type"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Next Stage"
+msgstr "Volgende fase"
+
+#. module: fieldservice
+#: model:ir.model.fields.selection,name:fieldservice.selection__fsm_order__priority__0
+msgid "Normal"
+msgstr "Normaal"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__notes model:ir.model.fields,field_description:fieldservice.field_fsm_location__comment model:ir.model.fields,field_description:fieldservice.field_fsm_person__comment model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_form_view
+msgid "Notes"
+msgstr "Notities"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_needaction_counter model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_needaction_counter model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Aantal acties"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__message_has_error_counter model:ir.model.fields,field_description:fieldservice.field_fsm_order__message_has_error_counter model:ir.model.fields,field_description:fieldservice.field_fsm_team__message_has_error_counter
+msgid "Number of errors"
+msgstr "Aantal fouten"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__message_needaction_counter model:ir.model.fields,help:fieldservice.field_fsm_order__message_needaction_counter model:ir.model.fields,help:fieldservice.field_fsm_team__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Aantal berichten die actie vereisen"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__message_has_error_counter model:ir.model.fields,help:fieldservice.field_fsm_order__message_has_error_counter model:ir.model.fields,help:fieldservice.field_fsm_team__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Aantal berichten met leveringsfout"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__calendar_id
+msgid "Office Hours"
+msgstr "Openingstijden"
+
+#. module: fieldservice
+#: model:ir.ui.menu,name:fieldservice.operations
+msgid "Operations"
+msgstr "Planning"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__display_name model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__order_id model:ir.model.fields.selection,name:fieldservice.selection__fsm_stage__stage_type__order model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form model:ir.model.fields,field_description:fieldservice_account.field_fsm_order__display_name
+msgid "Order"
+msgstr "Werkbon"
+
+#. module: fieldservice
+#: model:mail.message.subtype,name:fieldservice.mt_order_assigned
+msgid "Order Assigned"
+msgstr "Werkbon toegewezen"
+
+#. module: fieldservice
+#: model:mail.message.subtype,name:fieldservice.mt_order_cancelled
+msgid "Order Cancelled"
+msgstr "Werkbon geannuleerd"
+
+#. module: fieldservice
+#: model:mail.message.subtype,name:fieldservice.mt_order_completed
+msgid "Order Completed"
+msgstr "Werkbon voltooid"
+
+#. module: fieldservice
+#: model:mail.message.subtype,name:fieldservice.mt_order_confirmed
+msgid "Order Confirmed"
+msgstr "Werkbon bevestigd"
+
+#. module: fieldservice
+#: model:mail.message.subtype,name:fieldservice.mt_order_new
+msgid "Order Created"
+msgstr "Werkbon aangemaakt"
+
+#. module: fieldservice
+#: model:mail.message.subtype,name:fieldservice.mt_order_enroute
+msgid "Order En Route"
+msgstr "Monteur onderweg"
+
+#. module: fieldservice
+#: model:mail.message.subtype,name:fieldservice.mt_order_scheduled
+msgid "Order Scheduled"
+msgstr "Werkbon gepland"
+
+#. module: fieldservice
+#: model:mail.message.subtype,name:fieldservice.mt_order_started
+msgid "Order Started"
+msgstr "Werkbon gestart"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_form
+msgid "Order Team"
+msgstr "Team"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_template
+msgid "Order Templates"
+msgstr "Sjablonen"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_order_type model:ir.ui.menu,name:fieldservice.menu_fsm_order_type
+msgid "Order Types"
+msgstr "Soorten werkbonnen"
+
+#. module: fieldservice
+#: model:mail.message.subtype,description:fieldservice.mt_order_assigned
+msgid "Order assigned"
+msgstr "Werkbon toegewezen"
+
+#. module: fieldservice
+#: model:mail.message.subtype,description:fieldservice.mt_order_cancelled
+msgid "Order cancelled"
+msgstr "Werkbon geannuleerd"
+
+#. module: fieldservice
+#: model:mail.message.subtype,description:fieldservice.mt_order_completed
+msgid "Order completed"
+msgstr "Werkbon voltooid"
+
+#. module: fieldservice
+#: model:mail.message.subtype,description:fieldservice.mt_order_confirmed
+msgid "Order confirmed"
+msgstr "Werkbon bevestigd"
+
+#. module: fieldservice
+#: model:mail.message.subtype,description:fieldservice.mt_order_new
+msgid "Order created"
+msgstr "Werkbon aangemaakt"
+
+#. module: fieldservice
+#: model:mail.message.subtype,description:fieldservice.mt_order_enroute
+msgid "Order en route"
+msgstr "Monteur onderweg"
+
+#. module: fieldservice
+#: model:mail.message.subtype,description:fieldservice.mt_order_scheduled
+msgid "Order scheduled"
+msgstr "Werkbon gepland"
+
+#. module: fieldservice
+#: model:mail.message.subtype,description:fieldservice.mt_order_started
+msgid "Order started"
+msgstr "Werkbon gestart"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_dash_order model:ir.actions.act_window,name:fieldservice.action_fsm_operation_order model:ir.actions.act_window,name:fieldservice.action_fsm_report_order model:ir.actions.act_window,name:fieldservice.fsm_order_action_from_dashboard model:ir.model.fields,field_description:fieldservice.field_fsm_team__order_ids model:ir.ui.menu,name:fieldservice.menu_fsm_config_order model:ir.ui.menu,name:fieldservice.menu_fsm_dash_order model:ir.ui.menu,name:fieldservice.menu_fsm_report_order model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "Orders"
+msgstr "Werkbonnen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_team__order_count
+msgid "Orders Count"
+msgstr "Aantal werkbonnen"
+
+#. module: fieldservice
+#: model_terms:ir.actions.act_window,help:fieldservice.action_fsm_report_order
+msgid "Orders Reports."
+msgstr "Rapport werkbonnen."
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_team__order_need_assign_count
+msgid "Orders to Assign"
+msgstr "Werkbonnen zonder monteur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_team__order_need_schedule_count
+msgid "Orders to Schedule"
+msgstr "Werkbonnen zonder datum"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Others"
+msgstr "Overig"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__owned_by_id
+msgid "Owned By"
+msgstr "Eigendom van"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__owned_location_ids model:ir.model.fields,field_description:fieldservice.field_fsm_person__owned_location_ids model:ir.model.fields,field_description:fieldservice.field_res_partner__owned_location_ids model:ir.model.fields,field_description:fieldservice.field_res_users__owned_location_ids model_terms:ir.ui.view,arch_db:fieldservice.fsm_partner_fields
+msgid "Owned Locations"
+msgstr "Eigen locaties"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__owner_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_search_view
+msgid "Owner"
+msgstr "Klant"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__parent_id model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__parent_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__parent_id model:ir.model.fields,field_description:fieldservice.field_fsm_tag__parent_id
+msgid "Parent"
+msgstr "Hoort bij"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_category__parent_path model:ir.model.fields,field_description:fieldservice.field_fsm_location__parent_path
+msgid "Parent Path"
+msgstr "Bovenliggend pad"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_person__active_partner
+msgid "Partner is Active"
+msgstr "Contact is actief"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_person_calendar_filter__person_checked
+msgid "Person Checked"
+msgstr "Monteur aangevinkt"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__phone model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__phone model:ir.model.fields,field_description:fieldservice.field_fsm_person__phone
+msgid "Phone"
+msgstr "Telefoon"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Planning"
+msgstr "Planning"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Preferred Workers"
+msgstr "Voorkeursmonteurs"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Previous Stage"
+msgstr "Vorige fase"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__territory_manager_id model:ir.model.fields,field_description:fieldservice.field_res_territory__person_id
+msgid "Primary Assignment"
+msgstr "Vaste monteur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__contact_id
+msgid "Primary Contact"
+msgstr "Contactpersoon"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__service_location_id model:ir.model.fields,field_description:fieldservice.field_fsm_person__service_location_id model:ir.model.fields,field_description:fieldservice.field_res_partner__service_location_id model:ir.model.fields,field_description:fieldservice.field_res_users__service_location_id
+msgid "Primary Service Location"
+msgstr "Vaste locatie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__priority
+msgid "Priority"
+msgstr "Prioriteit"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_stage__legend_priority
+msgid "Priority Management Explanation"
+msgstr "Uitleg prioriteit"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_project model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Projects and Tasks"
+msgstr "Projecten en taken"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Purchase Field Services"
+msgstr "Buitendienst inkopen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_wizard__fsm_record_type
+msgid "Record Type"
+msgstr "Soort"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Refresh"
+msgstr "Vernieuwen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Refresh Localization"
+msgstr "Locatie vernieuwen"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_district__region_id model:ir.model.fields,field_description:base_territory.field_res_territory__region_id model_terms:ir.ui.view,arch_db:base_territory.res_region_form_view model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__region_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__region_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__region_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_search_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Region"
+msgstr "Regio"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_region__partner_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__region_manager_id
+msgid "Region Manager"
+msgstr "Regiomanager"
+
+#. module: base_territory
+#: model:ir.actions.act_window,name:base_territory.action_res_region model:ir.model.fields,field_description:base_territory.field_res_country__region_ids model:ir.ui.menu,name:base_territory.menu_res_region
+msgid "Regions"
+msgstr "Regio's"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__fsm_location_ids model:ir.model.fields,field_description:fieldservice.field_fsm_person__fsm_location_ids model:ir.model.fields,field_description:fieldservice.field_res_partner__fsm_location_ids model:ir.model.fields,field_description:fieldservice.field_res_users__fsm_location_ids
+msgid "Related FS Location"
+msgstr "Bijbehorende locatie"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__owner_id
+msgid "Related Owner"
+msgstr "Klant"
+
+#. module: fieldservice
+#: model:ir.ui.menu,name:fieldservice.reporting
+msgid "Reporting"
+msgstr "Rapportage"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Request Workers"
+msgstr "Gevraagde monteurs"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__require_signature model:ir.model.fields,field_description:fieldservice.field_fsm_stage__require_signature
+msgid "Require Signature"
+msgstr "Handtekening nodig"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Requirements"
+msgstr "Aanvraag"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__resolution model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Resolution"
+msgstr "Uitgevoerd werk"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.report_fsm_order_document
+msgid "Resolution Notes"
+msgstr "Uitgevoerd werk"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__activity_user_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__activity_user_id model:ir.model.fields,field_description:fieldservice.field_fsm_team__activity_user_id
+msgid "Responsible User"
+msgstr "Verantwoordelijke gebruiker"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Routes"
+msgstr "Routes"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form
+msgid "Schedule Details"
+msgstr "Planning"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__scheduled_duration
+msgid "Scheduled Duration"
+msgstr "Geplande duur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__scheduled_date_end
+msgid "Scheduled End"
+msgstr "Gepland einde"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__scheduled_date_start
+msgid "Scheduled Start (ETA)"
+msgstr "Geplande start"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_order__scheduled_duration
+msgid "Scheduled duration of the work in hours"
+msgstr "Geplande duur van het werk in uren"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_search_view
+msgid "Search FSM Location"
+msgstr "Locatie zoeken"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_search
+msgid "Search FSM Teams"
+msgstr "Team zoeken"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_search_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_stage_search_view
+msgid "Search FSM Workers"
+msgstr "Monteur zoeken"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_company__search_on_complete_name model:ir.model.fields,field_description:fieldservice.field_res_config_settings__search_on_complete_name model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Search Location By Hierarchy"
+msgstr "Locaties zoeken op volledige naam"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_person_search_view
+msgid "Search Location Worker"
+msgstr "Monteur van de locatie zoeken"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Search Locations based on their full hierarchy name"
+msgstr "Zoek locaties op hun volledige naam met bovenliggende locaties"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.partner_wizard_view
+msgid ""
+"Select whether you want to convert this record to a Field\n"
+"                    Service Worker or Location."
+msgstr "Maak van dit contact een monteur of een locatie."
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_sale
+msgid "Sell FSM orders"
+msgstr "Werkbonnen verkopen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Sell Field Service Orders"
+msgstr "Werkbonnen verkopen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Sell products that generate field service orders"
+msgstr "Verkoop producten die een werkbon aanmaken"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__sequence model:ir.model.fields,field_description:fieldservice.field_fsm_order__sequence model:ir.model.fields,field_description:fieldservice.field_fsm_stage__sequence model:ir.model.fields,field_description:fieldservice.field_fsm_team__sequence
+msgid "Sequence"
+msgstr "Volgorde"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_location model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Service Locations"
+msgstr "Locaties"
+
+#. module: fieldservice
+#: model:ir.actions.report,name:fieldservice.action_report_fsm_order
+msgid "Service Order"
+msgstr "Werkbon"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_graph_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_pivot_view model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Service Orders"
+msgstr "Werkbonnen"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_order__is_closed model:ir.model.fields,help:fieldservice.field_fsm_stage__is_closed
+msgid "Services in this stage are considered as closed."
+msgstr "Werkbonnen in deze fase zijn gesloten."
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_config model:ir.ui.menu,name:fieldservice.settings
+msgid "Settings"
+msgstr "Instellingen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_form model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_sign_wizard_view_form
+msgid "Sign"
+msgstr "Ondertekenen"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__signature model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__signature
+msgid "Signature"
+msgstr "Handtekening"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__signed_by model:ir.model.fields,field_description:fieldservice.field_fsm_order_sign_wizard__signed_by
+msgid "Signed By"
+msgstr "Getekend door"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__signed_on
+msgid "Signed On"
+msgstr "Getekend op"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__stage_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__stage_id model:ir.model.fields,field_description:fieldservice.field_fsm_model_mixin__stage_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__stage_id model:ir.model.fields,field_description:fieldservice.field_fsm_person__stage_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_list_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_stage_form_view
+msgid "Stage"
+msgstr "Fase"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__custom_color
+msgid "Stage Color"
+msgstr "Kleur van de fase"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_stage_form_view
+msgid "Stage Description and Tooltips"
+msgstr "Omschrijving en uitleg van de fase"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__stage_name
+msgid "Stage Name"
+msgstr "Naam van de fase"
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_stage model:ir.model.fields,field_description:fieldservice.field_fsm_team__stage_ids model:ir.ui.menu,name:fieldservice.menu_fsm_stage
+msgid "Stages"
+msgstr "Fasen"
+
+#. module: base_territory
+#: model:ir.model.fields.selection,name:base_territory.selection__res_territory__type__state model:ir.model.fields,field_description:fieldservice.field_fsm_location__state_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__state_name model:ir.model.fields,field_description:fieldservice.field_fsm_person__state_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "State"
+msgstr "Provincie"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__activity_state model:ir.model.fields,help:fieldservice.field_fsm_order__activity_state model:ir.model.fields,help:fieldservice.field_fsm_team__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Status gebaseerd op activiteiten\n"
+"Te laat: Datum is al gepasseerd\n"
+"Vandaag: Datum van activiteit is vandaag\n"
+"Gepland: Toekomstige activiteiten."
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__street model:ir.model.fields,field_description:fieldservice.field_fsm_order__street model:ir.model.fields,field_description:fieldservice.field_fsm_person__street
+msgid "Street"
+msgstr "Straat"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Street 2..."
+msgstr "Straat 2..."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Street..."
+msgstr "Straat..."
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__street2 model:ir.model.fields,field_description:fieldservice.field_fsm_order__street2 model:ir.model.fields,field_description:fieldservice.field_fsm_person__street2
+msgid "Street2"
+msgstr "Straat 2"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__sublocation_count
+msgid "Sub Locations"
+msgstr "Onderliggende locaties"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Sub-Locations"
+msgstr "Onderliggende locaties"
+
+#. module: fieldservice
+#: model:ir.model.constraint,message:fieldservice.constraint_fsm_tag_name_uniq
+msgid "Tag name already exists!"
+msgstr "Er is al een label met deze naam."
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_fsm_tag model:ir.model.fields,field_description:fieldservice.field_fsm_location__category_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__tag_ids model:ir.model.fields,field_description:fieldservice.field_fsm_person__category_id model:ir.ui.menu,name:fieldservice.menu_fsm_tag
+msgid "Tags"
+msgstr "Labels"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__team_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__team_id model:ir.model.fields,field_description:fieldservice.field_fsm_person__team_id model:ir.model.fields,field_description:fieldservice.field_fsm_template__team_id
+msgid "Team"
+msgstr "Team"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_form
+msgid "Team Name"
+msgstr "Naam van het team"
+
+#. module: fieldservice
+#: model:ir.model.constraint,message:fieldservice.constraint_fsm_team_name_uniq
+msgid "Team name already exists!"
+msgstr "Er is al een team met deze naam."
+
+#. module: fieldservice
+#: model:ir.actions.act_window,name:fieldservice.action_team_dashboard model:ir.actions.act_window,name:fieldservice.action_team_settings model:ir.model.fields,field_description:fieldservice.field_fsm_stage__team_ids model:ir.ui.menu,name:fieldservice.menu_fsm_dash_team model:ir.ui.menu,name:fieldservice.menu_fsm_team
+msgid "Teams"
+msgstr "Teams"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__template_id
+msgid "Template"
+msgstr "Sjabloon"
+
+#. module: fieldservice
+#: model:ir.ui.menu,name:fieldservice.menu_fsm_template
+msgid "Templates"
+msgstr "Sjablonen"
+
+#. module: base_territory
+#: model:ir.actions.act_window,name:base_territory.action_res_territory model:ir.ui.menu,name:base_territory.menu_res_territory model:ir.model.fields,field_description:fieldservice.field_fsm_person__territory_ids model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "Territories"
+msgstr "Gebieden"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_country__territory_id model_terms:ir.ui.view,arch_db:base_territory.res_territory_form_view model:ir.model.fields,field_description:fieldservice.field_fsm_equipment__territory_id model:ir.model.fields,field_description:fieldservice.field_fsm_location__territory_id model:ir.model.fields,field_description:fieldservice.field_fsm_order__territory_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_search_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Territory"
+msgstr "Gebied"
+
+#. module: fieldservice
+#: model:ir.model.constraint,message:fieldservice.constraint_fsm_location_person_location_person_uniq
+msgid "The worker is already linked to this location."
+msgstr "Deze monteur is al gekoppeld aan deze locatie."
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_stage__fold
+msgid "This stage is folded in the kanban view when there are no record in that stage to display."
+msgstr "Deze fase is ingeklapt op het bord als er geen werkbonnen in staan."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "To Assign"
+msgstr "Toewijzen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "To Do"
+msgstr "Te doen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.view_team_kanban
+msgid "To Schedule"
+msgstr "Te plannen"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Today Orders"
+msgstr "Werkbonnen van vandaag"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_territory__type model:ir.model.fields,field_description:fieldservice.field_fsm_order__type model:ir.model.fields,field_description:fieldservice.field_fsm_stage__stage_type model:ir.model.fields,field_description:fieldservice.field_fsm_template__type_id model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_type_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_stage_search_view
+msgid "Type"
+msgstr "Soort"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_equipment__activity_exception_decoration model:ir.model.fields,help:fieldservice.field_fsm_order__activity_exception_decoration model:ir.model.fields,help:fieldservice.field_fsm_team__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type van de geregistreerde uitzonderingsactiviteit."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Unassigned"
+msgstr "Zonder monteur"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_order_search_view
+msgid "Unscheduled"
+msgstr "Zonder datum"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view
+msgid "Updated on:"
+msgstr "Bijgewerkt op:"
+
+#. module: fieldservice
+#: model:ir.model.fields.selection,name:fieldservice.selection__fsm_order__priority__3
+msgid "Urgent"
+msgstr "Dringend"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_location_builder
+msgid "Use FSM Location Builder"
+msgstr "Locaties in één keer aanmaken"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_geoengine
+msgid "Use GeoEngine"
+msgstr "GeoEngine gebruiken"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Use GeoEngine with OpenStreetMap"
+msgstr "GeoEngine met OpenStreetMap"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_order__custom_color model:ir.model.fields,help:fieldservice.field_fsm_stage__custom_color
+msgid "Use Hex Code only Ex:-#FFFFFF"
+msgstr "Alleen een hexcode, zoals #FFFFFF"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_res_config_settings__module_fieldservice_stock
+msgid "Use Odoo Logistics"
+msgstr "Logistiek van Odoo gebruiken"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_stage__is_default
+msgid "Used a default stage"
+msgstr "Wordt gebruikt als standaardfase"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_stage__sequence
+msgid "Used to order stages. Lower is better."
+msgstr "Volgorde van de fasen, laagste eerst."
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_team__sequence
+msgid "Used to sort teams. Lower is better."
+msgstr "Volgorde van de teams, laagste eerst."
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_user
+msgid "User"
+msgstr "Gebruiker"
+
+#. module: fieldservice
+#: model:res.groups,name:fieldservice.group_fsm_user_own
+msgid "User (only own documents)"
+msgstr "Gebruiker (alleen eigen werkbonnen)"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Vehicles"
+msgstr "Bussen"
+
+#. module: fieldservice
+#: model:ir.model.fields,help:fieldservice.field_fsm_order__require_signature model:ir.model.fields,help:fieldservice.field_fsm_stage__require_signature
+msgid "Whether to ask for a Customer Signature when the order is in this stage."
+msgstr "Of de klant moet tekenen als de werkbon in deze fase is."
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location_person__person_id model:ir.model.fields.selection,name:fieldservice.selection__fsm_stage__stage_type__worker model:ir.model.fields.selection,name:fieldservice.selection__fsm_wizard__fsm_record_type__person model_terms:ir.ui.view,arch_db:fieldservice.fsm_equipment_search_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_person_search_view
+msgid "Worker"
+msgstr "Monteur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_order__person_phone
+msgid "Worker Phone"
+msgstr "Telefoon van de monteur"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_location__person_ids model:ir.ui.menu,name:fieldservice.menu_fsm_config_person model:ir.ui.menu,name:fieldservice.menu_fsm_person model_terms:ir.ui.view,arch_db:fieldservice.res_config_settings_view_form
+msgid "Workers"
+msgstr "Monteurs"
+
+#. module: fieldservice
+#: model:ir.model.fields,field_description:fieldservice.field_fsm_person__calendar_id
+msgid "Working Schedule"
+msgstr "Werkrooster"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_stage_form_view
+msgid "You can add a description to help your coworkers understand the meaning and purpose of the stage."
+msgstr "Leg hier voor collega's uit waar de fase voor is."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "You can archive the contact from the partner form."
+msgstr "Archiveer het contact op het contactformulier."
+
+#. module: fieldservice
+#: model:ir.model.constraint,message:fieldservice.constraint_fsm_person_calendar_filter_user_id_fsm_person_id_unique
+msgid "You cannot have the same worker twice."
+msgstr "Dezelfde monteur kan er niet twee keer op."
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_location_form_view model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "ZIP"
+msgstr "Postcode"
+
+#. module: base_territory
+#: model:ir.model.fields,field_description:base_territory.field_res_territory__zip_codes
+msgid "ZIP Codes"
+msgstr "Postcodes"
+
+#. module: base_territory
+#: model:ir.model.fields.selection,name:base_territory.selection__res_territory__type__zip model:ir.model.fields,field_description:fieldservice.field_fsm_location__zip model:ir.model.fields,field_description:fieldservice.field_fsm_order__zip model:ir.model.fields,field_description:fieldservice.field_fsm_person__zip
+msgid "Zip"
+msgstr "Postcode"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_tag_form_view
+msgid "tag"
+msgstr "label"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_template_form_view
+msgid "template"
+msgstr "sjabloon"
+
+#. module: fieldservice
+#: model_terms:ir.ui.view,arch_db:fieldservice.fsm_person_form
+msgid "x"
+msgstr "x"

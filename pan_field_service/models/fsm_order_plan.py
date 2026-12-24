@@ -7,6 +7,7 @@ from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.tools import format_date, format_datetime
 
+from . import languages
 from .fsm_order import STAGE_NEW, STAGE_SCHEDULED
 
 SCHEDULE = {"scheduled_date_start", "scheduled_date_end", "scheduled_duration"}
@@ -97,14 +98,16 @@ class FSMOrder(models.Model):
         for order in self.filtered(lambda o: not o.is_closed):
             new = order._pan_workers() - before.get(order, self.env["res.partner"])
             for user in new.user_ids.filtered(lambda u: not u.share) - self.env.user:
-                body = self.env._(
+                lang = languages.reads(self.env, user.partner_id, order.company_id)
+                reader = order.with_context(lang=lang)
+                body = reader.env._(
                     "You have been assigned to work order %s.", order.display_name
                 )
-                order.message_notify(
+                reader.message_notify(
                     partner_ids=user.partner_id.ids,
-                    subject=self.env._("Work order %s", order.display_name),
+                    subject=reader.env._("Work order %s", order.display_name),
                     body=Markup("<p>%s</p><p>%s</p>")
-                    % (body, ", ".join(order._pan_when_and_where(user))),
+                    % (body, ", ".join(reader._pan_when_and_where(user))),
                     email_layout_xmlid="mail.mail_notification_layout",
                 )
 

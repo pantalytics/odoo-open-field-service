@@ -136,6 +136,11 @@ Added here:
   an order at that contact's address. OCA needs a service location for it;
   it is made the first time, and the contact stays what it was. An order has
   a Subject next to its number.
+- **Dutch.** All words of this app, and those of OCA's `fieldservice`,
+  `fieldservice_account` and `base_territory`, which have no Dutch of their own. The
+  report, the mail with it and the invoice line of the hours are in the language of the
+  customer, or else that of the company. A technician gets a message in their own
+  language. A stage or team you named yourself keeps its name when the Dutch comes in.
 - **A seam for a helpdesk.** When `helpdesk.ticket` exists (OCA
   `helpdesk_mgmt`, which Helpdesk Pro builds on), a ticket gets the action
   Create work order: an order at the customer's service location with the
@@ -190,6 +195,8 @@ notes before you invoice.
 | `pan_field_service/models/account_move_line.py` | Credit notes belong to the order too; what counts as hours |
 | `pan_field_service/models/fsm_order_finish.py` | Finish and the report mail |
 | `pan_field_service/models/fsm_person.py` | The User of a worker |
+| `pan_field_service/i18n/`, `i18n_extra/`, `own_texts.py`, `hooks.py` | Our Dutch, that for OCA's screens, and keeping the names somebody gave |
+| `pan_field_service/models/languages.py`, `oca_words.py` | Which language a reader gets, and what OCA's code says in Dutch |
 | `pan_field_service/models/fsm_stage.py` | The stages and the team, set up once at install |
 | `pan_field_service/models/fsm_order_helpdesk.py` | The helpdesk seam |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
@@ -237,10 +244,12 @@ What Odoo Enterprise's Field Service has and this does not:
 - Working without a connection.
 - A text message to the customer when the technician is on the way.
 - A signature asked by mail when nobody is home.
-- Other languages than English. Dates on the report are in the customer's.
+- Other languages than English and Dutch.
 
 ## Known in OCA fieldservice
 
+- A few errors in its code stay English in Dutch: two stages with one sequence, a wrong
+  colour code, a location in itself, and converting a contact twice.
 - It takes anybody's day off for a holiday and refuses the plan. Here only a
   holiday of the working schedule of who does the work is refused, also when it
   covers a part of the plan, and Settings, Field Service, Allow FSM

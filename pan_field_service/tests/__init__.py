@@ -1,5 +1,6 @@
 from . import test_billed_once
 from . import test_companies
+from . import test_dutch
 from . import test_edges
 from . import test_finish
 from . import test_guards
