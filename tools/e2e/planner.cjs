@@ -167,6 +167,21 @@ L.run([
         const [m] = await admin.rpc("mail.message", "search_read", [[["model", "=", "helpdesk.ticket"], ["res_id", "=", t], ["body", "ilike", "Work order"]], ["body"]]);
         ok(o && o.description.includes("Water") && m.body.includes(`data-oe-id="${o.id}"`) , m?.body);
     }],
+    ["P17", "one ticket in two tabs: one order, and a second on purpose", async (ok) => {
+        const [t] = await admin.rpc("helpdesk.ticket", "create", [[{ name: `Tabs ${L.RUN}`, partner_id: s.customer }]]);
+        const press = async (page) => {
+            await page.click("button[name=pan_action_create_work_order]");
+            await page.waitForSelector("div[name=pan_ticket_id]");
+        };
+        const count = () => admin.rpc("fsm.order", "search_count", [[["pan_title", "=", `Tabs ${L.RUN}`]]]);
+        const other = await L.login("admin");
+        for (const page of [admin, other]) await page.open(`action-helpdesk_mgmt.helpdesk_ticket_action/${t}`);
+        await Promise.all([press(admin), press(other)]);
+        ok((await count()) === 1 && admin.url() === other.url(), "together");
+        await admin.open(`action-helpdesk_mgmt.helpdesk_ticket_action/${t}`);
+        await press(admin);
+        ok((await count()) === 2, "on purpose");
+    }],
     ["P11", "a technician who was archived keeps the order readable", async (ok) => {
         const [w] = await admin.rpc("fsm.person", "create", [[{ name: `Gone ${L.RUN}` }]]);
         const id = await s.order({ pan_title: `Orphan ${L.RUN}`, person_id: w });

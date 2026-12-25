@@ -3,7 +3,7 @@
 {
     "name": "Field Service Pro: Helpdesk",
     "summary": "Work orders from a ticket, and the ticket on the work order",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Services/Field Service",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-field-service",

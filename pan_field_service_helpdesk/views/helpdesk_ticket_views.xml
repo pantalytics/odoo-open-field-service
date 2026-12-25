@@ -10,6 +10,7 @@
                     name="pan_action_create_work_order"
                     type="object"
                     string="Create work order"
+                    context="{'pan_work_order_count': pan_work_order_count}"
                     groups="fieldservice.group_fsm_dispatcher"
                     invisible="closed"
                 />
