@@ -35,6 +35,11 @@ class IrAttachment(models.Model):
             attachments._pan_note_files(attachments._pan_check_signed_files())
         return super()._delete_and_notify(message)
 
+    @api.model
+    def _pan_signed_models(self):
+        """What hangs on an order, by its ``order_id``, and is signed with it."""
+        return {"pan.fsm.photo", "pan.fsm.material"}
+
     def _pan_check_signed_files(self):
         """Refuse, or return the orders whose files the office changes."""
         orders = self.env["fsm.order"]
@@ -49,7 +54,7 @@ class IrAttachment(models.Model):
                 orders |= orders.browse(res_id)
             elif model == "fsm.order":
                 loose.append(attachment.id)
-            elif model in ("pan.fsm.photo", "pan.fsm.material"):
+            elif model in self._pan_signed_models():
                 record = self.env[model].sudo().browse(res_id).exists()
                 orders |= record.order_id.with_env(self.env)
         if loose:

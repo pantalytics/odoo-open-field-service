@@ -44,6 +44,8 @@ class FSMOrder(models.Model):
             # Notes and materials saved together with the signature are under it.
             super().write({name: vals[name] for name in vals if name not in last})
             vals = {name: vals[name] for name in vals if name in last}
+        if vals.get("signature"):
+            self._pan_check_filled_in()
         if "signature" in vals and not vals["signature"]:
             self._pan_note_signature_removed()
             vals = {**vals, "signed_by": False}
@@ -55,6 +57,15 @@ class FSMOrder(models.Model):
                 [(name, old[name], new.get(name, "")) for name in old]
             )
         return res
+
+    @api.model
+    def _pan_signed_fields(self):
+        """What a signature covers. Another module adds what it puts on the report."""
+        return SIGNED
+
+    def _pan_check_filled_in(self):
+        """For another module: what has to be there before the customer signs, and
+        before Finish."""
 
     def _pan_is_signed(self):
         """By the moment as well: the picture alone could get lost."""
@@ -83,6 +94,7 @@ class FSMOrder(models.Model):
         self.check_access("write")
         self._pan_check_open()
         self._pan_check_not_signed_off()
+        self._pan_check_filled_in()
         clocks = self.sudo().pan_clock_ids
         own = clocks.filtered(lambda c: c.user_id == self.env.user)
         if own and own._pan_is_forgotten():
@@ -141,7 +153,7 @@ class FSMOrder(models.Model):
                 order.with_env(self.env)._pan_check_not_signed_off()
             elif not removed and (
                 vals.get("signature")
-                or SIGNED & set(vals)
+                or self._pan_signed_fields() & set(vals)
                 # Signed first, and the name typed after it.
                 or (
                     order.signed_by

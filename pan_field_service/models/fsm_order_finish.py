@@ -96,6 +96,7 @@ class FSMOrder(models.Model):
     def pan_action_finish_unsigned(self):
         """Nobody home, or a customer who does not sign: say why."""
         self._pan_check_open()
+        self._pan_check_filled_in()
         return self._pan_open_finish(self.env._("Finish"), finish=True, unsigned=True)
 
     def _pan_finish_unsigned(self, reason):
@@ -115,6 +116,7 @@ class FSMOrder(models.Model):
     def _pan_finish(self):
         self.ensure_one()
         self.check_access("write")
+        self._pan_check_filled_in()
         order = self.sudo()  # still the user's name on it
         if order.signature and not order.signed_on:
             order.signed_on = fields.Datetime.now()
