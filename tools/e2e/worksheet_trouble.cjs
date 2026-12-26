@@ -192,6 +192,17 @@ L.run([
         const said = await notice(tess, "Not saved");
         ok(said.includes("Remarks: All fine") && !(await kept(tess, id)).length, said);
         ok((await answers(id)).Remarks === "Gas smell", "signed stays signed");
+        // With the order open.
+        const other = await fresh({ person_ids: [[4, s.otto]] });
+        await put(otto, other, "Valve closed", { value_check: "yes" });
+        await put(otto, other, "Pressure", { value_number: 2 });
+        await tess.reload();
+        await boxOf(tess).fill("Too late");
+        await otto.rpc("fsm.order", "write", [[other], { signature: L.PNG.toString("base64"), signed_by: "Ada" }]);
+        await tapSave(tess);
+        ok((await notice(tess, "Not saved")).includes("Remarks: Too late"), "named");
+        await tess.locator(".modal button.btn-primary").first().tap();
+        ok(await until(async () => !(await boxOf(tess).count()) && (await tess.locator("button[name=pan_action_sign]:visible").count()) === 0), "and the signed order is on the screen");
     }],
     ["X08", "a signature without a name", async (ok) => {
         await fresh();
@@ -473,6 +484,7 @@ L.run([
         await admin.open(`action-fieldservice.action_fsm_operation_order/${id}`);
         await admin.getByRole("tab", { name: "Worksheets" }).click();
         ok(await admin.locator(".o_pan_why_readonly:visible").count(), "the office reads why");
+        await admin.waitForTimeout(500);
         await shot(admin, "desktop-worksheet-signed");
     }],
     ["X15", "no error in the browser", async (ok) => {

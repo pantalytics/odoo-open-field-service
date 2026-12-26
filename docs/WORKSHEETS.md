@@ -30,7 +30,7 @@ The report as PDF:
 
 - **A copy, not a link.** A worksheet copies its questions, in every language, the moment
   it is put on an order. Another template later changes nothing that was filled in or
-  signed. A technician and the office change answers, never questions: only the server
+  signed: see Other questions. A technician and the office change answers, never questions: only the server
   writes those.
 - **Default per order type.** OCA's Type has Worksheets. An order gets those of its type;
   with another type the ones nobody touched are swapped. OCA's order templates set the
@@ -40,12 +40,16 @@ The report as PDF:
   they are open and nobody started or signed. That goes for a template that gets its first
   question or comes out of the archive as well. Who does it reads how many orders. A
   template that is taken off a type stays on the orders that have it.
+- **Other questions** in a template go to the worksheets where nobody did anything yet, on
+  orders nobody started or signed. Where work was done the old questions stay. Who changes
+  the template reads how many orders of each.
 - **A technician does not change the type**: required questions would go with it.
 - **Yes or no** is two buttons, and No is an answer. A checkbox cannot tell "no" from
   "not looked at", and required would mean "yes".
 - **Zero is an answer.** A number has `number_filled` next to it. Both a point and a comma
   are the decimal separator: the keyboard of a phone has one of them, not always that of
-  the language. So 1,234 is one and a bit, never a thousand.
+  the language. 1.500 in Dutch, or 1,500 in English, can be both: it is refused with "is this
+  1,5 or 1500?" until they type one of those.
 - **Out of range is allowed**, and marked while typing, in the office and on the report. A
   bad measurement is what the visit was for.
 - **A wrong number** ("1.8.5") stores nothing. It stays in the field in red and Save says
@@ -56,11 +60,13 @@ The report as PDF:
   marked, and the first one comes on the screen. Sign does not
   read the order again there when no clock ran: that took away a name typed meanwhile. The office's
   Complete is not stopped: it is how an order is closed that nobody can finish.
-- **One photo per question.** Two photos are two questions; photos in a row in the template
+- **The name** next to the customer's signature can be typed after it, as long as none was
+  saved. Then it stays, like the signature.
+- **One photo per question**, and Replace Photo says so. Two photos are two questions; photos in a row in the template
   are next to each other on the report, three wide. Other photos stay under Photos.
 - **A photo is a JPEG or a PNG.** The phone makes every photo a JPEG of 1920 at most, and
   the server does so with what comes in another way: wkhtmltopdf draws no WebP. A file that
-  is no photo changes nothing. Photos on the order go the same way.
+  is no photo, an SVG or half a photo changes nothing, over RPC too. The bin asks first. Photos on the order go the same way.
 - **Preview** next to Sign opens the report as it is, for the customer to read.
 - **A signature on a worksheet** is a picture, a name and the moment the server saw it. Without
   a name it counts as not answered, also when it is not required. To
@@ -78,18 +84,25 @@ The report as PDF:
 - **Two people**: a save holds only the answers that changed, each with the version it
   started from. Nobody writes over what somebody else filled in without having read it: that
   one answer is not saved, the rest is, and the person sees who changed it, with their own
-  text and Use mine. Replacing an answer of another person leaves a note with the old and
+  text, Use mine and Keep this one. Sign and Finish wait for that choice. Replacing an answer of another person leaves a note with the old and
   the new value, also before Done. Over RPC a version is not required.
 - **At one moment** signing and saving wait for each other: every save writes the
   row of the order, and Odoo does the second one again.
+- **Signed meanwhile** by somebody else: the save is refused, the signed order comes on the
+  screen, and what was filled in is named. With other things typed, such as the notes, the
+  screen stays as it was, to copy them.
+- **Closed is the office's.** On a Done or cancelled order a technician changes no answer.
 - **A worksheet that was removed** while somebody had it open does not stop their save: they
   read which answers were not saved. Removing one with answers leaves a note with them.
 - **Without a connection** the answers wait on the screen, and are saved when it is back. What
   is not saved yet is also in the browser (`localStorage`), per order and user, until a save
   succeeds: after a reload it is put back, and the person reads that. Not over a newer answer
   of somebody else and not on what was signed. Photos and signatures are not kept there: the
-  person reads which one to make again. After 30 days it is deleted. So the text of
-  answers can be on a phone that is not signed in; it is not encrypted.
+  person reads which one to make again.
+- **That text is not encrypted**, and is on the phone also when nobody is logged in. It is
+  per database, user and order. It goes when it is saved. When Odoo opens, what the server
+  has goes too, what is older than 7 days, and everything of another user of the same
+  database: on a shared phone, text that somebody else never saved is lost then.
 - **Who**: templates are made by the Field Service manager, as OCA's other configuration.
   A technician has the worksheets of their own orders, may add one, and may remove only
   what they added (`of_office` is not set). Portal, public and a plain employee read nothing.
@@ -147,6 +160,7 @@ As superuser with `pan_worksheet_import=IMPORT` in the context, `IMPORT` from
   `signature_on`, also on an order that is signed and done;
 - without `answer_ids` it copies the template, as always;
 - Sign and Finish do not ask for required answers;
+- a template that is put on a type, or gets other questions, changes no order;
 - no notes, and no moment at which an answer was filled in.
 
 `IMPORT` is an object, so a context that comes in over RPC cannot hold it. For anybody who
@@ -163,6 +177,7 @@ have an id.
 | `models/fsm_order.py` | Worksheets of the type, required before signing, waiting for who signs |
 | `static/src/worksheet_answers.js`, `worksheet_answer.js` | The screen, one field on the order |
 | `static/src/worksheet_keeper.js`, `unsaved.js` | What is not saved yet, on the screen and in the browser |
+| `static/src/messages.js`, `reading.js` | What it says, and what a typed number means |
 | `report/work_order_report.xml` | On the customer's report |
 
 `pan_field_service` has hooks for this and does nothing with them itself:

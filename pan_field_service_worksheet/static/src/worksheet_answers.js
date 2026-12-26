@@ -1,6 +1,6 @@
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { rpcBus } from "@web/core/network/rpc";
+import { RPCError, rpcBus } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
@@ -12,6 +12,7 @@ import {
     Component,
     onMounted,
     onWillUnmount,
+    status,
     useEffect,
     useExternalListener,
     useState,
@@ -43,7 +44,13 @@ export class WorksheetAnswersField extends Component {
                 detail.proms.push(this.beforeFinal());
             }
         });
-        useBus(rpcBus, "RPC:RESPONSE", ({ detail }) => keeper.onResponse(detail.error));
+        useBus(rpcBus, "RPC:RESPONSE", ({ detail }) => {
+            keeper.onResponse(detail.error);
+            const { model: name, method } = detail.data.params || {};
+            if (detail.error instanceof RPCError && method === "web_save" && name === "fsm.order") {
+                this.readSigned();
+            }
+        });
         useExternalListener(window, "online", () => keeper.lost && keeper.retry(0));
         useSetupAction({
             beforeLeave: () => this.beforeLeave(),
@@ -97,6 +104,23 @@ export class WorksheetAnswersField extends Component {
             return await keeper.checking;
         } finally {
             keeper.isLeaving = false;
+        }
+    }
+
+    /** Refused, because somebody let the customer sign meanwhile: show that. What was filled
+     *  in is named. Anything else they typed stays on the screen, to copy. */
+    async readSigned() {
+        const { record, name } = this.props;
+        const { resId, resModel } = record;
+        if (record.data.pan_signed || !resId) {
+            return;
+        }
+        const [now] = await this.orm.silent.read(resModel, [resId], ["pan_signed"]);
+        const changes = Object.keys(await record.getChanges());
+        const isOurs = changes.every((change) => [name, "pan_worksheet_seen"].includes(change));
+        if (now?.pan_signed && isOurs && status(this) !== "destroyed" && record.resId === resId) {
+            this.keeper.orderId = false;
+            await this.keeper.open(false);
         }
     }
 

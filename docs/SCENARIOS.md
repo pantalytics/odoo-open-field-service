@@ -2,7 +2,7 @@
 
 What people do with Field Service, what should happen, and what checks it.
 `unit` is a test in `pan_field_service/tests/` or that of another module here (the name
-after it), `browser` a scenario in `tools/e2e/` (E engineer, P planner, W worksheets, L load; one command:
+after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P planner, W and X worksheets, L load; one command:
 `tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
 
 ## Planning (planner at a desk)
@@ -220,6 +220,24 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, P planner, W worksh
 | 237 | planner | Copies an order and gives the copy another type | The worksheets of the new type, and the ones that were added by hand | unit test_a_copy_with_another_type |
 | 238 | customer | Gets a report with pages of text in one answer, or a word without spaces | No line is cut, and it wraps | unit test_a_long_text_and_a_long_word; the PDF by hand |
 | 239 | planner | Gives 500 orders another type | The worksheets go in one step: 0.7 s | by hand |
+| 240 | customer | Signs, and the name is typed after the signature was saved | It is saved, with Save and with Finish; from then on it stays | browser S01, S02, unit test_the_name_after_the_signature |
+| 241 | customer | Signs while the connection goes | The signature stays on the screen and is saved when the connection is back; closing the page asks first | browser S03, S05, unit test_signing_asks_the_server_nothing |
+| 242 | technician | Presses Save, Sign or Finish without a connection, more than once | Each time a short message, not over Save | browser S04 |
+| 243 | technician | Presses Sign or Finish with a choice between two answers open | The question comes on the screen; after the choice both go on | browser X04, X17 |
+| 244 | technician | Types 1.500 in Dutch, or 1,500 in English | Asked which one it is; 1.5 and 1,5 are one and a half | browser X18 |
+| 245 | technician | Taps the bin at a photo | Asked first; the other button is Replace Photo | browser X19 |
+| 246 | technician | Leaves unsaved text on a shared phone | Gone when somebody else logs in, and after 7 days | browser X20 |
+| 247 | technician | Closes the page while it is saving | What was saved is not kept on the phone, the rest is | browser X22 |
+| 248 | technician | Goes to another screen while the phone reads a photo | Told to make it again, no error | browser X23 |
+| 249 | technician | Saves an order that a colleague let the customer sign | Refused; the signed order is on the screen and what was filled in is named | browser X07 |
+| 250 | manager | Changes the questions of a template | Orders where nobody did anything get them; the manager reads how many, and how many keep the old ones | unit test_other_questions_go_to_planned_orders, test_a_question_in_another_language |
+| 251 | manager | Gives a question the same option twice | Refused | unit test_what_a_question_needs |
+| 252 | office user | Imports templates after the orders | No order gets an empty worksheet or other questions | unit test_the_templates_after_the_orders |
+| 253 | technician | Sends an SVG, a web page or half a photo over RPC | Refused, the photo stays | unit test_what_does_not_fit_the_question |
+| 254 | planner | Replaces the photo of an answer on a Done order as a file | Refused; through the answer it is noted, and on the report | unit test_a_photo_past_the_answer |
+| 255 | technician | Changes an answer on a cancelled order | Refused; the office can | unit test_a_cancelled_order |
+| 256 | technician | Reads a question of one long word, or a long unit | It wraps; the office reads why a signed worksheet cannot be changed | browser X21 |
+| 257 | manager | Puts a template of 20 questions on a type with 500 open orders, and changes a question | 4 s, and 2 s | by hand in the shell |
 | 213 | technician | Fills in on a real iPhone or Android phone | As in the browser | ✗ Chromium with the size and touch of a phone only |
 
 ## Materials and stock
