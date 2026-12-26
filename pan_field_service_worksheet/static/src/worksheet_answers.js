@@ -1,11 +1,24 @@
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
+import { rpcBus } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
+import { useSetupAction } from "@web/search/action_hook";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { WorksheetAnswer } from "./worksheet_answer";
+import { keeperOf } from "./worksheet_keeper";
 
-import { Component, toRaw, useState } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onWillUnmount,
+    useEffect,
+    useExternalListener,
+    useState,
+} from "@odoo/owl";
+
+// The server asks for the answers at these.
+const FINAL = ["pan_action_sign", "pan_action_finish", "pan_action_finish_unsigned"];
 
 /** Every answer of a work order under each other, to fill in without a dialog. */
 export class WorksheetAnswersField extends Component {
@@ -16,22 +29,73 @@ export class WorksheetAnswersField extends Component {
     setup() {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
-        // Filled in while a save was on its way: what comes back from the server takes
-        // the place of the records, so these wait for it.
-        this.waiting = useState({});
-        this.invalid = new Set();
-        const { bus } = this.props.record.model;
-        useBus(bus, "NEED_LOCAL_CHANGES", ({ detail }) => detail.proms.push(this.settle()));
-        useBus(bus, "WILL_SAVE_URGENTLY", () => this.apply());
+        const { model } = this.props.record;
+        const notification = useService("notification");
+        const keeper = keeperOf(model, { orm: this.orm, notification });
+        this.keeper = keeper;
+        this.waiting = useState(keeper.waiting);
+        this.state = useState(keeper.state);
+
+        useBus(model.bus, "NEED_LOCAL_CHANGES", ({ detail }) => detail.proms.push(keeper.settle()));
+        useBus(model.bus, "WILL_SAVE_URGENTLY", () => keeper.applyNow());
+        useBus(model.bus, "PAN_BEFORE_BUTTON", ({ detail }) => {
+            if (FINAL.includes(detail.name)) {
+                detail.proms.push(this.beforeFinal());
+            }
+        });
+        useBus(rpcBus, "RPC:RESPONSE", ({ detail }) => keeper.onResponse(detail.error));
+        useExternalListener(window, "online", () => keeper.lost && keeper.retry(0));
+        useSetupAction({
+            beforeLeave: () => this.beforeLeave(),
+            beforeUnload: (ev) => {
+                const { wouldBeLost } = keeper;
+                keeper.isClosing = true;
+                if (wouldBeLost) {
+                    ev.preventDefault();
+                    ev.returnValue = "Unsaved changes";
+                }
+                // Only when it stays.
+                setTimeout(() => {
+                    keeper.isClosing = false;
+                    wouldBeLost && keeper.again();
+                }, 500);
+            },
+        });
+        // Another order with the pager, and Discard.
+        useEffect(
+            () => {
+                keeper.open(this.props.readonly);
+            },
+            () => [this.props.record.resId, this.props.record.dirty]
+        );
+        onMounted(() => keeper.lost && keeper.retry());
+        onWillUnmount(() => keeper.stop());
     }
 
-    get answers() {
-        return this.props.record.data[this.props.name].records;
+    async beforeFinal() {
+        return (await this.keeper.checking) && (this.props.readonly || this.keeper.mayGoOn());
+    }
+
+    /** The form saves; this waits for what became of the answers. */
+    async beforeLeave() {
+        const { keeper } = this;
+        if (!Object.keys(keeper.entries).length && !this.props.record.dirty) {
+            return true;
+        }
+        keeper.isLeaving = true;
+        try {
+            await this.props.record.isDirty();
+            await new Promise((resolve) => setTimeout(resolve));
+            await this.props.record.model.mutex.getUnlockedDef();
+            return await keeper.checking;
+        } finally {
+            keeper.isLeaving = false;
+        }
     }
 
     get worksheets() {
         const worksheets = new Map();
-        for (const answer of this.answers) {
+        for (const answer of this.props.record.data[this.props.name].records) {
             const { id, display_name: name } = answer.data.worksheet_id;
             if (!worksheets.has(id)) {
                 const mayRemove = !this.props.readonly && answer.data.may_remove;
@@ -41,7 +105,7 @@ export class WorksheetAnswersField extends Component {
             worksheet.answers.push(answer);
             if (answer.data.question_type !== "heading") {
                 worksheet.asked++;
-                worksheet.done += this.isAnswered(answer) ? 1 : 0;
+                worksheet.done += this.keeper.isAnswered(this.values(answer)) ? 1 : 0;
             }
         }
         return [...worksheets.values()];
@@ -51,54 +115,9 @@ export class WorksheetAnswersField extends Component {
         return { ...answer.data, ...this.waiting[answer.resId] };
     }
 
-    isAnswered(answer) {
-        const values = this.values(answer);
-        return {
-            check: () => values.value_check,
-            text: () => (values.value_text || "").trim(),
-            long_text: () => (values.value_text || "").trim(),
-            number: () => values.number_filled,
-            date: () => values.value_date,
-            choice: () => values.choice_id,
-            photo: () => values.photo,
-            signature: () => values.signature && values.signature_name,
-        }[values.question_type]();
-    }
-
-    async update(id, changes) {
-        this.waiting[id] = { ...this.waiting[id], ...changes };
-        await this.settle();
-    }
-
-    async settle() {
-        await this.props.record.model.mutex.getUnlockedDef();
-        await this.apply();
-    }
-
-    find(id) {
-        return this.answers.find((answer) => answer.resId === Number(id));
-    }
-
-    async apply() {
-        const updates = Object.entries(this.waiting).map(async ([id, changes]) => {
-            const answer = this.find(id);
-            await answer?.update({ ...changes });
-            if (this.waiting[id] === changes && toRaw(this.find(id)) === toRaw(answer)) {
-                delete this.waiting[id];
-            }
-        });
-        await Promise.all(updates);
-    }
-
-    setInvalid(id, is) {
-        const { record, name } = this.props;
-        const had = this.invalid.size;
-        this.invalid[is ? "add" : "delete"](id);
-        if (is) {
-            record.setInvalidField(name);
-        } else if (had && !this.invalid.size) {
-            record.resetFieldValidity(name);
-        }
+    isMarked(answer) {
+        const { marked } = this.state;
+        return marked && !this.props.readonly && this.keeper.isMissing(this.values(answer));
     }
 
     /** Not waited for: the camera opens on the tap or not at all. */
@@ -116,6 +135,7 @@ export class WorksheetAnswersField extends Component {
             confirm: async () => {
                 const { record } = this.props;
                 if (await record.save()) {
+                    await this.keeper.checking;
                     await this.orm.call("pan.fsm.worksheet", "pan_action_remove", [
                         [worksheet.id],
                     ]);

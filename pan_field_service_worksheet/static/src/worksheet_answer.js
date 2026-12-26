@@ -1,49 +1,16 @@
 import { isIOS } from "@web/core/browser/feature_detection";
-import { localization } from "@web/core/l10n/localization";
-import { deserializeDate, formatDate } from "@web/core/l10n/dates";
+import { deserializeDate } from "@web/core/l10n/dates";
+import { _t } from "@web/core/l10n/translation";
+import { useService } from "@web/core/utils/hooks";
 import { imageUrl } from "@web/core/utils/urls";
 import { isBinarySize } from "@web/core/utils/binary";
 import { FileUploader } from "@web/views/fields/file_handler";
 import { fileTypeMagicWordMap, ImageField } from "@web/views/fields/image/image_field";
 import { SignatureField } from "@web/views/fields/signature/signature_field";
+import { photoOf } from "@pan_field_service/my_work/photo";
+import { formatNumber, parseNumber, readText } from "./reading";
 
-import { Component, useEffect, useRef } from "@odoo/owl";
-
-const PHOTO = 1920; // as large as the server keeps it
-
-// A point or a comma: a keyboard of a phone has one of the two, not always the right one.
-export function parseNumber(text) {
-    const number = text.trim().replace(",", ".");
-    return /^-?(\d+\.?\d*|\.\d+)$/.test(number) ? Number(number) : undefined;
-}
-
-export function formatNumber(number) {
-    const text = number.toFixed(6).replace(/\.?0+$/, "");
-    return text.replace(".", localization.decimalPoint);
-}
-
-// A photo of a phone is five times as large as what is kept of it.
-async function smaller({ data, type }) {
-    const image = new Image();
-    image.src = `data:${type};base64,${data}`;
-    try {
-        await image.decode();
-    } catch {
-        return data; // no picture: the server says so
-    }
-    const ratio = PHOTO / Math.max(image.width, image.height);
-    if (ratio >= 1) {
-        return data;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(image.width * ratio);
-    canvas.height = Math.round(image.height * ratio);
-    const context = canvas.getContext("2d");
-    context.fillStyle = "white"; // under what is transparent
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
-}
+import { Component, useEffect, useRef, useState } from "@odoo/owl";
 
 /** One question, with the input of its type. */
 export class WorksheetAnswer extends Component {
@@ -54,19 +21,29 @@ export class WorksheetAnswer extends Component {
         values: Object,
         readonly: Boolean,
         update: Function,
-        setInvalid: Function,
         save: Function,
+        raw: { type: String, optional: true },
+        isMarked: { type: Boolean, optional: true },
+        // What this person had filled in, when somebody else was first.
+        theirs: { type: Object, optional: true },
+        useMine: Function,
+        useTheirs: Function,
     };
 
     setup() {
         this.input = useRef("input");
-        // What somebody is typing is not written over, by a save for one.
+        this.notification = useService("notification");
+        this.state = useState({ isRefused: false });
+        // What somebody is typing is not written over by a save, except by what somebody
+        // else filled in: they read that first.
         useEffect(() => {
-            const text = this.text;
+            const { raw, theirs } = this.props;
+            const text = raw === undefined ? this.text : raw;
             const el = this.input.el;
-            if (el && el !== document.activeElement && !el.classList.contains("is-invalid")) {
+            if (el && (el !== document.activeElement || (theirs && theirs !== this.shown))) {
                 el.value = text;
             }
+            this.shown = theirs;
         });
     }
 
@@ -90,21 +67,28 @@ export class WorksheetAnswer extends Component {
         return value_text || "";
     }
 
-    /** The answer as it is read. */
     get readText() {
-        const { value_check, value_date, choice_id } = this.props.values;
-        const { unit } = this.props.record.data;
-        switch (this.type) {
-            case "check":
-                return this.checks.find((c) => c.id === value_check)?.name;
-            case "choice":
-                return choice_id && choice_id.display_name;
-            case "date":
-                return value_date && formatDate(value_date);
-            case "number":
-                return this.text && [this.text, unit].filter(Boolean).join(" ");
-        }
-        return this.text;
+        return readText(this.props.record, this.props.values);
+    }
+
+    get mineText() {
+        const { values, raw } = this.props.theirs;
+        return raw || readText(this.props.record, values);
+    }
+
+    get mineImage() {
+        const { photo, signature } = this.props.theirs.values;
+        return this.imageData(photo || signature);
+    }
+
+    get changedBy() {
+        return _t("%s changed this.", this.props.record.data.filled_by_name || "?");
+    }
+
+    /** "-" and "," are the beginning of a number. */
+    get isWrong() {
+        const { raw } = this.props;
+        return raw !== undefined && !/^-?[.,]?$/.test(raw.trim());
     }
 
     get checks() {
@@ -143,7 +127,11 @@ export class WorksheetAnswer extends Component {
         if (isBinarySize(photo)) {
             return imageUrl(resModel, resId, "photo_1024", { unique: data.write_date });
         }
-        return `data:image/${fileTypeMagicWordMap[photo[0]] || "png"};base64,${photo}`;
+        return this.imageData(photo);
+    }
+
+    imageData(data) {
+        return data && `data:image/${fileTypeMagicWordMap[data[0]] || "png"};base64,${data}`;
     }
 
     onCheck(id) {
@@ -167,8 +155,9 @@ export class WorksheetAnswer extends Component {
         const text = ev.target.value;
         if (this.type === "number") {
             const number = text.trim() ? parseNumber(text) : 0;
-            if (number !== undefined) {
-                this.invalid(false);
+            if (number === undefined) {
+                this.props.update({}, text);
+            } else {
                 this.props.update({ value_number: number, number_filled: !!text.trim() });
             }
         } else if (this.type === "date") {
@@ -179,17 +168,9 @@ export class WorksheetAnswer extends Component {
     }
 
     onBlur(ev) {
-        const { value } = ev.target;
-        if (this.type === "number" && value.trim() && parseNumber(value) === undefined) {
-            this.invalid(true);
-        } else {
+        if (this.props.raw === undefined) {
             ev.target.value = this.text;
         }
-    }
-
-    invalid(is) {
-        this.input.el.classList.toggle("is-invalid", is);
-        this.props.setInvalid(is);
     }
 
     onName(ev) {
@@ -199,7 +180,8 @@ export class WorksheetAnswer extends Component {
     /** The signature field of Odoo, on what is filled in here. */
     get signing() {
         const { resModel, resId, fields } = this.props.record;
-        return { resModel, resId, fields, data: this.props.values, update: this.props.update };
+        const update = (changes) => this.props.update(changes);
+        return { resModel, resId, fields, data: this.props.values, update };
     }
 
     onCamera() {
@@ -207,7 +189,18 @@ export class WorksheetAnswer extends Component {
     }
 
     async onPhoto(file) {
-        this.props.update({ photo: await smaller(file) });
+        let photo;
+        try {
+            photo = await photoOf(file);
+        } catch {
+            const { name } = this.props.record.data;
+            const message = _t("%s: this is no photo that can be used.", name);
+            this.notification.add(message, { type: "danger" });
+            this.state.isRefused = true;
+            return;
+        }
+        this.state.isRefused = false;
+        this.props.update({ photo });
         this.props.save();
     }
 }

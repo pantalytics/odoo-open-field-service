@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:20+0000\n"
-"PO-Revision-Date: 2026-12-26 14:20+0000\n"
+"POT-Creation-Date: 2026-12-26 16:07+0000\n"
+"PO-Revision-Date: 2026-12-26 16:07+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -22,9 +22,39 @@ msgid "%(lowest)s to %(highest)s"
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "%(question)s: %(value)s is not a number."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+msgid "%(user)s changed %(question)s. Read it before you change it."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "%(worksheet)s was removed. Not saved: %(answers)s"
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #. odoo-python
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
 msgid "%s (copy)"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
+msgid "%s changed this."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet.py:0
+msgid "%s is archived or has no questions."
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -46,8 +76,25 @@ msgid "%s, another picture"
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "%s: somebody else changed the same answer. Yours was not saved."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
+msgid "%s: this is no photo that can be used."
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_work_order_document
 msgid "<strong class=\"o_pan_out_of_range\">Out of range</strong>"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,help:pan_field_service_worksheet.field_pan_fsm_worksheet_template__order_type_ids
+msgid "A work order of these types gets this worksheet."
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -85,6 +132,18 @@ msgid "Add a worksheet to a work order"
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/fsm_order_type.py:0
+msgid "Added to %s open work orders."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/fsm_order_type.py:0
+msgid "Added to 1 open work order."
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
 msgid "Another photo"
@@ -106,9 +165,21 @@ msgid ""
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Answer these questions first. %s"
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_search
 msgid "Archived"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/fsm_order.py:0
+msgid "Ask the office to change the type."
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -131,6 +202,11 @@ msgstr ""
 #. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
 msgid "Boiler maintenance"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_corrected
+msgid "Changed after signing,"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -248,6 +324,21 @@ msgid "Filled in"
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__filled_by_id
+msgid "Filled in by"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__filled_by_name
+msgid "Filled in by (name)"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__filled_on
+msgid "Filled in on"
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #. odoo-python
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
 msgid "Give %s the options to choose from."
@@ -294,6 +385,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__id
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__id
 msgid "ID"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Keep this one"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -366,9 +463,45 @@ msgid "Name"
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
+msgid ""
+"Name <span style=\"display: inline-block; width: 5cm; border-bottom: 1px "
+"solid black;\"> </span>"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Name missing"
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__value_check__no
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
 msgid "No"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__number
+msgid "No."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Not saved yet, and put back: %s"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Not saved, make it again: %s"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Not saved: %s"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -388,6 +521,11 @@ msgstr ""
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__number_filled
 msgid "Number Filled"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__of_office
+msgid "Of Office"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -412,6 +550,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order__display_name
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__order_id
 msgid "Order"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__order_type_ids
+msgid "Order Types"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -454,6 +597,11 @@ msgstr ""
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__photo_256
 msgid "Photo 256"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.fsm_order_form_mobile
+msgid "Preview"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -571,6 +719,12 @@ msgid "The lowest value of %s is above the highest."
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "The worksheets changed. Let the customer sign again."
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #. odoo-python
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
 msgid "This is no answer to %s."
@@ -579,6 +733,12 @@ msgstr ""
 #. module: pan_field_service_worksheet
 #: model:ir.model.constraint,message:pan_field_service_worksheet.constraint_pan_fsm_worksheet_once
 msgid "This is saved already."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "This photo cannot be used."
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -593,6 +753,17 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__unit
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__unit
 msgid "Unit"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Use mine"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__version
+msgid "Version"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -687,6 +858,18 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__check
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__check
 msgid "Yes or no"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Yours"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Yours:"
 msgstr ""
 
 #. module: pan_field_service_worksheet

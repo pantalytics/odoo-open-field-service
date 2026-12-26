@@ -18,10 +18,41 @@ msgid "%(lowest)s to %(highest)s"
 msgstr "%(lowest)s tot %(highest)s"
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "%(question)s: %(value)s is not a number."
+msgstr "%(question)s: %(value)s is geen getal."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+msgid "%(user)s changed %(question)s. Read it before you change it."
+msgstr ""
+"%(user)s heeft %(question)s gewijzigd. Lees het voordat je het wijzigt."
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "%(worksheet)s was removed. Not saved: %(answers)s"
+msgstr "%(worksheet)s is verwijderd. Niet opgeslagen: %(answers)s"
+
+#. module: pan_field_service_worksheet
 #. odoo-python
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
 msgid "%s (copy)"
 msgstr "%s (kopie)"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
+msgid "%s changed this."
+msgstr "%s heeft dit gewijzigd."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet.py:0
+msgid "%s is archived or has no questions."
+msgstr "%s is gearchiveerd of heeft geen vragen."
 
 #. module: pan_field_service_worksheet
 #. odoo-python
@@ -42,9 +73,28 @@ msgid "%s, another picture"
 msgstr "%s, andere afbeelding"
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "%s: somebody else changed the same answer. Yours was not saved."
+msgstr ""
+"%s: iemand anders heeft hetzelfde antwoord gewijzigd. Dat van jou is niet "
+"opgeslagen."
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
+msgid "%s: this is no photo that can be used."
+msgstr "%s: deze foto kan niet worden gebruikt."
+
+#. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_work_order_document
 msgid "<strong class=\"o_pan_out_of_range\">Out of range</strong>"
 msgstr "<strong class=\"o_pan_out_of_range\">Buiten de grenzen</strong>"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,help:pan_field_service_worksheet.field_pan_fsm_worksheet_template__order_type_ids
+msgid "A work order of these types gets this worksheet."
+msgstr "Een werkbon van deze types krijgt dit werkblad."
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,help:pan_field_service_worksheet.field_fsm_order_type__pan_worksheet_template_ids
@@ -82,6 +132,18 @@ msgid "Add a worksheet to a work order"
 msgstr "Werkblad toevoegen aan een werkbon"
 
 #. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/fsm_order_type.py:0
+msgid "Added to %s open work orders."
+msgstr "Toegevoegd aan %s open werkbonnen."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/fsm_order_type.py:0
+msgid "Added to 1 open work order."
+msgstr "Toegevoegd aan 1 open werkbon."
+
+#. module: pan_field_service_worksheet
 #. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
 msgid "Another photo"
@@ -105,10 +167,22 @@ msgstr ""
 "%s"
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Answer these questions first. %s"
+msgstr "Beantwoord eerst deze vragen. %s"
+
+#. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_search
 msgid "Archived"
 msgstr "Gearchiveerd"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/fsm_order.py:0
+msgid "Ask the office to change the type."
+msgstr "Vraag het kantoor om het type te wijzigen."
 
 #. module: pan_field_service_worksheet
 #. odoo-python
@@ -131,6 +205,11 @@ msgstr "Bijlage"
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
 msgid "Boiler maintenance"
 msgstr "Ketelonderhoud"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_corrected
+msgid "Changed after signing,"
+msgstr "Gewijzigd na ondertekening,"
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__choice_id
@@ -247,6 +326,21 @@ msgid "Filled in"
 msgstr "Ingevuld"
 
 #. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__filled_by_id
+msgid "Filled in by"
+msgstr "Ingevuld door"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__filled_by_name
+msgid "Filled in by (name)"
+msgstr "Ingevuld door (naam)"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__filled_on
+msgid "Filled in on"
+msgstr "Ingevuld op"
+
+#. module: pan_field_service_worksheet
 #. odoo-python
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
 msgid "Give %s the options to choose from."
@@ -294,6 +388,12 @@ msgstr "Hoogste waarde"
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__id
 msgid "ID"
 msgstr "ID"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Keep this one"
+msgstr "Deze houden"
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__pan_key
@@ -365,10 +465,48 @@ msgid "Name"
 msgstr "Naam"
 
 #. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
+msgid ""
+"Name <span style=\"display: inline-block; width: 5cm; border-bottom: 1px "
+"solid black;\"> </span>"
+msgstr ""
+"Naam <span style=\"display: inline-block; width: 5cm; border-bottom: 1px "
+"solid black;\"> </span>"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Name missing"
+msgstr "Naam ontbreekt"
+
+#. module: pan_field_service_worksheet
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__value_check__no
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
 msgid "No"
 msgstr "Nee"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__number
+msgid "No."
+msgstr "Nr."
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Not saved yet, and put back: %s"
+msgstr "Nog niet opgeslagen, en teruggezet: %s"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Not saved, make it again: %s"
+msgstr "Niet opgeslagen, maak opnieuw: %s"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Not saved: %s"
+msgstr "Niet opgeslagen: %s"
 
 #. module: pan_field_service_worksheet
 #. odoo-javascript
@@ -388,6 +526,11 @@ msgstr "Getal"
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__number_filled
 msgid "Number Filled"
 msgstr "Getal ingevuld"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__of_office
+msgid "Of Office"
+msgstr "Van het kantoor"
 
 #. module: pan_field_service_worksheet
 #. odoo-python
@@ -412,6 +555,11 @@ msgstr "Opties"
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__order_id
 msgid "Order"
 msgstr "Werkbon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__order_type_ids
+msgid "Order Types"
+msgstr "Types werkbon"
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__out_of_range
@@ -454,6 +602,11 @@ msgstr "Foto 1024"
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__photo_256
 msgid "Photo 256"
 msgstr "Foto 256"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.fsm_order_form_mobile
+msgid "Preview"
+msgstr "Voorbeeld"
 
 #. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
@@ -570,6 +723,12 @@ msgid "The lowest value of %s is above the highest."
 msgstr "De laagste waarde van %s ligt boven de hoogste."
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "The worksheets changed. Let the customer sign again."
+msgstr "De werkbladen zijn gewijzigd. Laat de klant opnieuw tekenen."
+
+#. module: pan_field_service_worksheet
 #. odoo-python
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
 msgid "This is no answer to %s."
@@ -579,6 +738,12 @@ msgstr "Dit is geen antwoord op %s."
 #: model:ir.model.constraint,message:pan_field_service_worksheet.constraint_pan_fsm_worksheet_once
 msgid "This is saved already."
 msgstr "Dit is al opgeslagen."
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "This photo cannot be used."
+msgstr "Deze foto kan niet worden gebruikt."
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__question_type
@@ -593,6 +758,17 @@ msgstr "Type"
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__unit
 msgid "Unit"
 msgstr "Eenheid"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Use mine"
+msgstr "Die van mij gebruiken"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__version
+msgid "Version"
+msgstr "Versie"
 
 #. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
@@ -687,6 +863,18 @@ msgstr "Ja"
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__check
 msgid "Yes or no"
 msgstr "Ja of nee"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Yours"
+msgstr "Die van jou"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Yours:"
+msgstr "Die van jou:"
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,help:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__number_filled

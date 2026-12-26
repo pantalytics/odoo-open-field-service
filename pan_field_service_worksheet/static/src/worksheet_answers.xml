@@ -14,8 +14,12 @@
                 record="answer"
                 values="values(answer)"
                 readonly="!!props.readonly"
-                update="(changes) => this.update(answer.resId, changes)"
-                setInvalid="(is) => this.setInvalid(answer.resId, is)"
+                raw="state.raw[answer.resId]"
+                isMarked="isMarked(answer)"
+                theirs="state.theirs[answer.resId]"
+                update="(changes, raw) => this.keeper.put(answer.resId, changes, raw)"
+                useMine="() => this.keeper.useMine(answer.resId)"
+                useTheirs="() => this.keeper.useTheirs(answer.resId)"
                 save="() => this.save()"
             />
         </div>
@@ -23,10 +27,11 @@
 
     <t t-name="pan_field_service_worksheet.Answer">
         <h5 t-if="type === 'heading'" class="o_pan_heading mt-4 mb-3" t-out="props.record.data.name" />
-        <div t-else="" class="o_pan_answer mb-4" t-att-data-question="props.record.data.name" t-att-data-type="type">
+        <div t-else="" class="o_pan_answer mb-4" t-att-class="{ o_pan_missing: props.isMarked }" t-att-data-id="props.record.resId" t-att-data-question="props.record.data.name" t-att-data-type="type">
             <label class="fw-bold d-block mb-1" t-att-for="id">
                 <t t-out="props.record.data.name" /><span t-if="props.record.data.required and !props.readonly" class="text-danger" title="Required"> *</span>
             </label>
+            <div t-if="props.isMarked" class="o_pan_missing_text small mb-1"><t t-if="type === 'signature' and props.values.signature">Name missing</t><t t-else="">Required</t></div>
             <div t-if="props.record.data.help and !props.readonly" class="text-muted small mb-1" t-out="props.record.data.help" />
 
             <t t-if="type === 'photo'">
@@ -108,7 +113,7 @@
             <textarea t-elif="type === 'long_text'" t-ref="input" class="form-control form-control-lg" rows="3" t-att-id="id" t-on-input="onInput" t-on-blur="onBlur" />
 
             <div t-elif="type === 'number'" class="input-group input-group-lg">
-                <input t-ref="input" type="text" autocomplete="off" class="form-control" t-att-inputmode="inputMode" t-att-id="id" t-on-input="onInput" t-on-blur="onBlur" />
+                <input t-ref="input" type="text" autocomplete="off" class="form-control" t-att-class="{ 'is-invalid': isWrong }" t-att-inputmode="inputMode" t-att-id="id" t-on-input="onInput" t-on-blur="onBlur" />
                 <span t-if="props.record.data.unit" class="input-group-text" t-out="props.record.data.unit" />
             </div>
 
@@ -117,6 +122,15 @@
             <div t-if="type === 'number' and (outOfRange or props.record.data.limits)" class="small mt-1">
                 <span t-if="outOfRange" class="o_pan_out_of_range badge text-bg-warning me-2">Out of range</span>
                 <span class="text-muted" t-out="props.record.data.limits or ''" />
+            </div>
+            <div t-if="state.isRefused" class="text-danger mt-1">This photo cannot be used.</div>
+            <div t-if="props.theirs and !props.readonly" class="o_pan_theirs alert alert-warning mt-2 mb-0" role="alert">
+                <div t-out="changedBy" />
+                <div>Yours: <span t-if="mineText" class="o_pan_mine fw-bold" style="white-space: pre-line;" t-out="mineText" /><img t-if="mineImage" class="o_pan_photo d-block mt-1" t-att-src="mineImage" alt="Yours" /><t t-if="!mineText and !mineImage">-</t></div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <button type="button" class="btn btn-secondary btn-lg flex-grow-1" t-on-click="() => props.useMine()">Use mine</button>
+                    <button type="button" class="btn btn-secondary btn-lg flex-grow-1" t-on-click="() => props.useTheirs()">Keep this one</button>
+                </div>
             </div>
         </div>
     </t>
