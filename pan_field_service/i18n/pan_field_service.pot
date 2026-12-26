@@ -1470,3 +1470,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_signer_saved
 msgid "Pan Signer Saved"
 msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "Signed by the customer"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "The customer signed meanwhile. What you filled in cannot be saved."
+msgstr ""

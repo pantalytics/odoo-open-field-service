@@ -126,7 +126,7 @@
                         <!-- No onchange: without a connection that takes the signature away. -->
                         <field
                             name="signature"
-                            widget="signature"
+                            widget="pan_signature"
                             on_change="0"
                             options="{'full_name': 'signed_by'}"
                             invisible="pan_timer_running and not pan_signed"

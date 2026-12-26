@@ -1318,3 +1318,15 @@ msgstr "Geen verbinding. Probeer het later opnieuw."
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_signer_saved
 msgid "Pan Signer Saved"
 msgstr "Naam van de klant opgeslagen"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "Signed by the customer"
+msgstr "Getekend door de klant"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "The customer signed meanwhile. What you filled in cannot be saved."
+msgstr "De klant heeft intussen getekend. Wat je hebt ingevuld, kan niet worden opgeslagen."

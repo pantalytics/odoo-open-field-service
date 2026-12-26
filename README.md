@@ -260,6 +260,21 @@ stop, brings nothing back and mails nobody, and one with only the worksheets, fo
 people at the same moment and an uninstall with worksheets in use. Last run against OCA/field-service
 `a24a071f`.
 
+## What changed in 19.0.1.8.5
+
+For who uses `pan_field_service` alone:
+
+- Repaired: a signature was thrown away when the connection went while the customer
+  signed, and a name typed after the signature was saved got lost.
+- The place to sign also opens without a connection, once the order was open with one.
+- Closing the page without a connection asks first when something is not saved, and Save
+  and the other buttons say each time that there is no connection.
+- Discard asks first, and then shows the order as it is now. When a colleague let the
+  customer sign meanwhile, the technician reads that.
+- Every photo becomes a JPEG or stays a PNG, so the report shows it. A broken picture or a
+  file that is none is refused.
+- On a phone Save and Discard are larger, and messages come at the bottom.
+
 ## Not there yet
 
 What Odoo Enterprise's Field Service has and this does not:

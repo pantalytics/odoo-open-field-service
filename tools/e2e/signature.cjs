@@ -135,5 +135,66 @@ L.run([
         await offline(false);
         ok(await until(async () => (await s.read(id, ["signed_by"])).signed_by === "Ada"), "saved when it is back");
     }],
+    ["S06", "the connection is gone before they sign", async (ok) => {
+        const id = await fresh("Offline before");
+        await tess.waitForTimeout(1500);
+        await name().fill("Ada");
+        await offline(true);
+        await draw();
+        ok((await drawn().count()) === 1, "the signature is on the screen");
+        await offline(false);
+        await tess.waitForTimeout(3000);
+        await tapSave();
+        ok(await until(async () => (await s.read(id, ["signature"])).signature), "and saved when it is back");
+        // It went before the pad was there.
+        await tess.route("**/web/sign/get_fonts/**", (route) => route.abort("internetdisconnected"));
+        await fresh("Never loaded");
+        for (const time of ["first", "second"]) {
+            await tess.locator("div[name=signature] .o_signature").first().tap();
+            const said = tess.locator(".o_notification", { hasText: "No connection. Try again later." });
+            ok(await said.first().waitFor({ timeout: 4000 }).then(() => true, () => false), `said at the ${time} tap`);
+            await close();
+        }
+        await tess.unroute("**/web/sign/get_fonts/**");
+        await draw();
+        ok((await drawn().count()) === 1, "and it opens after all");
+        await tapSave();
+        await saved();
+    }],
+    ["S07", "a colleague let the customer sign meanwhile", async (ok) => {
+        const removes = tess.locator("button[name=pan_action_remove_signature]:visible");
+        for (const [what, act] of [["Save", tapSave], ["Finish", finish]]) {
+            const id = await fresh(`Signed meanwhile ${what}`);
+            await name().fill("Ada");
+            await admin.rpc("fsm.order", "write", [[id], { signature: L.PNG.toString("base64"), signed_by: "Bea" }]);
+            await draw();
+            await act();
+            const asked = tess.locator(".modal", { hasText: "The customer signed meanwhile." });
+            ok(await asked.waitFor({ timeout: 5000 }).then(() => true, () => false), `${what} says why`);
+            if (process.env.SHOTS) await tess.screenshot({ path: `${process.env.SHOTS}/phone-signed-meanwhile.png` });
+            await tess.locator(".modal").getByText("Keep", { exact: true }).tap({ timeout: 3000 }).catch(() => {});
+            ok((await name().inputValue().catch(() => "")) === "Ada", "Keep keeps it");
+            await tess.locator(".modal footer .btn-primary").tap({ timeout: 1500 }).catch(() => {});
+            await tess.locator(".o_form_button_cancel:visible").first().tap();
+            await tess.locator(".modal").getByText("Discard changes", { exact: true }).last().tap();
+            ok(await removes.waitFor({ timeout: 5000 }).then(() => true, () => false), "after Discard the signed order is on the screen");
+            ok((await tess.locator("div[name=signed_by]").innerText()).includes("Bea"), "with who signed");
+        }
+    }],
+    ["S08", "leaving an order that was signed meanwhile", async (ok) => {
+        const id = await fresh("Left signed");
+        await name().fill("Ada");
+        await admin.rpc("fsm.order", "write", [[id], { signature: L.PNG.toString("base64"), signed_by: "Bea" }]);
+        const back = () => tess.locator(".o_breadcrumb a, .o_back_button, .breadcrumb-item a").first().tap();
+        const asked = tess.locator(".modal", { hasText: "The customer signed meanwhile." });
+        await back();
+        ok(await asked.waitFor({ timeout: 5000 }).then(() => true, () => false), "says why");
+        await asked.getByText("Keep", { exact: true }).tap();
+        ok((await name().inputValue()) === "Ada", "Keep stays");
+        await back();
+        await asked.getByText("Discard changes", { exact: true }).tap();
+        ok(await tess.waitForSelector(".o_form_view", { state: "detached", timeout: 5000 }).then(() => true, () => false), "Discard leaves");
+        ok((await s.read(id, ["signed_by"])).signed_by === "Bea", "and nothing changed");
+    }],
     ["S09", "no script errors on the way", async (ok) => ok(!tess.errors.length, tess.errors.join(" "))],
 ]);
