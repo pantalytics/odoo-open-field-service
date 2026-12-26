@@ -7,8 +7,8 @@ import { imageUrl } from "@web/core/utils/urls";
 import { isBinarySize } from "@web/core/utils/binary";
 import { FileUploader } from "@web/views/fields/file_handler";
 import { fileTypeMagicWordMap, ImageField } from "@web/views/fields/image/image_field";
-import { SignatureField } from "@web/views/fields/signature/signature_field";
 import { photoOf } from "@pan_field_service/my_work/photo";
+import { WorkOrderSignature } from "@pan_field_service/my_work/signature";
 import { bothNumbers, formatNumber, parseNumber, readText } from "./reading";
 
 import { Component, status, useEffect, useRef, useState } from "@odoo/owl";
@@ -16,7 +16,7 @@ import { Component, status, useEffect, useRef, useState } from "@odoo/owl";
 /** One question, with the input of its type. */
 export class WorksheetAnswer extends Component {
     static template = "pan_field_service_worksheet.Answer";
-    static components = { FileUploader, SignatureField };
+    static components = { FileUploader, WorkOrderSignature };
     static props = {
         record: Object,
         values: Object,
@@ -217,6 +217,7 @@ export class WorksheetAnswer extends Component {
             const message = _t("%s: this is no photo that can be used.", name);
             this.notification.add(message, { type: "danger" });
             this.state.isRefused = true;
+            setTimeout(() => (this.state.isRefused = false), 10000); // the photo before it is good
             return;
         }
         if (status(this) === "destroyed") {

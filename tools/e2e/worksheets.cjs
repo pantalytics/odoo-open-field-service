@@ -261,6 +261,101 @@ L.run([
         ok(await until(async () => (await answers(id)).Pressure === "1.8 bar"));
         ok(!pia.errors.length, pia.errors.join(" | "));
     }],
+    ["W15", "typed just after Save, and that save brings an answer of somebody else", async (ok) => {
+        const id = await fresh({ person_ids: [[4, s.otto]] });
+        await quick(tess);
+        await save(tess);
+        const remarks = question(tess, "Remarks").locator("textarea");
+        const notes = tess.locator("div[name=resolution] .odoo-editor-editable");
+        await remarks.fill("Mine");
+        const put = (vals) => admin.rpc("pan.fsm.worksheet.answer", "search", [[["order_id", "=", id], ["name", "=", "Remarks"]]])
+            .then((ids) => admin.rpc("pan.fsm.worksheet.answer", "write", [ids, vals]));
+        await put({ value_text: "Theirs" });
+        await tess.route("**/web_save", async (route) => (await tess.waitForTimeout(2500), route.continue()));
+        await tess.locator(".o_form_button_save:visible").first().tap();
+        await tess.waitForTimeout(300);
+        await remarks.fill("Mine, and more");
+        await question(tess, "Serial number").locator("input").fill("SN 7");
+        await tess.locator("div[name=signed_by] input").fill("Ada");
+        await notes.tap();
+        await tess.keyboard.type("New valve");
+        await notes.blur();
+        await question(tess, "Remarks").locator(".o_pan_theirs").waitFor();
+        await tess.unroute("**/web_save");
+        const there = await question(tess, "Remarks").innerText();
+        ok(there.includes("Mine, and more") && (await remarks.inputValue()) === "Theirs", there.replace(/\s+/g, " "));
+        const typed = [
+            await tess.locator("div[name=signed_by] input").inputValue(),
+            (await notes.innerText()).trim(),
+            await question(tess, "Serial number").locator("input").inputValue(),
+        ].join();
+        ok(typed === "Ada,New valve,SN 7", typed);
+        await question(tess, "Remarks").getByText("Use mine").tap();
+        await save(tess);
+        const [now, order] = [await answers(id), await s.read(id, ["signed_by"])];
+        ok(now.Remarks === "Mine, and more" && now["Serial number"] === "SN 7" && order.signed_by === "Ada", JSON.stringify([now, order]));
+    }],
+    ["W16", "the signature of a question without a connection", async (ok) => {
+        const id = await fresh();
+        await quick(tess);
+        await save(tess);
+        await tess.waitForTimeout(1000);
+        await tess.context().setOffline(true);
+        await question(tess, "Tenant").locator(".o_signature").tap();
+        const canvas = await tess.waitForSelector(".modal canvas", { timeout: 5000 }).catch(() => {});
+        ok(canvas, "the pad opens");
+        if (canvas) {
+            await tess.waitForTimeout(800);
+            const { x, y, width, height } = await canvas.boundingBox();
+            await tess.mouse.move(x + 40, y + height / 2);
+            await tess.mouse.down();
+            await tess.mouse.move(x + width / 2, y + 20, { steps: 8 });
+            await tess.mouse.up();
+            await tess.locator(".modal footer .btn-primary").tap();
+            await question(tess, "Tenant").locator("input").fill("Tom");
+        }
+        await tess.context().setOffline(false);
+        await tess.waitForTimeout(500);
+        await save(tess);
+        ok(await until(async () => (await answers(id)).Tenant?.includes("Tom")), "saved when it is back");
+    }],
+    ["W17", "a colleague let the customer sign meanwhile", async (ok) => {
+        const sign = (id) => admin.rpc("fsm.order", "write", [[id], { signature: L.PNG.toString("base64"), signed_by: "Bea" }]);
+        const removes = () => tess.locator("button[name=pan_action_remove_signature]:visible").waitFor({ timeout: 8000 }).then(() => true, () => false);
+        const id = await fresh();
+        await quick(tess);
+        await save(tess);
+        await question(tess, "Remarks").locator("textarea").fill("Late");
+        await tess.locator("div[name=signed_by] input").fill("Ada");
+        await sign(id);
+        await tess.locator(".o_form_button_save:visible").first().tap();
+        await tess.locator(".modal", { hasText: "The customer signed meanwhile." }).getByText("Discard changes", { exact: true }).tap({ timeout: 8000 }).catch(() => {});
+        ok(await removes(), "after Discard the signed order");
+        // Nothing typed.
+        const other = await fresh();
+        await quick(tess);
+        await save(tess);
+        await press(tess, "pan_action_start");
+        await tess.locator("button[name=pan_action_stop]:visible").waitFor();
+        await tess.rpc("fsm.order", "pan_action_stop", [[other]]);
+        await sign(other);
+        await press(tess, "pan_action_sign");
+        ok(await removes(), "a button that comes too late shows it too");
+        await tess.locator(".modal footer .btn-primary").first().tap({ timeout: 3000 }).catch(() => {});
+    }],
+    ["W18", "a photo that was not saved, and somebody else answered", async (ok) => {
+        const id = await fresh();
+        await tess.route("**/web_save", (route) => route.abort("internetdisconnected"));
+        await photo(tess, "Photo of the burner");
+        await until(() => tess.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("pan_worksheet/"))));
+        const ids = await admin.rpc("pan.fsm.worksheet.answer", "search", [[["order_id", "=", id], ["name", "=", "Photo of the burner"]]]);
+        await admin.rpc("pan.fsm.worksheet.answer", "write", [ids, { photo: L.PNG.toString("base64") }]);
+        await tess.evaluate(() => Object.defineProperty(document, "visibilityState", { get: () => "visible" }));
+        tess.once("dialog", (d) => d.accept());
+        await tess.reload();
+        ok((await notice(tess, "make it again").catch(() => "nothing")).includes("Photo of the burner"), "named");
+        await tess.unroute("**/web_save");
+    }],
     ["W14", "no error in the browser", async (ok) => {
         const errors = [...admin.errors, ...tess.errors, ...(otto?.errors || [])];
         ok(!errors.length, errors.join(" | "));

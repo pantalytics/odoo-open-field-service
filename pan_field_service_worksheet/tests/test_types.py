@@ -150,6 +150,14 @@ class TestTypes(WorksheetCase):
         self.template.question_ids = [(1, questions["Remarks"].id, {"help": "All"})]
         self.assertEqual(self.asked(planned), self.questions())
 
+    def test_a_template_that_went_to_another_company(self):
+        order = self.order(type=self.boiler.id)
+        old = self.asked(order)
+        other = self.env["res.company"].create({"name": "Second"})
+        self.template.company_id = other
+        self.template.question_ids = [(0, 0, {"name": "Leaks"})]
+        self.assertEqual(self.asked(order), old)
+
     def test_a_question_in_another_language(self):
         self.env["res.lang"]._activate_lang("nl_NL")
         order = self.order(type=self.boiler.id)

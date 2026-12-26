@@ -62,7 +62,7 @@
                     t-att-readonly="props.record.data.signature and props.record.data.signature_name ? 'readonly' : false"
                     t-on-input="onName"
                 />
-                <SignatureField t-if="!props.readonly or props.values.signature" name="'signature'" record="signing" readonly="props.readonly" defaultFont="''" fullName="'signature_name'" />
+                <WorkOrderSignature t-if="!props.readonly or props.values.signature" name="'signature'" record="signing" readonly="props.readonly" defaultFont="''" fullName="'signature_name'" />
                 <div t-if="props.readonly" t-out="props.values.signature_name or ''" />
                 <button t-if="props.values.signature and !props.readonly" type="button" class="btn btn-link px-0 d-block" t-on-click="() => props.update({ signature: false })">Remove signature</button>
             </t>

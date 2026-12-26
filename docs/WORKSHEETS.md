@@ -90,8 +90,12 @@ The report as PDF:
 - **At one moment** signing and saving wait for each other: every save writes the
   row of the order, and Odoo does the second one again.
 - **Signed meanwhile** by somebody else: the save is refused, the signed order comes on the
-  screen, and what was filled in is named. With other things typed, such as the notes, the
-  screen stays as it was, to copy them.
+  screen, and what was filled in is named. With other things typed, such as the notes, they
+  choose: Keep, to copy them first, or Discard changes, and then the signed order comes.
+- **Typed while a save is on its way** stays, also when that save brings an answer of
+  somebody else.
+- **Signing without a connection**, the order or a question, works on an order that was
+  opened with one: what the pad needs is read then.
 - **Closed is the office's.** On a Done or cancelled order a technician changes no answer.
 - **A worksheet that was removed** while somebody had it open does not stop their save: they
   read which answers were not saved. Removing one with answers leaves a note with them.
@@ -113,6 +117,14 @@ The report as PDF:
 - **Two of the same** on one order are numbered: Boiler check, Boiler check 2.
 - **Uninstall** deletes the worksheets, the answers and their files. The reports that were
   sent stay on the orders.
+
+Known:
+
+- With 60 questions or more on one order typing gets slow on an old phone.
+- In the PDF a very long word in an answer goes a few pixels over the border.
+- A photo or signature that was not saved when the page closed has to be made again.
+- An answer to a question that was renamed or taken away while the order was open is not
+  saved; the message names it, with the text.
 
 What it does not do: questions that depend on an answer, a photo with a drawing on it, a
 worksheet without a work order, a page for the customer to fill in.

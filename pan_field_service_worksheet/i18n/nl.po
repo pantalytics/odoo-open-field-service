@@ -45,8 +45,9 @@ msgstr ""
 #. module: pan_field_service_worksheet
 #. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/messages.js:0
-msgid "%(worksheet)s was removed. Not saved: %(answers)s"
-msgstr "%(worksheet)s is verwijderd. Niet opgeslagen: %(answers)s"
+msgid "%(worksheet)s was changed or removed. Not saved: %(answers)s"
+msgstr ""
+"%(worksheet)s is gewijzigd of verwijderd. Niet opgeslagen: %(answers)s"
 
 #. module: pan_field_service_worksheet
 #. odoo-python

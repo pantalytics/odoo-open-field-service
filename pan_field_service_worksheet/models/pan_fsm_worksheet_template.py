@@ -81,11 +81,16 @@ class PanFsmWorksheetTemplate(models.Model):
         """Other questions also go to the orders where nobody did anything yet. Work that
         was done stays as it was asked."""
         asking = self.filtered(lambda t: t._pan_can_ask())
+        none = self.env["res.company"]
         new, kept = (
             self.env["pan.fsm.worksheet"]
             .sudo()
             .search(
                 [("template_id", "in", asking.ids), ("order_id.is_closed", "=", False)]
+            )
+            # It can be of another company since.
+            .filtered(
+                lambda w: w.template_id.company_id in (none, w.order_id.company_id)
             )
             ._pan_renew()
         )

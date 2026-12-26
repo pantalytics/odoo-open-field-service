@@ -4,7 +4,7 @@ import { ConnectionLostError, rpc } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
 import { bothNumbers, plain, readText } from "./reading";
 import { changedNames, missingText, removedTexts } from "./messages";
-import { unsaved } from "./unsaved";
+import { isPictureSaved, unsaved } from "./unsaved";
 
 import { reactive, toRaw } from "@odoo/owl";
 
@@ -224,7 +224,7 @@ class Keeper {
             unsaved.forget(this.orderId, id);
             if (!answer || (readonly && !same)) {
                 gone.push(text ? `${question}: ${text}` : question);
-            } else if (picture && answer.data.version === version) {
+            } else if (picture && !isPictureSaved(answer.data, version)) {
                 pictures.push(question);
             }
             if (!answer || readonly || (same && raw === undefined)) {
@@ -293,6 +293,7 @@ class Keeper {
         if (this.sent !== sent || !sent) {
             return true;
         }
+        await this.settle(); // what they typed meanwhile
         try {
             return await this.compare(sent);
         } finally {
@@ -358,13 +359,18 @@ class Keeper {
             return true;
         }
         if (!isRead && (theirs.length || seen)) {
-            await this.record.load();
-        }
-        for (const id of theirs) {
-            if (this.entries[id] === entries[id]) {
-                delete this.entries[id];
-                this.state.theirs[id] = entries[id];
+            if (this.isLeaving && !this.record.dirty) {
+                await this.record.load();
+            } else {
+                // Only the answers: what they typed since, their name too, stays.
+                await this.settle();
+                await Promise.all(theirs.map((id) => this.find(id)?.load()));
             }
+        }
+        for (const id of theirs.filter((id) => this.entries[id])) {
+            this.state.theirs[id] = this.entries[id];
+            delete this.entries[id];
+            delete this.state.raw[id];
         }
         if (seen && !this.record.data.signature) {
             const names = changedNames(seen, this.answers).join(", ");

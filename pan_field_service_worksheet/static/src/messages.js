@@ -24,7 +24,7 @@ export function removedTexts(entries) {
         return [worksheet, text ? `${question}: ${text}` : question];
     });
     return byWorksheet(pairs).map(([worksheet, answers]) =>
-        _t("%(worksheet)s was removed. Not saved: %(answers)s", { worksheet, answers })
+        _t("%(worksheet)s was changed or removed. Not saved: %(answers)s", { worksheet, answers })
     );
 }
 

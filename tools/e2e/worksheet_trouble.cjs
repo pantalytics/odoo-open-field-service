@@ -83,8 +83,8 @@ L.run([
         const ids = await admin.rpc("pan.fsm.worksheet", "search", [[["order_id", "=", id]]]);
         await admin.rpc("pan.fsm.worksheet", "unlink", [ids]);
         await tapSave(tess);
-        const said = await notice(tess, "was removed");
-        ok(said.includes("Boiler maintenance was removed. Not saved: Remarks: Small leak"), said);
+        const said = await notice(tess, "was changed or removed");
+        ok(said.includes("Boiler maintenance was changed or removed. Not saved: Remarks: Small leak"), said);
         ok((await s.read(id, ["resolution"])).resolution.includes("Cleaned"), "what was done is saved");
         ok(await until(async () => !(await tess.locator(".o_pan_worksheet").count())), "gone from the screen");
         ok(/Pressure: 2.1 bar/.test(await notes(id)), await notes(id));

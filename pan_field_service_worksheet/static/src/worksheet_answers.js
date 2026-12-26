@@ -44,6 +44,9 @@ export class WorksheetAnswersField extends Component {
                 detail.proms.push(this.beforeFinal());
             }
         });
+        useBus(model.bus, "PAN_SIGNED_MEANWHILE", ({ detail }) => {
+            detail.isShown ||= this.isOurs(detail.changes);
+        });
         useBus(rpcBus, "RPC:RESPONSE", ({ detail }) => {
             keeper.onResponse(detail.error);
             const { model: name, method } = detail.data.params || {};
@@ -107,18 +110,22 @@ export class WorksheetAnswersField extends Component {
         }
     }
 
+    isOurs(changes) {
+        return changes.every((name) => [this.props.name, "pan_worksheet_seen"].includes(name));
+    }
+
     /** Refused, because somebody let the customer sign meanwhile: show that. What was filled
      *  in is named. Anything else they typed stays on the screen, to copy. */
     async readSigned() {
-        const { record, name } = this.props;
+        const { record } = this.props;
         const { resId, resModel } = record;
         if (record.data.pan_signed || !resId) {
             return;
         }
         const [now] = await this.orm.silent.read(resModel, [resId], ["pan_signed"]);
         const changes = Object.keys(await record.getChanges());
-        const isOurs = changes.every((change) => [name, "pan_worksheet_seen"].includes(change));
-        if (now?.pan_signed && isOurs && status(this) !== "destroyed" && record.resId === resId) {
+        const isHere = status(this) !== "destroyed" && record.resId === resId;
+        if (now?.pan_signed && this.isOurs(changes) && isHere) {
             this.keeper.orderId = false;
             await this.keeper.open(false);
         }

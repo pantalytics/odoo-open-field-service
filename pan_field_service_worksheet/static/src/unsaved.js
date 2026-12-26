@@ -7,6 +7,12 @@ import { plain } from "./reading";
 
 const DAYS = 7; // of a work order that nobody opened again
 
+/** Saved after all when the page closed, and not a colleague who answered it. */
+export function isPictureSaved({ version, filled_by_id }, before) {
+    const by = Array.isArray(filled_by_id) ? filled_by_id[0] : filled_by_id?.id;
+    return version !== before && by === user.userId;
+}
+
 /** What is not saved yet, in the browser of who typed it: a phone without a connection
  *  can close the page. By work order and by user. Pictures are too large to keep. */
 class Unsaved {
@@ -87,7 +93,7 @@ class Unsaved {
         const rows = await orm.silent.read(
             "pan.fsm.worksheet.answer",
             await orm.silent.search("pan.fsm.worksheet.answer", [["id", "in", ids]]),
-            [...new Set([...names, "version"])]
+            [...new Set([...names, "version", "filled_by_id"])]
         );
         const now = Object.fromEntries(rows.map((row) => [row.id, row]));
         for (const [orderId, answers] of Object.entries(kept)) {
@@ -97,7 +103,7 @@ class Unsaved {
                     const there = row?.[name];
                     return plain(Array.isArray(there) ? { id: there[0] } : there) === plain(value);
                 });
-                const isPictureLost = picture && row?.version === version;
+                const isPictureLost = picture && row && !isPictureSaved(row, version);
                 if (row && isSaved && raw === undefined && !isPictureLost) {
                     this.forget(orderId, id);
                 }

@@ -238,6 +238,12 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 255 | technician | Changes an answer on a cancelled order | Refused; the office can | unit test_a_cancelled_order |
 | 256 | technician | Reads a question of one long word, or a long unit | It wraps; the office reads why a signed worksheet cannot be changed | browser X21 |
 | 257 | manager | Puts a template of 20 questions on a type with 500 open orders, and changes a question | 4 s, and 2 s | by hand in the shell |
+| 258 | customer | Signs when the connection is gone already, the order or a question | The pad opens, and it is saved when the connection is back; when it was never read, each tap says that there is no connection | browser S06, W16 |
+| 259 | technician | Saves, finishes or leaves an order that a colleague let the customer sign, with a name or notes typed | Reads why; Keep leaves it, Discard changes shows the signed order | browser S07, S08, W17 |
+| 260 | technician | Presses Sign on an order that was signed meanwhile | Refused, and the signed order is on the screen | browser W17 |
+| 261 | technician | Types on after Save, and that save brings an answer of somebody else | Everything typed is there: the answer as Yours, the name, the notes and the other answers | browser W15 |
+| 262 | technician | Lost a photo with the connection, and a colleague answered the question | Told to make it again | browser W18 |
+| 263 | manager | Gives a template to another company, and changes a question | Orders of the first company keep the old questions | unit test_a_template_that_went_to_another_company |
 | 213 | technician | Fills in on a real iPhone or Android phone | As in the browser | ✗ Chromium with the size and touch of a phone only |
 
 ## Materials and stock
