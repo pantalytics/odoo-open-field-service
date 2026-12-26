@@ -1,12 +1,42 @@
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { ConnectionLostError } from "@web/core/network/rpc";
+import { ConnectionLostError, rpcBus } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
+import { useBus } from "@web/core/utils/hooks";
 import { FormController } from "@web/views/form/form_controller";
 import { formView } from "@web/views/form/form_view";
 
 /** The technician's screen of one work order, on a phone. */
 export class WorkOrderController extends FormController {
+    setup() {
+        super.setup();
+        this.isOffline = false;
+        useBus(rpcBus, "RPC:RESPONSE", ({ detail }) => this.onResponse(detail));
+    }
+
+    /** Odoo says that once, and then nothing until its own next look at the connection. */
+    onResponse({ data, settings, error }) {
+        this.isOffline = error instanceof ConnectionLostError;
+        const { model } = data.params || {}; // none when Odoo looks whether it is back
+        if (this.isOffline && model === this.props.resModel && !settings.silent) {
+            const message = this.model.root.dirty
+                ? _t("No connection. Not saved yet.")
+                : _t("No connection. Try again later.");
+            this.env.services.notification.add(message, { type: "warning" });
+        }
+    }
+
+    /** The browser says that it sent everything, also without a connection. A signature is
+     *  not made again when the customer has left. */
+    async beforeUnload(ev) {
+        if (this.model.root.dirty && (this.isOffline || !navigator.onLine)) {
+            ev.preventDefault();
+            ev.returnValue = "Unsaved changes";
+            return;
+        }
+        return super.beforeUnload(ev);
+    }
+
     /** One tap next to Save took away everything they typed. */
     async discard() {
         if (!(await this.model.root.isDirty())) {

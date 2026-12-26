@@ -1453,3 +1453,20 @@ msgstr ""
 #: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
 msgid "What you filled in and did not save is lost."
 msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "No connection. Not saved yet."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "No connection. Try again later."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_signer_saved
+msgid "Pan Signer Saved"
+msgstr ""

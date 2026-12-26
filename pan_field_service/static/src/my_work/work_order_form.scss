@@ -9,3 +9,12 @@
         font-size: 1.25rem;
     }
 }
+
+// What is said comes at the bottom: at the top it lies over Save. In a dialog the buttons
+// are at the bottom.
+@include media-breakpoint-down(sm) {
+    body:has(.o_pan_fsm_mobile):not(:has(.modal)) .o_notification_manager {
+        top: auto;
+        bottom: $o-notification-margin;
+    }
+}

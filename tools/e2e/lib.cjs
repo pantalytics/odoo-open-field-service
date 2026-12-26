@@ -19,9 +19,9 @@ async function login(user, { phone = false } = {}) {
     });
     const page = await context.newPage();
     page.errors = [];
-    page.on("pageerror", (e) => page.errors.push("JS " + String(e).slice(0, 300)));
+    page.on("pageerror", (e) => page.errors.push(["JS", e.stack || e, e.cause && `Cause: ${e.cause.stack || e.cause}`].filter(Boolean).join(" ")));
     // Odoo catches an error of a screen and shows "Oops!".
-    page.on("console", (m) => m.type() === "error" && /OwlError|Uncaught/.test(m.text()) && page.errors.push(m.text().slice(0, 300)));
+    page.on("console", (m) => m.type() === "error" && /OwlError|Uncaught/.test(m.text()) && page.errors.push(m.text()));
     page.on("response", (r) => r.status() >= 500 && page.errors.push(`${r.status()} ${r.url()}`));
     await page.goto(U + "/web/login");
     await page.fill("#login", user);
