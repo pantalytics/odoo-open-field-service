@@ -122,9 +122,11 @@
                         />
                         <field name="pan_duration" widget="float_time" readonly="1" invisible="pan_timer_running" />
                         <field name="signed_by" string="Name" invisible="pan_timer_running and not pan_signed" readonly="is_closed or (pan_signed and signed_by)" required="0" placeholder="The customer's name" />
+                        <!-- No onchange: without a connection that takes the signature away. -->
                         <field
                             name="signature"
                             widget="signature"
+                            on_change="0"
                             options="{'full_name': 'signed_by'}"
                             invisible="pan_timer_running and not pan_signed"
                             readonly="is_closed or pan_signed"

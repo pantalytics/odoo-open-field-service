@@ -94,6 +94,13 @@ class TestSignedStaysSigned(SignedCase):
             with self.subTest(vals=vals), self.assertRaises(UserError):
                 order.write(vals)
 
+    def test_signing_asks_the_server_nothing(self):
+        """An onchange that fails for want of a connection takes the signature away."""
+        view = self.env.ref("pan_field_service.fsm_order_form_mobile")
+        arch = self.env["fsm.order"].get_view(view.id, "form")["arch"]
+        nodes = etree.fromstring(arch).xpath("//field[@name='signature']")
+        self.assertEqual([node.get("on_change") for node in nodes], ["0"])
+
     def test_what_hangs_on_a_done_order(self):
         order = self.signed()
         opened = self.as_tech(self.order(person=self.tech, start=False))
