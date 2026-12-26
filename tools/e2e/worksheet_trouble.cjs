@@ -20,16 +20,18 @@ const read = async (page) => {
 };
 const boxOf = (page) => page.locator(".o_pan_answer[data-question=Remarks] textarea");
 const tapSave = (page) => page.locator(".o_form_button_save:visible").first().tap();
-const leave = (page, accept) => {
+const leave = async (page, accept) => {
     const said = [];
     page.once("dialog", (d) => (said.push(d.type()), accept ? d.accept() : d.dismiss()));
-    return page.reload({ timeout: 15000 }).catch(() => {}).then(() => said[0]);
+    // Odoo's save of a page that goes out of sight gets past what is cut here.
+    if (accept) await page.evaluate(() => Object.defineProperty(document, "visibilityState", { get: () => "visible" }));
+    await page.reload({ timeout: 15000 }).catch(() => {});
+    return said[0];
 };
 // Only the calls: the page itself loads.
 const cut = async (page, on) => {
-    const url = "**/web/{dataset,webclient/version_info}**";
-    if (on) await page.route(url, (route) => route.abort("internetdisconnected"));
-    else await page.unroute(url);
+    if (on) await page.route("**/*", (route) => (route.request().method() === "POST" ? route.abort("internetdisconnected") : route.continue()));
+    else await page.unroute("**/*");
 };
 const sizes = (locator) => locator.evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.top, r.width, r.height].map(Math.round)));
 
@@ -112,11 +114,22 @@ L.run([
         now = await answers(id);
         ok(now.Remarks === "All fine", now.Remarks);
         ok(/Gas smell in the kitchen, valve shut/.test(await notes(id)), await notes(id));
+        await press(tess, "pan_action_sign");
+        ok(await notice(tess, "Answer these questions first").then(() => true, () => false), "after Use mine, Sign answers");
         // And the other way around: leave theirs.
         await boxOf(otto).fill("Valve is open again");
         await tapSave(otto);
         await question(otto, "Remarks").locator(".o_pan_theirs").getByText("Keep this one").tap();
         ok((await boxOf(otto).inputValue()) === "All fine" && !(await kept(otto, id)).length, "theirs stays");
+        await press(otto, "pan_action_sign");
+        ok(await notice(otto, "Answer these questions first").then(() => true, () => false), "after Keep this one, Sign answers");
+        await quick(otto);
+        await save(otto);
+        await otto.locator("div[name=signed_by] input").fill("Ada");
+        await otto.locator("div[name=signature] .o_signature").first().tap();
+        await draw(otto);
+        await press(otto, "pan_action_finish");
+        ok(await until(async () => (await s.read(id, ["is_closed"])).is_closed), "and Finish finishes");
     }],
     ["X05", "leaving the order with an answer that was not taken", async (ok) => {
         const id = await fresh({ person_ids: [[4, s.otto]] });
@@ -210,7 +223,7 @@ L.run([
         await draw(tess);
         await tapSave(tess);
         const said = await notice(tess, "Let the customer sign again");
-        ok(true, said);
+        ok(said.includes("Boiler maintenance 2"), said);
         ok(await until(async () => (await tess.locator(".o_pan_worksheet").count()) === 2), "the new one is on the screen");
         ok(await until(async () => (await tess.locator(".o_pan_missing").count()) === 2), "its questions are marked");
         const now = await s.read(id, ["signature", "signed_by"]);
@@ -313,6 +326,154 @@ L.run([
         await tess.waitForSelector(".modal", { state: "detached" });
         if (await tess.locator(".o_form_button_save:visible").count()) await save(tess);
         ok((await admin.rpc("pan.fsm.photo", "search_count", [[["order_id", "=", id]]])) === 1 && (await type("pan.fsm.photo", "id desc")) === "image/jpeg", "in Photos");
+    }],
+    ["X17", "Sign and Finish wait for a choice between two answers", async (ok) => {
+        const id = await fresh({ person_ids: [[4, s.otto]] });
+        await quick(tess);
+        await save(tess);
+        await put(otto, id, "Pressure", { value_number: 2.4 });
+        await question(tess, "Pressure").locator("input").fill("1.6");
+        await tapSave(tess);
+        await question(tess, "Pressure").locator(".o_pan_theirs").waitFor();
+        await notice(tess, "Choose which answer stays: Pressure");
+        await tess.locator(".o_notification").first().waitFor({ state: "detached", timeout: 15000 });
+        await tess.locator("div[name=signed_by] input").fill("Ada");
+        await tess.locator("div[name=signature] .o_signature").first().tap();
+        await draw(tess);
+        for (const act of [() => tapSave(tess), () => press(tess, "pan_action_finish")]) {
+            await act();
+            await notice(tess, "Choose which answer stays: Pressure");
+            await tess.waitForTimeout(500);
+            const { y } = await question(tess, "Pressure").boundingBox();
+            ok(y > 0 && y < 800 && !(await s.read(id, ["signature"])).signature, `not signed, and it is on the screen: ${Math.round(y)}`);
+            await tess.locator(".o_notification").first().waitFor({ state: "detached", timeout: 15000 });
+        }
+        await shot(tess, "phone-worksheet-choose");
+        await question(tess, "Pressure").getByText("Keep this one").tap();
+        await save(tess);
+        const r = await s.read(id, ["signature", "signed_by"]);
+        ok(r.signature && r.signed_by === "Ada" && (await answers(id)).Pressure === "2.4 bar", "signed for the one they chose");
+    }],
+    ["X18", "1.500 in Dutch is not guessed, 1.5 is", async (ok) => {
+        await admin.rpc("res.lang", "action_unarchive", [await admin.rpc("res.lang", "search", [[["code", "=", "nl_NL"], ["active", "=", false]]])]);
+        for (const [lang, wrong, asks, right, now] of [
+            ["nl_NL", "1.500", "1,5 of 1500", "1.5", "1,5 bar"],
+            ["nl_NL", "-12.345", "-12,345 of -12345", "12,345", "12,345 bar"],
+            ["en_US", "1,234", "1.234 or 1234", "0,500", "0.5 bar"],
+        ]) {
+            await admin.rpc("res.users", "write", [[s.users.tess], { lang }]);
+            const id = await fresh();
+            const pressure = question(tess, "Pressure").locator("input");
+            await pressure.pressSequentially(wrong);
+            const said = await question(tess, "Pressure").locator(".o_pan_which_number").innerText({ timeout: 3000 }).catch(() => "nothing");
+            ok(said.includes(asks), said);
+            await tapSave(tess);
+            const why = await tess.locator(".o_notification").last().innerText({ timeout: 5000 }).catch(() => "nothing");
+            ok(why.includes(asks) && !(await answers(id)).Pressure, why);
+            if (wrong === "1.500") await shot(tess, "phone-worksheet-which-number");
+            await pressure.fill(right);
+            await save(tess);
+            const [row] = await admin.rpc("pan.fsm.worksheet.answer", "search_read", [[["order_id", "=", id], ["name", "=", "Pressure"]], ["answer"]], { context: { lang } });
+            ok(row.answer === now, `${right}: ${row.answer}`);
+        }
+    }],
+    ["X19", "the bin at a photo asks first, and Replace Photo", async (ok) => {
+        const id = await fresh();
+        await photo(tess, "Photo of the burner");
+        await until(async () => (await answers(id))["Photo of the burner"]);
+        const box = question(tess, "Photo of the burner");
+        ok(await box.getByText("Replace Photo").isVisible(), "says what it does");
+        await box.locator("button[title='Remove photo']").tap();
+        const dialog = tess.locator(".modal");
+        await dialog.locator("footer .btn-secondary").tap({ timeout: 4000 }).catch(() => {});
+        ok(await box.locator("img").isVisible(), "stays");
+        await box.locator("button[title='Remove photo']").tap({ timeout: 4000 }).catch(() => {});
+        await dialog.locator("footer .btn-primary").tap({ timeout: 4000 }).catch(() => {});
+        await save(tess);
+        ok(!(await answers(id))["Photo of the burner"], "gone when they say so");
+    }],
+    ["X20", "what was typed is not left for the next person on the phone", async (ok) => {
+        const signIn = async (login) => {
+            await tess.context().clearCookies();
+            await tess.evaluate(() => localStorage.removeItem("web.lastConnectedUser"));
+            await tess.goto(`${L.U}/web/login`);
+            await tess.fill("#login", login);
+            await tess.fill("#password", login);
+            await tess.locator("button[type=submit]").first().tap();
+            await tess.waitForSelector(".o_web_client");
+        };
+        const id = await fresh();
+        await cut(tess, true);
+        await boxOf(tess).fill("Spare key under the mat");
+        await tapSave(tess);
+        ok((await kept(tess, id)).length === 1, "kept for who typed it");
+        const other = `pan_worksheet/another/${s.users.otto}/1`;
+        await tess.evaluate((key) => {
+            const at = Date.now() - 8 * 24 * 3600 * 1000;
+            localStorage.setItem(key, JSON.stringify({ at: Date.now(), answers: {} }));
+            localStorage.setItem(`${key}2`, JSON.stringify({ at, answers: {} }));
+        }, other);
+        await leave(tess, true);
+        await cut(tess, false);
+        await signIn("otto");
+        ok(await until(async () => !(await kept(tess, id)).length), "gone when another person logs in");
+        const left = await tess.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("pan_worksheet/")));
+        ok(left.join() === other, `of another database, seven days: ${left}`);
+        await signIn("tess");
+    }],
+    ["X22", "saved while the page was closing: not kept on the phone", async (ok) => {
+        const id = await fresh();
+        await cut(tess, true);
+        await quick(tess);
+        await boxOf(tess).fill("Saved after all");
+        await tapSave(tess);
+        await tess.waitForTimeout(500);
+        await leave(tess, true);
+        ok((await kept(tess, id)).length === 1, "kept");
+        await put(tess, id, "Remarks", { value_text: "Saved after all" });
+        await put(tess, id, "Valve closed", { value_check: "yes" });
+        await cut(tess, false);
+        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_today`);
+        ok(await until(async () => /2.1/.test(await tess.evaluate((key) => localStorage.getItem(key), (await kept(tess, id))[0])) && !/Saved after all/.test(await tess.evaluate(() => JSON.stringify(localStorage)))), "what was saved is gone, the pressure is not");
+        await put(tess, id, "Pressure", { value_number: 2.1 });
+        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_today`);
+        ok(await until(async () => !(await kept(tess, id)).length), "and then all of it");
+    }],
+    ["X23", "to another screen while the phone reads the photo", async (ok) => {
+        await fresh();
+        await tess.evaluate(() => {
+            const { decode } = HTMLImageElement.prototype;
+            HTMLImageElement.prototype.decode = async function () {
+                await new Promise((resolve) => setTimeout(resolve, 3000));
+                return decode.call(this);
+            };
+        });
+        await photo(tess, "Photo of the burner");
+        await tess.waitForTimeout(300);
+        await tess.locator(".o_breadcrumb a, .o_back_button, .breadcrumb-item a").first().tap();
+        await tess.waitForSelector(".o_pan_answer", { state: "detached" });
+        const said = await notice(tess, "make it again").catch(() => "nothing");
+        ok(said.includes("Photo of the burner"), said);
+        ok(!tess.errors.length && !(await tess.locator(".o_error_dialog").count()), tess.errors.join(" "));
+    }],
+    ["X21", "long words and units, and why the office cannot type", async (ok) => {
+        const [template] = await admin.rpc("pan.fsm.worksheet.template", "create", [[{ name: `Long ${L.RUN}`, question_ids: [
+            [0, 0, { name: "Verwarmingsketelonderhoudscontractnummeraanduidingsplaatje", question_type: "number", unit: "kilowattuur per vierkante meter per jaar" }],
+        ] }]]);
+        const id = await s.order({});
+        await admin.rpc("pan.fsm.worksheet", "create", [[{ order_id: id, template_id: template }]]);
+        await openOrder(tess, id);
+        const [[left, , width]] = await sizes(tess.locator(".o_pan_answer label"));
+        const [[, , input]] = await sizes(tess.locator(".o_pan_answer input"));
+        const wide = await tess.evaluate(() => { const el = document.querySelector(".o_content"); return el.scrollWidth - el.clientWidth; });
+        ok(left + width <= 390 && input >= 150 && wide <= 0, `${width} ${input} ${wide}`);
+        await tess.locator(".o_pan_answer").scrollIntoViewIfNeeded();
+        await shot(tess, "phone-worksheet-long");
+        await admin.rpc("fsm.order", "write", [[id], { signature: L.PNG.toString("base64"), signed_by: "Ada" }]);
+        await admin.open(`action-fieldservice.action_fsm_operation_order/${id}`);
+        await admin.getByRole("tab", { name: "Worksheets" }).click();
+        ok(await admin.locator(".o_pan_why_readonly:visible").count(), "the office reads why");
+        await shot(admin, "desktop-worksheet-signed");
     }],
     ["X15", "no error in the browser", async (ok) => {
         const errors = [...admin.errors, ...tess.errors, ...otto.errors];

@@ -2,7 +2,8 @@ import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { ConnectionLostError, rpc } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
-import { plain, readText } from "./reading";
+import { bothNumbers, plain, readText } from "./reading";
+import { changedNames, missingText, removedTexts } from "./messages";
 import { unsaved } from "./unsaved";
 
 import { reactive, toRaw } from "@odoo/owl";
@@ -39,9 +40,13 @@ class Keeper {
             if (this.sent) {
                 this.sent.isSaved = true;
             }
-            this.checking = this.afterSave();
+            // It never fails: who waits for it looks at what is true then. The error itself
+            // goes to Odoo, which says that the connection is lost.
+            this.checking = this.afterSave().catch((error) => {
+                Promise.reject(error);
+                return true;
+            });
         };
-        unsaved.clean();
     }
 
     get record() {
@@ -85,9 +90,11 @@ class Keeper {
         return !this.isAnswered(values) && Boolean(values.required || values.signature);
     }
 
-    /** It lies over Save on a phone: it stays only when something is lost. */
+    /** It stays only when something is lost, or has to be done again. */
     say(message, options = {}) {
-        this.notification.add(message, { type: "warning", sticky: true, ...options });
+        this.closeSaid?.[message]?.(); // not twice under each other
+        const close = this.notification.add(message, { type: "warning", sticky: true, ...options });
+        this.closeSaid = { ...this.closeSaid, [message]: close };
     }
 
     // Filling in
@@ -246,10 +253,11 @@ class Keeper {
         if (wrong.length) {
             const lines = wrong.map((id) => {
                 const value = this.state.raw[id];
-                return _t("%(question)s: %(value)s is not a number.", {
-                    question: this.find(id)?.data.name,
-                    value,
-                });
+                const question = this.find(id)?.data.name;
+                const both = bothNumbers(value);
+                return both
+                    ? _t("%(question)s, %(value)s: is this %(one)s or %(other)s?", { question, value, ...both })
+                    : _t("%(question)s: %(value)s is not a number.", { question, value });
             });
             this.say(lines.join(" "), { type: "danger", sticky: false });
             this.show(wrong[0]);
@@ -267,7 +275,7 @@ class Keeper {
             orderId: record.resId,
             order: record.data.display_name || record.data.name,
             entries: { ...this.entries },
-            signed: Boolean(changes.signature),
+            seen: changes.signature && this.answers.map(({ data, resId }) => ({ ...data, resId })),
         };
         this.sent = sent;
         this.model.mutex.getUnlockedDef().then(() => {
@@ -294,7 +302,7 @@ class Keeper {
         }
     }
 
-    async compare({ orderId, order, entries, signed }) {
+    async compare({ orderId, order, entries, seen }) {
         const here = () => this.record.resId === orderId && this.orderId === orderId;
         const ids = Object.keys(entries);
         const now = {};
@@ -349,7 +357,7 @@ class Keeper {
             }
             return true;
         }
-        if (!isRead && (theirs.length || signed)) {
+        if (!isRead && (theirs.length || seen)) {
             await this.record.load();
         }
         for (const id of theirs) {
@@ -358,30 +366,21 @@ class Keeper {
                 this.state.theirs[id] = entries[id];
             }
         }
-        if (signed && !this.record.data.signature) {
-            const message = _t("The worksheets changed. Let the customer sign again.");
-            this.say(message, { sticky: false, autocloseDelay: 8000 });
+        if (seen && !this.record.data.signature) {
+            const names = changedNames(seen, this.answers).join(", ");
+            this.say(_t("Changed by somebody else: %s. Let the customer sign again.", names));
             this.mayGoOn();
             return false;
+        }
+        if (theirs.length) {
+            this.isChosen();
         }
         return !theirs.length;
     }
 
     sayRemoved(ids, entries) {
-        const worksheets = {};
-        for (const id of ids) {
-            const { worksheet, question, values } = entries[id];
-            const text = values.value_text || values.signature_name;
-            const line = text ? `${question}: ${text}` : question;
-            (worksheets[worksheet] ||= []).push(line);
-        }
-        for (const [worksheet, lines] of Object.entries(worksheets)) {
-            this.say(
-                _t("%(worksheet)s was removed. Not saved: %(answers)s", {
-                    worksheet,
-                    answers: lines.join(", "),
-                })
-            );
+        for (const text of removedTexts(ids.map((id) => entries[id]))) {
+            this.say(text);
         }
     }
 
@@ -401,6 +400,17 @@ class Keeper {
         }
     }
 
+    /** Whether they chose between theirs and their own everywhere. */
+    isChosen() {
+        const open = this.answers.filter(({ resId }) => this.state.theirs[resId]);
+        if (open.length) {
+            const names = open.map(({ data }) => data.name).join(", ");
+            this.say(_t("Choose which answer stays: %s", names), { sticky: false });
+            this.show(open[0].resId);
+        }
+        return !open.length;
+    }
+
     // Before signing
 
     /** The office can have put another worksheet on it since: then its questions come on
@@ -417,13 +427,11 @@ class Keeper {
     mayGoOn() {
         const missing = this.answers.filter((a) => this.isMissing(this.values(a)));
         this.state.marked = missing.length > 0;
+        if (!this.isChosen()) {
+            return false;
+        }
         if (missing.length) {
-            const worksheets = {};
-            for (const { data } of missing) {
-                (worksheets[data.worksheet_id.display_name] ||= []).push(data.name);
-            }
-            const lines = Object.entries(worksheets).map(([w, names]) => `${w}: ${names.join(", ")}`);
-            this.say(_t("Answer these questions first. %s", lines.join(". ")), {
+            this.say(_t("Answer these questions first. %s", missingText(missing)), {
                 type: "danger",
                 sticky: false,
             });

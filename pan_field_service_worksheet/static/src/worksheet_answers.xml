@@ -40,11 +40,11 @@
                     <FileUploader acceptedFileExtensions="acceptedFiles" onUploaded.bind="onPhoto">
                         <t t-set-slot="toggler">
                             <button type="button" class="btn btn-secondary btn-lg flex-grow-1" t-att-id="id" t-on-click="onCamera">
-                                <i class="fa fa-camera me-2" /><t t-if="photo">Another photo</t><t t-else="">Take photo</t>
+                                <i class="fa fa-camera me-2" /><t t-if="photo">Replace Photo</t><t t-else="">Take photo</t>
                             </button>
                         </t>
                     </FileUploader>
-                    <button t-if="photo" type="button" class="btn btn-secondary btn-lg" aria-label="Remove photo" title="Remove photo" t-on-click="() => props.update({ photo: false })">
+                    <button t-if="photo" type="button" class="btn btn-secondary btn-lg" aria-label="Remove photo" title="Remove photo" t-on-click="() => this.onRemovePhoto()">
                         <i class="fa fa-trash" />
                     </button>
                 </div>
@@ -119,6 +119,7 @@
 
             <input t-else="" t-ref="input" autocomplete="off" class="form-control form-control-lg" t-att-type="type" t-att-id="id" t-on-input="onInput" t-on-blur="onBlur" />
 
+            <div t-if="whichNumber" class="o_pan_which_number text-danger mt-1" t-out="whichNumber" />
             <div t-if="type === 'number' and (outOfRange or props.record.data.limits)" class="small mt-1">
                 <span t-if="outOfRange" class="o_pan_out_of_range badge text-bg-warning me-2">Out of range</span>
                 <span class="text-muted" t-out="props.record.data.limits or ''" />

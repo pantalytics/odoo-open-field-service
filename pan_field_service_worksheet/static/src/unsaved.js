@@ -1,15 +1,21 @@
 import { browser } from "@web/core/browser/browser";
 import { deserializeDate } from "@web/core/l10n/dates";
+import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { session } from "@web/session";
+import { plain } from "./reading";
 
-const DAYS = 30; // of a work order that nobody opened again
+const DAYS = 7; // of a work order that nobody opened again
 
 /** What is not saved yet, in the browser of who typed it: a phone without a connection
  *  can close the page. By work order and by user. Pictures are too large to keep. */
 class Unsaved {
+    get ofDatabase() {
+        return `pan_worksheet/${session.db || ""}/`;
+    }
+
     get prefix() {
-        return `pan_worksheet/${session.db || ""}/${user.userId}/`;
+        return `${this.ofDatabase}${user.userId}/`;
     }
 
     read(orderId) {
@@ -65,13 +71,49 @@ class Unsaved {
         return answers;
     }
 
+    /** What was saved while the page was closing: nobody was there to hear of it. */
+    async dropSaved(orm) {
+        const { localStorage } = browser;
+        const keys = Object.keys(localStorage).filter((key) => key.startsWith(this.prefix));
+        const orderIds = keys.map((key) => key.slice(this.prefix.length));
+        const kept = Object.fromEntries(orderIds.map((id) => [id, this.read(id)]));
+        const ids = Object.values(kept).flatMap((answers) => Object.keys(answers).map(Number));
+        if (!ids.length) {
+            return;
+        }
+        const names = Object.values(kept).flatMap((answers) =>
+            Object.values(answers).flatMap(({ values }) => Object.keys(values))
+        );
+        const rows = await orm.silent.read(
+            "pan.fsm.worksheet.answer",
+            await orm.silent.search("pan.fsm.worksheet.answer", [["id", "in", ids]]),
+            [...new Set([...names, "version"])]
+        );
+        const now = Object.fromEntries(rows.map((row) => [row.id, row]));
+        for (const [orderId, answers] of Object.entries(kept)) {
+            for (const [id, { values, version, raw, picture }] of Object.entries(answers)) {
+                const row = now[id];
+                const isSaved = Object.entries(values).every(([name, value]) => {
+                    const there = row?.[name];
+                    return plain(Array.isArray(there) ? { id: there[0] } : there) === plain(value);
+                });
+                const isPictureLost = picture && row?.version === version;
+                if (row && isSaved && raw === undefined && !isPictureLost) {
+                    this.forget(orderId, id);
+                }
+            }
+        }
+    }
+
+    /** What is too old, and what another person of this database left on this phone. */
     clean() {
         const old = Date.now() - DAYS * 24 * 3600 * 1000;
         const { localStorage } = browser;
         const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
         for (const key of keys.filter((k) => k?.startsWith("pan_worksheet/"))) {
             try {
-                if (!(JSON.parse(localStorage.getItem(key)).at > old)) {
+                const isOfOther = key.startsWith(this.ofDatabase) && !key.startsWith(this.prefix);
+                if (isOfOther || !(JSON.parse(localStorage.getItem(key)).at > old)) {
                     localStorage.removeItem(key);
                 }
             } catch {
@@ -82,3 +124,13 @@ class Unsaved {
 }
 
 export const unsaved = new Unsaved();
+
+// When somebody logs in, not only on a work order.
+registry.category("services").add("pan_worksheet_unsaved", {
+    dependencies: ["orm"],
+    start(env, { orm }) {
+        unsaved.clean();
+        // Without a connection it stays until the next time.
+        unsaved.dropSaved(orm).catch(() => {});
+    },
+});

@@ -1,8 +1,23 @@
 import { formatDate } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
 
+/** 1.500 in Dutch is 1500 for one person and 1,5 for another: nobody guesses. */
+export function bothNumbers(text) {
+    const [, sign, whole, separator, rest] = /^(-?)([1-9]\d{0,2})([.,])(\d{3})$/.exec(text.trim()) || [];
+    if (!separator || separator !== localization.thousandsSep) {
+        return undefined;
+    }
+    return {
+        one: formatNumber(Number(`${sign}${whole}.${rest}`)),
+        other: `${sign}${whole}${rest}`,
+    };
+}
+
 // A point or a comma: a keyboard of a phone has one of the two, not always the right one.
 export function parseNumber(text) {
+    if (bothNumbers(text)) {
+        return undefined;
+    }
     const number = text.trim().replace(",", ".");
     return /^-?(\d+\.?\d*|\.\d+)$/.test(number) ? Number(number) : undefined;
 }

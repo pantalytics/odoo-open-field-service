@@ -1,3 +1,4 @@
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { isIOS } from "@web/core/browser/feature_detection";
 import { deserializeDate } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
@@ -8,9 +9,9 @@ import { FileUploader } from "@web/views/fields/file_handler";
 import { fileTypeMagicWordMap, ImageField } from "@web/views/fields/image/image_field";
 import { SignatureField } from "@web/views/fields/signature/signature_field";
 import { photoOf } from "@pan_field_service/my_work/photo";
-import { formatNumber, parseNumber, readText } from "./reading";
+import { bothNumbers, formatNumber, parseNumber, readText } from "./reading";
 
-import { Component, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, status, useEffect, useRef, useState } from "@odoo/owl";
 
 /** One question, with the input of its type. */
 export class WorksheetAnswer extends Component {
@@ -33,6 +34,7 @@ export class WorksheetAnswer extends Component {
     setup() {
         this.input = useRef("input");
         this.notification = useService("notification");
+        this.dialog = useService("dialog");
         this.state = useState({ isRefused: false });
         // What somebody is typing is not written over by a save, except by what somebody
         // else filled in: they read that first.
@@ -89,6 +91,11 @@ export class WorksheetAnswer extends Component {
     get isWrong() {
         const { raw } = this.props;
         return raw !== undefined && !/^-?[.,]?$/.test(raw.trim());
+    }
+
+    get whichNumber() {
+        const both = this.props.raw && bothNumbers(this.props.raw);
+        return both && _t("Is this %(one)s or %(other)s?", both);
     }
 
     get checks() {
@@ -188,15 +195,34 @@ export class WorksheetAnswer extends Component {
         this.props.save(); // a phone short of memory closes the page now
     }
 
+    /** The phone has it no more when it was taken here. */
+    onRemovePhoto() {
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Remove photo"),
+            body: this.props.record.data.name,
+            confirmLabel: _t("Remove"),
+            confirm: () => {
+                this.props.update({ photo: false });
+            },
+            cancel: () => {},
+        });
+    }
+
     async onPhoto(file) {
         let photo;
+        const { name } = this.props.record.data;
         try {
             photo = await photoOf(file);
         } catch {
-            const { name } = this.props.record.data;
             const message = _t("%s: this is no photo that can be used.", name);
             this.notification.add(message, { type: "danger" });
             this.state.isRefused = true;
+            return;
+        }
+        if (status(this) === "destroyed") {
+            // They went to another order while the phone was still reading it.
+            const message = _t("Not saved, make it again: %s", name);
+            this.notification.add(message, { type: "warning", sticky: true });
             return;
         }
         this.state.isRefused = false;

@@ -72,10 +72,9 @@ export class WorksheetAnswersField extends Component {
         onWillUnmount(() => keeper.stop());
     }
 
+    /** What became of the last save can have changed since: only what is true now stops. */
     async beforeFinal() {
-        if (!(await this.keeper.checking)) {
-            return false;
-        }
+        await this.keeper.checking;
         if (this.props.readonly) {
             return true;
         }
@@ -90,6 +89,7 @@ export class WorksheetAnswersField extends Component {
             return true;
         }
         keeper.isLeaving = true;
+        keeper.checking = Promise.resolve(true); // of this save, not of the one before
         try {
             await this.props.record.isDirty();
             await new Promise((resolve) => setTimeout(resolve));
