@@ -1,0 +1,32 @@
+.o_field_pan_worksheet_answers {
+    width: 100%;
+
+    .o_pan_answer {
+        max-width: 40rem;
+
+        .form-control,
+        .form-select {
+            border: 1px solid $border-color;
+            padding: 0.5rem 0.75rem;
+        }
+        .is-invalid {
+            border-color: $danger;
+        }
+        // Yes and No as wide as each other.
+        .flex-basis-0 {
+            flex-basis: 0;
+        }
+        .o_pan_photo {
+            max-width: 100%;
+            max-height: 240px;
+        }
+        .o_signature {
+            max-width: 100%;
+        }
+    }
+}
+
+.o_pan_worksheet_choice .o_radio_item {
+    padding: 0.75rem 0;
+    font-size: 1.1rem;
+}

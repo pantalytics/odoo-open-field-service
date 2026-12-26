@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The technician's screen -->
+    <record id="fsm_order_form_mobile" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.mobile.worksheet</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="pan_field_service.fsm_order_form_mobile" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='resolution']/.." position="before">
+                <group string="Worksheets" name="pan_worksheets" groups="pan_field_service.group_technician,fieldservice.group_fsm_user_own" invisible="not pan_worksheet_answer_ids and not pan_can_add_worksheet">
+                    <field name="pan_can_add_worksheet" invisible="1" />
+                    <field
+                        name="pan_worksheet_answer_ids"
+                        widget="pan_worksheet_answers"
+                        mode="list"
+                        nolabel="1"
+                        colspan="2"
+                        readonly="is_closed or pan_signed"
+                    />
+                    <button
+                        name="pan_action_add_worksheet"
+                        type="object"
+                        string="Add a worksheet"
+                        icon="fa-plus"
+                        class="btn btn-secondary btn-lg w-100"
+                        colspan="2"
+                        invisible="not pan_can_add_worksheet"
+                    />
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The office's form -->
+    <record id="fsm_order_form" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.worksheet</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="pan_field_service.fsm_order_form_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='pan_materials']" position="before">
+                <page string="Worksheets" name="pan_worksheets" groups="pan_field_service.group_technician,fieldservice.group_fsm_user_own">
+                    <field name="pan_worksheet_ids" readonly="pan_signed and not is_closed">
+                        <list editable="bottom">
+                            <field name="company_id" column_invisible="1" />
+                            <field name="pan_key" column_invisible="1" />
+                            <field name="id" column_invisible="1" />
+                            <field name="template_id" readonly="id" domain="[('question_ids', '!=', False)]" options="{'no_create': True, 'no_open': True}" />
+                            <field name="progress" />
+                        </list>
+                    </field>
+                    <field name="pan_worksheet_answer_ids" widget="pan_worksheet_answers" mode="list" readonly="pan_signed and not is_closed" />
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

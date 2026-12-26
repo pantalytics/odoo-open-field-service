@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- On the customer's report, before the photos of the order. -->
+    <template id="report_work_order_document" inherit_id="pan_field_service.report_work_order_document">
+        <xpath expr="//div[hasclass('o_pan_photos')]" position="before">
+            <div t-foreach="doc._pan_report_worksheets()" t-as="worksheet" class="o_pan_worksheet">
+                <h4 t-out="worksheet.display_name" />
+                <t t-foreach="worksheet._pan_report_blocks()" t-as="block">
+                    <h5 t-if="block['kind'] == 'heading'" class="mt-3" t-out="block['answers'].name" />
+                    <table t-elif="block['kind'] == 'answer'" class="table table-sm">
+                        <tr t-foreach="block['answers']" t-as="answer">
+                            <td style="width: 50%;"><span t-field="answer.name" /></td>
+                            <td>
+                                <span t-if="answer.question_type in ('text', 'long_text')" t-field="answer.value_text" />
+                                <span t-else="" t-out="answer.answer" />
+                                <t t-if="answer.out_of_range">
+                                    <strong class="o_pan_out_of_range">Out of range</strong>
+                                    <span>(<span t-out="answer.limits" />)</span>
+                                </t>
+                            </td>
+                        </tr>
+                    </table>
+                    <!-- In rows of their own: wkhtmltopdf does not wrap. -->
+                    <t t-elif="block['kind'] == 'photo'">
+                        <div t-foreach="range(0, len(block['answers']), 3)" t-as="first" class="row" style="page-break-inside: avoid;">
+                            <div t-foreach="block['answers'][first:first + 3]" t-as="answer" class="col-4 mb-3">
+                                <img t-att-src="image_data_uri(answer.photo_1024)" style="max-width: 100%; max-height: 8cm;" />
+                                <div class="small" t-field="answer.name" />
+                            </div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div t-foreach="block['answers']" t-as="answer" class="o_pan_worksheet_signature mb-3" style="page-break-inside: avoid;">
+                            <div t-field="answer.name" />
+                            <img t-att-src="image_data_uri(answer.signature)" style="max-height: 4cm; max-width: 8cm;" />
+                            <p>
+                                <span t-field="answer.signature_name" /><t t-if="answer.signature_on">, <span t-field="answer.signature_on" t-options="{'hide_seconds': True}" /></t>
+                            </p>
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service_worksheet.Answers">
+        <div t-foreach="worksheets" t-as="worksheet" t-key="worksheet.id" class="o_pan_worksheet mb-4">
+            <div class="d-flex align-items-baseline gap-2 border-bottom mb-3 pb-1">
+                <h4 class="mb-0" t-out="worksheet.name" />
+                <span class="o_pan_progress text-muted" t-out="worksheet.done + '/' + worksheet.asked" />
+                <button t-if="worksheet.mayRemove" type="button" class="btn btn-link ms-auto" t-on-click="() => this.remove(worksheet)">Remove</button>
+            </div>
+            <WorksheetAnswer
+                t-foreach="worksheet.answers"
+                t-as="answer"
+                t-key="answer.resId"
+                record="answer"
+                values="values(answer)"
+                readonly="!!props.readonly"
+                update="(changes) => this.update(answer.resId, changes)"
+                setInvalid="(is) => this.setInvalid(answer.resId, is)"
+                save="() => this.save()"
+            />
+        </div>
+    </t>
+
+    <t t-name="pan_field_service_worksheet.Answer">
+        <h5 t-if="type === 'heading'" class="o_pan_heading mt-4 mb-3" t-out="props.record.data.name" />
+        <div t-else="" class="o_pan_answer mb-4" t-att-data-question="props.record.data.name" t-att-data-type="type">
+            <label class="fw-bold d-block mb-1" t-att-for="id">
+                <t t-out="props.record.data.name" /><span t-if="props.record.data.required and !props.readonly" class="text-danger" title="Required"> *</span>
+            </label>
+            <div t-if="props.record.data.help and !props.readonly" class="text-muted small mb-1" t-out="props.record.data.help" />
+
+            <t t-if="type === 'photo'">
+                <img t-if="photo" class="o_pan_photo d-block mb-2 rounded" t-att-src="photo" t-att-alt="props.record.data.name" />
+                <div t-if="!props.readonly" class="d-flex gap-2">
+                    <FileUploader acceptedFileExtensions="acceptedFiles" onUploaded.bind="onPhoto">
+                        <t t-set-slot="toggler">
+                            <button type="button" class="btn btn-secondary btn-lg flex-grow-1" t-att-id="id" t-on-click="onCamera">
+                                <i class="fa fa-camera me-2" /><t t-if="photo">Another photo</t><t t-else="">Take photo</t>
+                            </button>
+                        </t>
+                    </FileUploader>
+                    <button t-if="photo" type="button" class="btn btn-secondary btn-lg" aria-label="Remove photo" title="Remove photo" t-on-click="() => props.update({ photo: false })">
+                        <i class="fa fa-trash" />
+                    </button>
+                </div>
+            </t>
+
+            <t t-elif="type === 'signature'">
+                <input
+                    t-if="!props.readonly"
+                    type="text"
+                    autocomplete="off"
+                    class="form-control form-control-lg mb-2"
+                    placeholder="Name"
+                    t-att-id="id"
+                    t-att-value="props.values.signature_name or ''"
+                    t-att-readonly="props.record.data.signature and props.record.data.signature_name ? 'readonly' : false"
+                    t-on-input="onName"
+                />
+                <SignatureField t-if="!props.readonly or props.values.signature" name="'signature'" record="signing" readonly="props.readonly" defaultFont="''" fullName="'signature_name'" />
+                <div t-if="props.readonly" t-out="props.values.signature_name or ''" />
+                <button t-if="props.values.signature and !props.readonly" type="button" class="btn btn-link px-0 d-block" t-on-click="() => props.update({ signature: false })">Remove signature</button>
+            </t>
+
+            <div t-elif="props.readonly" class="o_pan_read" style="white-space: pre-line;" t-out="readText or '-'" />
+
+            <div t-elif="type === 'check'" class="d-flex gap-2" role="group" t-att-aria-label="props.record.data.name">
+                <button
+                    t-foreach="checks"
+                    t-as="check"
+                    t-key="check.id"
+                    type="button"
+                    class="btn btn-lg flex-grow-1 flex-basis-0"
+                    t-att-class="props.values.value_check === check.id ? 'btn-primary' : 'btn-secondary'"
+                    t-att-aria-pressed="props.values.value_check === check.id ? 'true' : 'false'"
+                    t-on-click="() => this.onCheck(check.id)"
+                    t-out="check.name"
+                />
+            </div>
+
+            <t t-elif="type === 'choice'">
+                <select t-if="props.record.data.options.length > 6" class="form-select form-select-lg" t-att-id="id" t-on-change="onSelect">
+                    <option value="" t-att-selected="!props.values.choice_id" />
+                    <option
+                        t-foreach="props.record.data.options"
+                        t-as="option"
+                        t-key="option.id"
+                        t-att-value="option.id"
+                        t-att-selected="props.values.choice_id and props.values.choice_id.id === option.id"
+                        t-out="option.name"
+                    />
+                </select>
+                <div t-else="" class="d-flex flex-wrap gap-2" role="group" t-att-aria-label="props.record.data.name">
+                    <button
+                        t-foreach="props.record.data.options"
+                        t-as="option"
+                        t-key="option.id"
+                        type="button"
+                        class="btn btn-lg flex-grow-1"
+                        t-att-class="props.values.choice_id and props.values.choice_id.id === option.id ? 'btn-primary' : 'btn-secondary'"
+                        t-att-aria-pressed="props.values.choice_id and props.values.choice_id.id === option.id ? 'true' : 'false'"
+                        t-on-click="() => this.onChoice(option)"
+                        t-out="option.name"
+                    />
+                </div>
+            </t>
+
+            <textarea t-elif="type === 'long_text'" t-ref="input" class="form-control form-control-lg" rows="3" t-att-id="id" t-on-input="onInput" t-on-blur="onBlur" />
+
+            <div t-elif="type === 'number'" class="input-group input-group-lg">
+                <input t-ref="input" type="text" autocomplete="off" class="form-control" t-att-inputmode="inputMode" t-att-id="id" t-on-input="onInput" t-on-blur="onBlur" />
+                <span t-if="props.record.data.unit" class="input-group-text" t-out="props.record.data.unit" />
+            </div>
+
+            <input t-else="" t-ref="input" autocomplete="off" class="form-control form-control-lg" t-att-type="type" t-att-id="id" t-on-input="onInput" t-on-blur="onBlur" />
+
+            <div t-if="type === 'number' and (outOfRange or props.record.data.limits)" class="small mt-1">
+                <span t-if="outOfRange" class="o_pan_out_of_range badge text-bg-warning me-2">Out of range</span>
+                <span class="text-muted" t-out="props.record.data.limits or ''" />
+            </div>
+        </div>
+    </t>
+</templates>

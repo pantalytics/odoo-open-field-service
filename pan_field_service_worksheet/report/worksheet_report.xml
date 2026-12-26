@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- To look at, or to fill in on paper. -->
+    <record id="action_report_empty_worksheet" model="ir.actions.report">
+        <field name="name">Empty worksheet</field>
+        <field name="model">pan.fsm.worksheet.template</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pan_field_service_worksheet.report_empty_worksheet</field>
+        <field name="report_file">pan_field_service_worksheet.report_empty_worksheet</field>
+        <field name="print_report_name">object.name</field>
+        <field name="binding_model_id" ref="model_pan_fsm_worksheet_template" />
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_empty_worksheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 t-field="doc.name" />
+                        <table class="table table-sm">
+                            <tr t-foreach="doc.question_ids" t-as="question" style="page-break-inside: avoid;">
+                                <td t-if="question.question_type == 'heading'" colspan="2"><h5 class="mt-3" t-field="question.name" /></td>
+                                <t t-else="">
+                                    <td style="width: 50%;">
+                                        <span t-field="question.name" /><t t-if="question.required"> *</t>
+                                        <div t-if="question.help" class="small text-muted" t-field="question.help" />
+                                    </td>
+                                    <td>
+                                        <t t-if="question.question_type == 'check'">
+                                            <div>
+                                                <div class="d-inline-block" style="width: 0.6cm; height: 0.4cm; border: 1px solid black;" />
+                                                <div class="d-inline-block me-4">Yes</div>
+                                                <div class="d-inline-block" style="width: 0.6cm; height: 0.4cm; border: 1px solid black;" />
+                                                <div class="d-inline-block">No</div>
+                                            </div>
+                                        </t>
+                                        <div t-elif="question.question_type == 'choice'" t-foreach="question.option_ids" t-as="option">
+                                            <div class="d-inline-block" style="width: 0.6cm; height: 0.4cm; border: 1px solid black;" /> <span t-field="option.name" />
+                                        </div>
+                                        <t t-elif="question.question_type == 'number'">
+                                            <span style="display: inline-block; width: 4cm; border-bottom: 1px solid black;">&#160;</span> <span t-field="question.unit" />
+                                            <div t-if="question.limits" class="small text-muted" t-out="question.limits" />
+                                        </t>
+                                        <div t-elif="question.question_type in ('long_text', 'signature', 'photo')" style="height: 3cm;" />
+                                        <div t-else="" style="height: 0.7cm;" />
+                                    </td>
+                                </t>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

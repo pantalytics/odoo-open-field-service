@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Templates: of the company or of everybody. -->
+    <record id="rule_template_company" model="ir.rule">
+        <field name="name">Worksheet templates: the template's company</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_template" />
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_question_company" model="ir.rule">
+        <field name="name">Worksheet questions: the template's company</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_question" />
+        <field name="domain_force">[('template_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_option_company" model="ir.rule">
+        <field name="name">Worksheet options: the template's company</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_option" />
+        <field name="domain_force">[('question_id.template_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <!-- What is on a work order follows that order: its company for everybody, a
+         technician's own orders for a technician. -->
+    <record id="rule_worksheet_company" model="ir.rule">
+        <field name="name">Worksheets: the order's company</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet" />
+        <field name="domain_force">[('order_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_worksheet_technician" model="ir.rule">
+        <field name="name">Worksheets: a technician's own orders</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet" />
+        <field name="domain_force">['|', ('order_id.person_id.partner_id.user_ids', 'in', user.id), ('order_id.person_ids.partner_id.user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('pan_field_service.group_technician'))]" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <!-- What the office asks stays. What they added themselves can go. -->
+    <record id="rule_worksheet_technician_remove" model="ir.rule">
+        <field name="name">Worksheets: a technician removes what they added</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet" />
+        <field name="domain_force">[('create_uid', '=', user.id)] + ['|', ('order_id.person_id.partner_id.user_ids', 'in', user.id), ('order_id.person_ids.partner_id.user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('pan_field_service.group_technician'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+    </record>
+    <record id="rule_worksheet_fsm_user" model="ir.rule">
+        <field name="name">Worksheets: field service users</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('fieldservice.group_fsm_user_own'))]" />
+    </record>
+    <record id="rule_answer_company" model="ir.rule">
+        <field name="name">Worksheet answers: the order's company</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_answer" />
+        <field name="domain_force">[('order_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_answer_technician" model="ir.rule">
+        <field name="name">Worksheet answers: a technician's own orders</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_answer" />
+        <field name="domain_force">['|', ('order_id.person_id.partner_id.user_ids', 'in', user.id), ('order_id.person_ids.partner_id.user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('pan_field_service.group_technician'))]" />
+    </record>
+    <record id="rule_answer_fsm_user" model="ir.rule">
+        <field name="name">Worksheet answers: field service users</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_answer" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('fieldservice.group_fsm_user_own'))]" />
+    </record>
+    <record id="rule_choice_company" model="ir.rule">
+        <field name="name">Worksheet choices: the order's company</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_choice" />
+        <field name="domain_force">[('answer_id.order_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_choice_technician" model="ir.rule">
+        <field name="name">Worksheet choices: a technician's own orders</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_choice" />
+        <field name="domain_force">['|', ('answer_id.order_id.person_id.partner_id.user_ids', 'in', user.id), ('answer_id.order_id.person_ids.partner_id.user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('pan_field_service.group_technician'))]" />
+    </record>
+    <record id="rule_choice_fsm_user" model="ir.rule">
+        <field name="name">Worksheet choices: field service users</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_choice" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('fieldservice.group_fsm_user_own'))]" />
+    </record>
+    <record id="rule_add_own" model="ir.rule">
+        <field name="name">Add a worksheet: one's own</field>
+        <field name="model_id" ref="model_pan_fsm_worksheet_add" />
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

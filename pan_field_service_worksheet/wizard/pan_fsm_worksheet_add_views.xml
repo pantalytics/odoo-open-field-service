@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="pan_fsm_worksheet_add_form" model="ir.ui.view">
+        <field name="name">pan.fsm.worksheet.add.form</field>
+        <field name="model">pan.fsm.worksheet.add</field>
+        <field name="arch" type="xml">
+            <form string="Add a worksheet">
+                <field name="order_id" invisible="1" />
+                <field name="template_ids" invisible="1" />
+                <field name="template_id" widget="radio" nolabel="1" required="1" class="o_pan_worksheet_choice" />
+                <footer>
+                    <button name="action_add" type="object" string="Add" class="btn-primary" data-hotkey="q" />
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

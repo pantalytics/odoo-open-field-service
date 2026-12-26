@@ -1,0 +1,694 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_field_service_worksheet
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_line.py:0
+msgid "%(lowest)s to %(highest)s"
+msgstr "%(lowest)s tot %(highest)s"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
+msgid "%s (copy)"
+msgstr "%s (kopie)"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
+msgid "%s is on work orders. Archive it instead."
+msgstr "%s staat op werkbonnen. Archiveer het in plaats daarvan."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+msgid "%s signed this. Remove the signature first."
+msgstr "%s heeft hier getekend. Verwijder eerst de handtekening."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+msgid "%s, another picture"
+msgstr "%s, andere afbeelding"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_work_order_document
+msgid "<strong class=\"o_pan_out_of_range\">Out of range</strong>"
+msgstr "<strong class=\"o_pan_out_of_range\">Buiten de grenzen</strong>"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,help:pan_field_service_worksheet.field_fsm_order_type__pan_worksheet_template_ids
+msgid "A work order of this type gets these worksheets."
+msgstr "Een werkbon van dit type krijgt deze werkbladen."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet.py:0
+msgid "A worksheet stays as it is. Remove it and add another."
+msgstr ""
+"Een werkblad blijft zoals het is. Verwijder het en voeg een ander toe."
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__active
+msgid "Active"
+msgstr "Actief"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.pan_fsm_worksheet_add_form
+msgid "Add"
+msgstr "Toevoegen"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/fsm_order.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.pan_fsm_worksheet_add_form
+msgid "Add a worksheet"
+msgstr "Werkblad toevoegen"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_pan_fsm_worksheet_add
+msgid "Add a worksheet to a work order"
+msgstr "Werkblad toevoegen aan een werkbon"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Another photo"
+msgstr "Andere foto"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__answer_ids
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__answer
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__answer_id
+msgid "Answer"
+msgstr "Antwoord"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/fsm_order.py:0
+msgid ""
+"Answer these questions first.\n"
+"%s"
+msgstr ""
+"Beantwoord eerst deze vragen.\n"
+"%s"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_search
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_line.py:0
+msgid "At least %s"
+msgstr "Minimaal %s"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_line.py:0
+msgid "At most %s"
+msgstr "Maximaal %s"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_ir_attachment
+msgid "Attachment"
+msgstr "Bijlage"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
+msgid "Boiler maintenance"
+msgstr "Ketelonderhoud"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__choice_id
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__choice
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__choice
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__choice
+msgid "Choice"
+msgstr "Keuze"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__choice_ids
+msgid "Choices"
+msgstr "Keuzes"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_question_form
+msgid "Close the valve first"
+msgstr "Sluit eerst de kraan"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__company_id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,help:pan_field_service_worksheet.field_pan_fsm_worksheet__company_id
+msgid "Company related to this order"
+msgstr "Bedrijf van deze werkbon"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.actions.act_window,help:pan_field_service_worksheet.action_worksheet_template
+msgid "Create a worksheet template"
+msgstr "Maak een werkbladsjabloon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__create_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__create_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__create_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__create_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__create_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__create_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__create_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__create_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__create_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__create_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__create_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__create_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__value_date
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__date
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__date
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__date
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__details
+msgid "Details"
+msgstr "Details"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.pan_fsm_worksheet_add_form
+msgid "Discard"
+msgstr "Annuleren"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order_type__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_field_service_worksheet
+#: model:ir.actions.report,name:pan_field_service_worksheet.action_report_empty_worksheet
+msgid "Empty worksheet"
+msgstr "Leeg werkblad"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.js:0
+msgid "Everything filled in on it is removed too."
+msgstr "Alles wat erop is ingevuld, wordt ook verwijderd."
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_fsm_order
+msgid "Field Service Order"
+msgstr "Werkbon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_fsm_order_type
+msgid "Field Service Order Type"
+msgstr "Type werkbon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__progress
+msgid "Filled in"
+msgstr "Ingevuld"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
+msgid "Give %s the options to choose from."
+msgstr "Geef %s de opties om uit te kiezen."
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__heading
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__heading
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__heading
+msgid "Heading"
+msgstr "Kop"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__help
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__help
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__help
+msgid "Help"
+msgstr "Hulp"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__highest
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__highest
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__highest
+msgid "Highest"
+msgstr "Hoogste"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__has_highest
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__has_highest
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__has_highest
+msgid "Highest value"
+msgstr "Hoogste waarde"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order_type__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_ir_attachment__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__pan_key
+msgid "Key"
+msgstr "Sleutel"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__write_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__write_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__write_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__write_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__write_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__write_uid
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__write_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__write_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__write_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__write_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__write_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__write_date
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__limits
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__limits
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__limits
+msgid "Limits"
+msgstr "Grenzen"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__long_text
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__long_text
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__long_text
+msgid "Long text"
+msgstr "Lange tekst"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__lowest
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__lowest
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__lowest
+msgid "Lowest"
+msgstr "Laagste"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__has_lowest
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__has_lowest
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__has_lowest
+msgid "Lowest value"
+msgstr "Laagste waarde"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__may_remove
+msgid "May Remove"
+msgstr "Mag verwijderen"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__signature_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__value_check__no
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
+msgid "No"
+msgstr "Nee"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.js:0
+msgid "Nothing is filled in on it."
+msgstr "Er is niets op ingevuld."
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__value_number
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__number
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__number
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__number
+msgid "Number"
+msgstr "Getal"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__number_filled
+msgid "Number Filled"
+msgstr "Getal ingevuld"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+msgid "Only the answers of a worksheet can be changed."
+msgstr "Alleen de antwoorden van een werkblad kun je wijzigen."
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__name
+msgid "Option"
+msgstr "Optie"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__options
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__option_ids
+msgid "Options"
+msgstr "Opties"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order__display_name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__order_id
+msgid "Order"
+msgstr "Werkbon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__out_of_range
+msgid "Out Of Range"
+msgstr "Buiten de grenzen"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_answer_read_list
+msgid "Out of range"
+msgstr "Buiten de grenzen"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order__pan_can_add_worksheet
+msgid "Pan Can Add Worksheet"
+msgstr "Kan een werkblad toevoegen"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__photo
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__photo
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__photo
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__photo
+msgid "Photo"
+msgstr "Foto"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__photo_1024
+msgid "Photo 1024"
+msgstr "Foto 1024"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__photo_256
+msgid "Photo 256"
+msgstr "Foto 256"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
+msgid "Print empty"
+msgstr "Leeg afdrukken"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__name
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__question_id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__name
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_question_form
+msgid "Question"
+msgstr "Vraag"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__question_ids
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
+msgid "Questions"
+msgstr "Vragen"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.js:0
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Remove"
+msgstr "Verwijderen"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.js:0
+msgid "Remove %s"
+msgstr "%s verwijderen"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Remove photo"
+msgstr "Foto verwijderen"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Remove signature"
+msgstr "Handtekening verwijderen"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__required
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__required
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__required
+msgid "Required"
+msgstr "Verplicht"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__sequence
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__sequence
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__sequence
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__sequence
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__sequence
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__sequence
+msgid "Sequence"
+msgstr "Volgorde"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__signature
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__signature
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__signature
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__signature
+msgid "Signature"
+msgstr "Handtekening"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+msgid "Signed by %s"
+msgstr "Getekend door %s"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__signature_on
+msgid "Signed on"
+msgstr "Getekend op"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Take photo"
+msgstr "Foto maken"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__template_ids
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__template_id
+msgid "Template"
+msgstr "Sjabloon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__question_id
+msgid "Template question"
+msgstr "Vraag uit het sjabloon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__value_text
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__text
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__text
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__text
+msgid "Text"
+msgstr "Tekst"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
+msgid "The lowest value of %s is above the highest."
+msgstr "De laagste waarde van %s ligt boven de hoogste."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+msgid "This is no answer to %s."
+msgstr "Dit is geen antwoord op %s."
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.constraint,message:pan_field_service_worksheet.constraint_pan_fsm_worksheet_once
+msgid "This is saved already."
+msgstr "Dit is al opgeslagen."
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__question_type
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__question_type
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__question_type
+msgid "Type"
+msgstr "Type"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__unit
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__unit
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__unit
+msgid "Unit"
+msgstr "Eenheid"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__order_id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__order_id
+msgid "Work order"
+msgstr "Werkbon"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet.py:0
+#: model:ir.model,name:pan_field_service_worksheet.model_pan_fsm_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__template_id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_add__template_id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__worksheet_id
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__worksheet_ids
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_form
+msgid "Worksheet"
+msgstr "Werkblad"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_template__worksheet_count
+msgid "Worksheet Count"
+msgstr "Aantal werkbladen"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_pan_fsm_worksheet_answer
+msgid "Worksheet answer"
+msgstr "Antwoord op een werkblad"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order__pan_worksheet_answer_ids
+msgid "Worksheet answers"
+msgstr "Antwoorden op werkbladen"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_pan_fsm_worksheet_choice
+msgid "Worksheet choice"
+msgstr "Keuze op een werkblad"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_pan_fsm_worksheet_line
+msgid "Worksheet question"
+msgstr "Vraag op een werkblad"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_pan_fsm_worksheet_template
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
+msgid "Worksheet template"
+msgstr "Werkbladsjabloon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_pan_fsm_worksheet_option
+msgid "Worksheet template option"
+msgstr "Optie van een werkbladsjabloon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model,name:pan_field_service_worksheet.model_pan_fsm_worksheet_question
+msgid "Worksheet template question"
+msgstr "Vraag van een werkbladsjabloon"
+
+#. module: pan_field_service_worksheet
+#: model:ir.actions.act_window,name:pan_field_service_worksheet.action_worksheet_template
+#: model:ir.ui.menu,name:pan_field_service_worksheet.menu_worksheet_template
+msgid "Worksheet templates"
+msgstr "Werkbladsjablonen"
+
+#. module: pan_field_service_worksheet
+#: model:ir.actions.act_window,name:pan_field_service_worksheet.action_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order__pan_worksheet_ids
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order_type__pan_worksheet_template_ids
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.fsm_order_form
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
+msgid "Worksheets"
+msgstr "Werkbladen"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__value_check__yes
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
+msgid "Yes"
+msgstr "Ja"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__value_check
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__question_type__check
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_line__question_type__check
+#: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_question__question_type__check
+msgid "Yes or no"
+msgstr "Ja of nee"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,help:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__number_filled
+msgid "Zero is an answer, an empty number is not."
+msgstr "Nul is een antwoord, een leeg getal niet."
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_question_form
+msgid "bar"
+msgstr "bar"
+
+#. module: pan_field_service_worksheet
+#: model:ir.actions.report,print_report_name:pan_field_service_worksheet.action_report_empty_worksheet
+msgid "object.name"
+msgstr "object.name"

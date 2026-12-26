@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- What the screen of the answers reads. Nothing in it is computed from an answer:
+         that would ask the server something with every key. -->
+    <record id="worksheet_answer_list" model="ir.ui.view">
+        <field name="name">pan.fsm.worksheet.answer.list</field>
+        <field name="model">pan.fsm.worksheet.answer</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" limit="1000">
+                <field name="worksheet_id" readonly="1" />
+                <field name="name" readonly="1" />
+                <field name="question_type" readonly="1" />
+                <field name="help" readonly="1" column_invisible="1" />
+                <field name="required" readonly="1" column_invisible="1" />
+                <field name="unit" readonly="1" column_invisible="1" />
+                <field name="has_lowest" readonly="1" column_invisible="1" />
+                <field name="lowest" readonly="1" column_invisible="1" />
+                <field name="has_highest" readonly="1" column_invisible="1" />
+                <field name="highest" readonly="1" column_invisible="1" />
+                <field name="limits" readonly="1" column_invisible="1" />
+                <field name="options" readonly="1" column_invisible="1" />
+                <field name="may_remove" readonly="1" column_invisible="1" />
+                <field name="value_check" />
+                <field name="value_text" />
+                <field name="value_number" />
+                <field name="number_filled" column_invisible="1" />
+                <field name="value_date" />
+                <field name="choice_id" />
+                <field name="photo" column_invisible="1" />
+                <field name="signature" column_invisible="1" />
+                <field name="signature_name" />
+                <field name="write_date" readonly="1" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="worksheet_answer_read_list" model="ir.ui.view">
+        <field name="name">pan.fsm.worksheet.answer.list.read</field>
+        <field name="model">pan.fsm.worksheet.answer</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" limit="1000" decoration-bf="question_type == 'heading'" decoration-warning="out_of_range">
+                <field name="name" />
+                <field name="answer" />
+                <field name="limits" />
+                <field name="question_type" column_invisible="1" />
+                <field name="out_of_range" string="Out of range" widget="boolean" />
+            </list>
+        </field>
+    </record>
+
+    <record id="worksheet_list" model="ir.ui.view">
+        <field name="name">pan.fsm.worksheet.list</field>
+        <field name="model">pan.fsm.worksheet</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="order_id" />
+                <field name="template_id" />
+                <field name="progress" />
+                <field name="create_date" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </list>
+        </field>
+    </record>
+
+    <record id="worksheet_form" model="ir.ui.view">
+        <field name="name">pan.fsm.worksheet.form</field>
+        <field name="model">pan.fsm.worksheet</field>
+        <field name="arch" type="xml">
+            <form string="Worksheet" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="template_id" readonly="1" />
+                        <field name="order_id" readonly="1" />
+                        <field name="progress" />
+                    </group>
+                    <field name="answer_ids" readonly="1" context="{'list_view_ref': 'pan_field_service_worksheet.worksheet_answer_read_list'}" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="worksheet_search" model="ir.ui.view">
+        <field name="name">pan.fsm.worksheet.search</field>
+        <field name="model">pan.fsm.worksheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id" />
+                <field name="template_id" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_worksheet" model="ir.actions.act_window">
+        <field name="name">Worksheets</field>
+        <field name="res_model">pan.fsm.worksheet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
