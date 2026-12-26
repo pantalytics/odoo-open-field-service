@@ -7,6 +7,7 @@ technician answers them on the phone, and they are on the customer's report.
 |---|---|---|
 | Technician | ![](screenshots/phone-worksheet.png) | ![](screenshots/desktop-worksheet-technician.png) |
 | Questions left | ![](screenshots/phone-worksheet-required.png) | |
+| 1500 or 1,5 | ![](screenshots/phone-worksheet-which-number.png) | |
 | Changed by somebody else | ![](screenshots/phone-worksheet-somebody-else.png) | |
 | Office | | ![](screenshots/desktop-worksheet.png) |
 | Template | ![](screenshots/phone-worksheet-template.png) | ![](screenshots/desktop-worksheet-template.png) |
