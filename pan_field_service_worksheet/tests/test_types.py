@@ -88,6 +88,78 @@ class TestTypes(WorksheetCase):
         self.assertEqual(self.other_type.pan_worksheet_template_ids, new | self.leak)
         self.assertFalse(new.copy().order_type_ids)
 
+    def asked(self, order):
+        return order.pan_worksheet_answer_ids.sorted("sequence").mapped("name")
+
+    def questions(self):
+        self.template.invalidate_recordset(["question_ids"])
+        return self.template.question_ids.mapped("name")
+
+    def test_other_questions_go_to_planned_orders(self):
+        planned, filled, started, signed, emptied = (
+            self.order(person=self.tech, type=self.boiler.id) for _n in range(5)
+        )
+        self.answer(filled.pan_worksheet_ids, "Serial number").value_text = "SN 1"
+        taken_away = self.answer(emptied.pan_worksheet_ids, "Serial number")
+        taken_away.value_text = "SN 1"
+        taken_away.value_text = False
+        started.pan_started_at = "2026-12-01 08:00:00"
+        self.fill(signed.pan_worksheet_ids)
+        self.sign(signed)
+        old = self.asked(planned)
+        kept = self.answer(planned.pan_worksheet_ids, "Remarks")
+        sent = []
+        self.patch(
+            type(self.env["res.users"]),
+            "_bus_send",
+            lambda user, kind, message, **more: sent.append(message["message"]),
+        )
+        questions = {q.name: q for q in self.template.question_ids}
+        self.template.question_ids = [
+            (1, questions["Serial number"].id, {"name": "Number on the label"}),
+            (
+                1,
+                questions["Condition"].id,
+                {"option_ids": [(0, 0, {"name": "Broken", "sequence": 9})]},
+            ),
+            (2, questions["Tenant"].id),
+            (0, 0, {"name": "Leaks", "sequence": 0}),
+        ]
+        self.assertEqual(
+            sent,
+            [
+                "Open work orders with the new questions: 1. "
+                "With the old ones, because work was done: 4."
+            ],
+        )
+        self.assertEqual(self.asked(planned), self.questions())
+        self.assertIn("Number on the label", self.asked(planned))
+        condition = self.answer(planned.pan_worksheet_ids, "Condition")
+        self.assertEqual(condition.choice_ids.mapped("name"), ["Good", "Bad", "Broken"])
+        self.assertTrue(kept.exists(), "what did not change is not made again")
+        for order in (filled, started, signed, emptied):
+            self.assertEqual(self.asked(order), old)
+        # Nothing else to ask: nothing to say.
+        self.template.question_ids = [(1, questions["Remarks"].id, {"sequence": 8})]
+        self.template.name = "Another name"
+        self.assertEqual(len(sent), 1)
+        # Another order of the questions, all of them with the same sequence.
+        self.template.question_ids = [
+            (1, q.id, {"sequence": 10}) for q in self.template.question_ids
+        ]
+        self.template.question_ids = [(1, questions["Remarks"].id, {"help": "All"})]
+        self.assertEqual(self.asked(planned), self.questions())
+
+    def test_a_question_in_another_language(self):
+        self.env["res.lang"]._activate_lang("nl_NL")
+        order = self.order(type=self.boiler.id)
+        remarks = self.template.question_ids.filtered(lambda q: q.name == "Remarks")
+        self.template.with_context(lang="nl_NL").question_ids = [
+            (1, remarks.id, {"name": "Opmerkingen"})
+        ]
+        answer = self.answer(order.pan_worksheet_ids, "Remarks")
+        self.assertEqual(answer.with_context(lang="nl_NL").name, "Opmerkingen")
+
     def test_a_copy_with_another_type(self):
         order = self.order(type=self.boiler.id)
         self.worksheet(order, self.leak)

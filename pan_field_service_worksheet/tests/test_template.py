@@ -39,6 +39,8 @@ class TestTemplate(WorksheetCase):
         with self.refused_with(ValidationError, "above the highest"):
             Question.create({**question, "question_type": "number", **limits})
         condition = self.template.question_ids.filtered("option_ids")
+        with self.refused_with(ValidationError, "has the option Good twice"):
+            condition.option_ids = [(0, 0, {"name": "Good "})]
         # Every option replaced in one save.
         condition.option_ids = [(2, o.id) for o in condition.option_ids] + [
             (0, 0, {"name": "Fair"})

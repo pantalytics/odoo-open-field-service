@@ -79,6 +79,7 @@ class PanFsmWorksheet(models.Model):
         worksheets = super().create(vals_list)
         worksheets.order_id._pan_wait_for_who_signs()
         worksheets.order_id._pan_check_not_signed_off()
+        to_copy = worksheets.browse()
         for worksheet, vals in zip(worksheets, vals_list, strict=True):
             template = worksheet.sudo().template_id
             if not imported and not (template.active and template.question_ids):
@@ -86,43 +87,88 @@ class PanFsmWorksheet(models.Model):
                     self.env._("%s is archived or has no questions.", template.name)
                 )
             if "answer_ids" not in vals:
-                worksheet._pan_copy_template()
+                to_copy |= worksheet
             if not imported:
                 worksheet._pan_note([("", worksheet.display_name)])
+        to_copy._pan_copy_template()
         return worksheets
 
     def _pan_copy_template(self):
         """Nobody but the server writes a question on a work order."""
-        self.ensure_one()
-        template = self.sudo().template_id
-        new = self.sudo().with_context(lang="en_US")
-        new.name = template.with_context(lang="en_US").name
-        copy_texts(template, new)
+        for template, worksheets in self.sudo().grouped("template_id").items():
+            name = template.with_context(lang="en_US").name
+            worksheets.with_context(lang="en_US").write({"name": name})
+            copy_texts(template, worksheets)
+            worksheets._pan_copy_questions(template._pan_questions())
+
+    def _pan_copy_questions(self, questions):
+        """Of the one template of these worksheets. All at once: a template can go to
+        hundreds of work orders."""
         names = self.env["pan.fsm.worksheet.line"]._pan_line_fields()
         Answer = self.env["pan.fsm.worksheet.answer"].sudo()
-        Answer = Answer.with_context(lang="en_US")
-        questions = template.question_ids.with_context(lang="en_US")
-        answers = Answer.create(
-            [
-                {
-                    **{name: question[name] for name in names},
-                    "worksheet_id": self.id,
-                    "question_id": question.id,
-                    "choice_ids": [
-                        Command.create({"name": o.name, "sequence": o.sequence})
-                        for o in question.option_ids
-                        if question.question_type == "choice"
-                    ],
-                }
-                for question in questions
-            ]
+        places = self.template_id._pan_places()
+        for question in questions.with_context(lang="en_US"):
+            options = question.option_ids
+            if question.question_type != "choice":
+                options = options.browse()
+            values = {
+                **{name: question[name] for name in names},
+                "sequence": places[question.id],
+                "question_id": question.id,
+                "choice_ids": [
+                    Command.create({"name": o.name, "sequence": at})
+                    for at, o in enumerate(options)
+                ],
+            }
+            answers = Answer.with_context(lang="en_US").create(
+                [{**values, "worksheet_id": worksheet.id} for worksheet in self]
+            )
+            copy_texts(question, answers)
+            for at, option in enumerate(options):
+                copies = answers.choice_ids.filtered(lambda c, at=at: c.sequence == at)
+                copy_texts(option, copies)
+
+    def _pan_same(self, asked):
+        """Per worksheet the answers to questions that its template still asks in the same
+        way. ``asked``: what they ask now."""
+        there = self.answer_ids._pan_asks()
+        return {
+            worksheet: worksheet.answer_ids.filtered(
+                lambda a: a.question_id and asked.get(a.question_id.id) == there[a.id]
+            ).sorted(lambda a: (a.sequence, a.id))
+            for worksheet in self
+        }
+
+    def _pan_renew(self):
+        """What the template asks now, of worksheets where nobody did anything yet. Returns
+        those, and the ones that stay because work was done."""
+        asked = self.template_id.question_ids._pan_asks()
+        old = {}
+        for worksheet, same in self._pan_same(asked).items():
+            questions = worksheet.template_id._pan_questions()
+            whole = len(worksheet.answer_ids) == len(same)
+            if not whole or [a.question_id.id for a in same] != questions.ids:
+                old[worksheet] = same
+        changed = self.browse([worksheet.id for worksheet in old])
+        # Somebody can be filling one in at this moment.
+        changed.order_id._pan_wait_for_who_signs()
+        new = changed.filtered(
+            lambda w: w.order_id._pan_is_not_begun() and not w._pan_is_touched()
         )
-        for question, answer in zip(questions, answers, strict=True):
-            copy_texts(question, answer)
-            if answer.choice_ids:
-                pairs = zip(question.option_ids, answer.choice_ids, strict=True)
-                for option, choice in pairs:
-                    copy_texts(option, choice)
+        kept = new.answer_ids.browse([a.id for w in new for a in old[w]])
+        (new.answer_ids - kept).unlink()
+        for question, answers in kept.grouped("question_id").items():
+            place = question.template_id._pan_places()[question.id]
+            answers.filtered(lambda a, at=place: a.sequence != at).sequence = place
+        for (template, there), group in new.grouped(
+            lambda w: (w.template_id, old[w].question_id)
+        ).items():
+            group._pan_copy_questions(template._pan_questions() - there)
+        return new, changed - new
+
+    def _pan_is_touched(self):
+        self.ensure_one()
+        return any(answer._pan_is_touched() for answer in self.answer_ids)
 
     def write(self, vals):
         # The office has the right, because without it Odoo adds no line on the order.

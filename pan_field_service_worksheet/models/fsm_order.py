@@ -227,6 +227,17 @@ class FSMOrder(models.Model):
             if version is not None
         )
 
+    def _pan_is_not_begun(self):
+        self.ensure_one()
+        order = self.sudo()
+        return not (
+            order.is_closed
+            or order._pan_is_signed()
+            or order.pan_started_at
+            or order.date_start
+            or order.pan_clock_ids
+        )
+
     def _pan_wait_for_who_signs(self):
         """Somebody else may be signing the order at this moment. The same row written by
         both makes the second one wait, and Odoo then does it again on what is there."""

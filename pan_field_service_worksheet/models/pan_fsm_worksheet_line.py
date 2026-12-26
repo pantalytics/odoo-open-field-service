@@ -12,11 +12,17 @@ def number_text(env, value):
     return formatLang(env, value, digits=decimals)
 
 
-def copy_texts(source, new):
-    """The texts of ``source`` on its copy of another model, in every language."""
-    source = source.sudo().with_context(lang="en_US")
-    lines = [name for name, field in source._fields.items() if field.type == "one2many"]
-    source.copy_translations(new.sudo(), excluded=lines)
+def languages(env):
+    """English is what is copied first."""
+    return [code for code, _name in env["res.lang"].get_installed() if code != "en_US"]
+
+
+def copy_texts(source, copies):
+    """The texts of ``source`` on its copies of another model, in every other language."""
+    names = [n for n, f in source._fields.items() if f.translate and f.store]
+    for lang in languages(source.env):
+        texts = source.sudo().with_context(lang=lang)
+        copies.sudo().with_context(lang=lang).write({n: texts[n] for n in names})
 
 
 class PanFsmWorksheetLine(models.AbstractModel):
@@ -25,6 +31,8 @@ class PanFsmWorksheetLine(models.AbstractModel):
 
     _name = "pan.fsm.worksheet.line"
     _description = "Worksheet question"
+
+    _pan_options = None  # the field with what there is to choose from
 
     name = fields.Char(string="Question", required=True, translate=True)
     question_type = fields.Selection(
@@ -87,6 +95,22 @@ class PanFsmWorksheetLine(models.AbstractModel):
     def _pan_number_text(self, value):
         """With its unit."""
         return " ".join(p for p in (number_text(self.env, value), self.unit) if p)
+
+    def _pan_asks(self):
+        """What each asks, in every language. To compare a question with its copy."""
+        names = self._pan_line_fields()
+        texts = [name for name in names if self._fields[name].translate]
+        rest = [name for name in names if name not in ("sequence", *texts)]
+        asked = {line.id: [[line[name] for name in rest]] for line in self}
+        for lang in ["en_US", *languages(self.env)]:
+            for line in self.with_context(lang=lang):
+                options = line[self._pan_options].sorted(lambda o: (o.sequence, o.id))
+                if line.question_type != "choice":
+                    options = options.browse()
+                asked[line.id].append(
+                    ([line[name] for name in texts], options.mapped("name"))
+                )
+        return asked
 
     @api.model
     def _pan_line_fields(self):

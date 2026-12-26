@@ -9,6 +9,28 @@ from .common import PNG, WorksheetCase
 
 
 class TestImport(WorksheetCase):
+    def test_the_templates_after_the_orders(self):
+        """No empty worksheets of today, and none that is asked again."""
+        kind = self.env["fsm.order.type"].create({"name": "Imported"})
+        order = self.order(type=kind.id)
+        Template = self.env["pan.fsm.worksheet.template"].sudo()
+        Template = Template.with_context(pan_worksheet_import=IMPORT)
+        question = [(0, 0, {"name": "Dry"})]
+        template = Template.create(
+            {
+                "name": "Imported",
+                "question_ids": question,
+                "order_type_ids": [(4, kind.id)],
+            }
+        )
+        kind.sudo().with_context(
+            pan_worksheet_import=IMPORT
+        ).pan_worksheet_template_ids += Template.browse(self.template.id)
+        self.assertFalse(order.pan_worksheet_ids)
+        sheet = self.worksheet(order, template)
+        template.question_ids = [(0, 0, {"name": "Clean"})]
+        self.assertEqual(sheet.answer_ids.mapped("name"), ["Dry"])
+
     def test_from_another_system_with_its_own_moments(self):
         """As docs/WORKSHEETS.md tells it: on an order that is signed and done."""
         order = self.sign(self.order(person=self.tech)).sudo()

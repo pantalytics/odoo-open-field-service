@@ -86,6 +86,27 @@ class TestSigned(WorksheetCase):
         noted = " ".join(self.job.message_ids.mapped("body"))
         self.assertIn("Worksheet: Boiler check → nothing", noted)
 
+    def test_a_photo_past_the_answer(self):
+        """As a file it would be on the report without a word."""
+        photo = self.answer(self.sheet, "Photo of the label")
+        self.sign(self.job).pan_action_finish()
+        on_photo = {"res_model": photo._name, "res_id": photo.id, "res_field": "photo"}
+        for user in (self.planner, self.tech_user):
+            Files = self.env["ir.attachment"].with_user(user)
+            with self.assertRaises(UserError):
+                Files.create({"name": "photo", "datas": PNG, **on_photo})
+        photo.with_user(self.planner).photo = False
+        with self.at("2030-01-01 10:00:00"):
+            photo.with_user(self.planner).photo = PNG
+        self.assertTrue(photo._pan_is_corrected())
+
+    def test_a_cancelled_order(self):
+        sheet = self.worksheet(order := self.order(person=self.tech))
+        order.action_cancel()
+        with self.refused_with(UserError, "is closed. Ask the office"):
+            self.answer(sheet.with_user(self.tech_user), "Remarks").value_text = "Late"
+        self.answer(sheet.with_user(self.planner), "Remarks").value_text = "Too late"
+
     def test_the_same_again_under_the_signature(self):
         """The phone did not hear that it was saved."""
         serial = self.answer(self.sheet, "Serial number")

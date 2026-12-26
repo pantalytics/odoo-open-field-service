@@ -18,6 +18,18 @@ msgid "%(lowest)s to %(highest)s"
 msgstr "%(lowest)s tot %(highest)s"
 
 #. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
+msgid "%(question)s has the option %(option)s twice."
+msgstr "%(question)s heeft de optie %(option)s twee keer."
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "%(question)s, %(value)s: is this %(one)s or %(other)s?"
+msgstr "%(question)s, %(value)s: is dit %(one)s of %(other)s?"
+
+#. module: pan_field_service_worksheet
 #. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
 msgid "%(question)s: %(value)s is not a number."
@@ -32,7 +44,7 @@ msgstr ""
 
 #. module: pan_field_service_worksheet
 #. odoo-javascript
-#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+#: code:addons/pan_field_service_worksheet/static/src/messages.js:0
 msgid "%(worksheet)s was removed. Not saved: %(answers)s"
 msgstr "%(worksheet)s is verwijderd. Niet opgeslagen: %(answers)s"
 
@@ -53,6 +65,12 @@ msgstr "%s heeft dit gewijzigd."
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet.py:0
 msgid "%s is archived or has no questions."
 msgstr "%s is gearchiveerd of heeft geen vragen."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
+msgid "%s is closed. Ask the office to change it."
+msgstr "%s is gesloten. Vraag het kantoor om het te wijzigen."
 
 #. module: pan_field_service_worksheet
 #. odoo-python
@@ -144,12 +162,6 @@ msgid "Added to 1 open work order."
 msgstr "Toegevoegd aan 1 open werkbon."
 
 #. module: pan_field_service_worksheet
-#. odoo-javascript
-#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
-msgid "Another photo"
-msgstr "Andere foto"
-
-#. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__answer_ids
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__answer
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__answer_id
@@ -207,9 +219,21 @@ msgid "Boiler maintenance"
 msgstr "Ketelonderhoud"
 
 #. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/ir_attachment.py:0
+msgid "Change the answer on the work order."
+msgstr "Wijzig het antwoord op de werkbon."
+
+#. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_corrected
 msgid "Changed after signing,"
 msgstr "Gewijzigd na ondertekening,"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Changed by somebody else: %s. Let the customer sign again."
+msgstr "Door iemand anders gewijzigd: %s. Laat de klant opnieuw tekenen."
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__choice_id
@@ -223,6 +247,12 @@ msgstr "Keuze"
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__choice_ids
 msgid "Choices"
 msgstr "Keuzes"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
+msgid "Choose which answer stays: %s"
+msgstr "Kies welk antwoord blijft: %s"
 
 #. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_question_form
@@ -391,6 +421,12 @@ msgstr "ID"
 
 #. module: pan_field_service_worksheet
 #. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
+msgid "Is this %(one)s or %(other)s?"
+msgstr "Is dit %(one)s of %(other)s?"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
 msgid "Keep this one"
 msgstr "Deze houden"
@@ -498,6 +534,7 @@ msgstr "Nog niet opgeslagen, en teruggezet: %s"
 
 #. module: pan_field_service_worksheet
 #. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
 msgid "Not saved, make it again: %s"
 msgstr "Niet opgeslagen, maak opnieuw: %s"
@@ -537,6 +574,12 @@ msgstr "Van het kantoor"
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
 msgid "Only the answers of a worksheet can be changed."
 msgstr "Alleen de antwoorden van een werkblad kun je wijzigen."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
+msgid "Open work orders with the new questions: %s."
+msgstr "Open werkbonnen met de nieuwe vragen: %s."
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__name
@@ -630,6 +673,7 @@ msgstr "Vragen"
 
 #. module: pan_field_service_worksheet
 #. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.js:0
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
 msgid "Remove"
@@ -643,6 +687,7 @@ msgstr "%s verwijderen"
 
 #. module: pan_field_service_worksheet
 #. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
 msgid "Remove photo"
 msgstr "Foto verwijderen"
@@ -652,6 +697,12 @@ msgstr "Foto verwijderen"
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
 msgid "Remove signature"
 msgstr "Handtekening verwijderen"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
+msgid "Replace Photo"
+msgstr "Foto vervangen"
 
 #. module: pan_field_service_worksheet
 #. odoo-javascript
@@ -685,6 +736,11 @@ msgstr "Handtekening"
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
 msgid "Signed by %s"
 msgstr "Getekend door %s"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.fsm_order_form
+msgid "Signed by the customer. Remove the signature to change it."
+msgstr "Getekend door de klant. Verwijder de handtekening om het te wijzigen."
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__signature_on
@@ -721,12 +777,6 @@ msgstr "Tekst"
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
 msgid "The lowest value of %s is above the highest."
 msgstr "De laagste waarde van %s ligt boven de hoogste."
-
-#. module: pan_field_service_worksheet
-#. odoo-javascript
-#: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
-msgid "The worksheets changed. Let the customer sign again."
-msgstr "De werkbladen zijn gewijzigd. Laat de klant opnieuw tekenen."
 
 #. module: pan_field_service_worksheet
 #. odoo-python
@@ -774,6 +824,12 @@ msgstr "Versie"
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
 msgid "Visible to all"
 msgstr "Voor iedereen zichtbaar"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_template.py:0
+msgid "With the old ones, because work was done: %s."
+msgstr "Met de oude vragen, omdat er al aan gewerkt is: %s."
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__order_id

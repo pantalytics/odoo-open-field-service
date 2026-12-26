@@ -73,6 +73,7 @@
                             <field name="progress" />
                         </list>
                     </field>
+                    <p class="o_pan_why_readonly text-muted" invisible="not pan_signed or is_closed">Signed by the customer. Remove the signature to change it.</p>
                     <field name="pan_worksheet_answer_ids" widget="pan_worksheet_answers" mode="list" readonly="pan_signed and not is_closed" />
                 </page>
             </xpath>

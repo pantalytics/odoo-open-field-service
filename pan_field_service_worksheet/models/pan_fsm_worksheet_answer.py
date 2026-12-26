@@ -30,6 +30,7 @@ class PanFsmWorksheetAnswer(models.Model):
     _name = "pan.fsm.worksheet.answer"
     _description = "Worksheet answer"
     _inherit = ["pan.fsm.worksheet.line"]
+    _pan_options = "choice_ids"
     _order = "worksheet_id, sequence, id"
 
     worksheet_id = fields.Many2one(
@@ -137,6 +138,8 @@ class PanFsmWorksheetAnswer(models.Model):
             raise AccessError(
                 self.env._("Only the answers of a worksheet can be changed.")
             )
+        if self.env.su and vals and not (FILLED_IN | {"version"}) & set(vals):
+            return super().write(vals)  # what is asked, by the server
         if len(self) != 1:
             for answer in self:
                 answer.write(vals)
@@ -169,6 +172,10 @@ class PanFsmWorksheetAnswer(models.Model):
         order = self.sudo().order_id.with_env(self.env)
         order._pan_wait_for_who_signs()
         order._pan_check_not_signed_off()
+        if order.is_closed and order._pan_technician_only():
+            raise UserError(
+                self.env._("%s is closed. Ask the office to change it.", order.name)
+            )
         old, before = self._pan_text(), self.sudo().filled_by_id
         if FILLED_IN & set(vals) and not imported:
             vals |= {
@@ -228,6 +235,15 @@ class PanFsmWorksheetAnswer(models.Model):
         if self.question_type in ("text", "long_text"):
             return bool((self.value_text or "").strip())
         return all(answer[name] for name in VALUES[self.question_type])
+
+    def _pan_is_touched(self):
+        """Also half a signature, and an answer that was taken away again."""
+        self.ensure_one()
+        return bool(
+            self.version
+            or self.signature_name
+            or self.with_context(bin_size=True)._pan_text()
+        )
 
     def _pan_is_missing(self):
         """A signature without a name is of nobody, also when it need not be there."""

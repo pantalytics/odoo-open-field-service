@@ -2,6 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import fields, models
 
+from .importing import is_import
+
 
 class FSMOrderType(models.Model):
     _inherit = "fsm.order.type"
@@ -41,6 +43,8 @@ class FSMOrderType(models.Model):
     def _pan_ask_open_orders(self, before):
         """Orders that were planned already get a new worksheet of their type too, as
         long as nobody started on them. One that is taken off a type stays."""
+        if is_import(self.env):
+            return 0
         new = []
         for kind, templates in self._pan_asked().items():
             added = templates - before.get(kind, templates.browse())
@@ -59,9 +63,7 @@ class FSMOrderType(models.Model):
                     ]
                 )
             )
-            for order in orders.filtered(
-                lambda o: not o._pan_is_signed() and not o.pan_clock_ids
-            ):
+            for order in orders.filtered(lambda o: o._pan_is_not_begun()):
                 asked = added.filtered(lambda t, c=order.company_id: t.company_id <= c)
                 for template in asked - order.pan_worksheet_ids.template_id:
                     new.append({"order_id": order.id, "template_id": template.id})
