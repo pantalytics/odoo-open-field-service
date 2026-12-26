@@ -27,10 +27,15 @@
                     </table>
                     <t t-elif="block['kind'] == 'long'">
                         <div t-foreach="block['answers']" t-as="answer" class="mb-3" style="word-wrap: break-word;">
-                            <div><strong t-field="answer.name" /></div>
-                            <t t-call="pan_field_service_worksheet.report_corrected" />
-                            <!-- A page ends between two of these, never through a line. -->
-                            <div t-foreach="answer._pan_paragraphs()" t-as="part" t-out="part" style="page-break-inside: avoid; min-height: 1em;" />
+                            <!-- A page ends between two of these, never through a line, and
+                                 not right after the question. -->
+                            <div t-foreach="answer._pan_paragraphs()" t-as="part" style="page-break-inside: avoid; min-height: 1em;">
+                                <t t-if="part_first">
+                                    <div><strong t-field="answer.name" /></div>
+                                    <t t-call="pan_field_service_worksheet.report_corrected" />
+                                </t>
+                                <t t-out="part" />
+                            </div>
                         </div>
                     </t>
                     <!-- In rows of their own: wkhtmltopdf does not wrap. -->

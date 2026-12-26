@@ -15,7 +15,8 @@ const notes = async (id) => {
 };
 // What stays until they close it, and lies over Save.
 const read = async (page) => {
-    for (const box of await page.locator(".o_notification_close").all()) await box.tap().catch(() => {});
+    const box = page.locator(".o_notification_close");
+    while (await box.count()) await box.first().tap({ timeout: 2000 }).catch(() => {});
 };
 const boxOf = (page) => page.locator(".o_pan_answer[data-question=Remarks] textarea");
 const tapSave = (page) => page.locator(".o_form_button_save:visible").first().tap();

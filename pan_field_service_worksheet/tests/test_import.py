@@ -65,6 +65,13 @@ class TestImport(WorksheetCase):
 
     def test_nobody_switches_a_check_off_from_outside(self):
         """A context over RPC holds true, text and numbers."""
+        kind = self.env["fsm.order.type"].create({"name": "Boiler"})
+        kind.pan_worksheet_template_ids = self.template
+        Orders = self.env["fsm.order"].with_user(self.planner)
+        asked = Orders.with_context(pan_worksheet_import=True).create(
+            {"location_id": self.location.id, "type": kind.id}
+        )
+        self.assertTrue(asked.pan_worksheet_ids)
         order = self.order(person=self.tech)
         for user in (self.planner, self.tech_user):
             for value in (True, "IMPORT", 1):

@@ -84,7 +84,7 @@ def together(*jobs):
 
 
 def on_screen(order, answer, text):
-    commands = [Command.update(answer.id, {"value_text": text})]
+    commands = [Command.update(answer.id, {"value_text": text, "version": 0})]
     return lambda theirs: (
         theirs["fsm.order"]
         .browse(order.id)
@@ -100,6 +100,16 @@ tries = together(
 )
 assert (first.value_text, second.value_text) == ("of one", "of two"), tries
 print("two questions:", tries)
+
+# The same question: one of the two is there, and the other was not written over it.
+order = new_order()
+first = order.pan_worksheet_answer_ids[0]
+tries = together(
+    (one, on_screen(order, first, "of one")), (two, on_screen(order, first, "of two"))
+)
+assert first.version == 1 and first.value_text.startswith("of "), first.version
+assert first.filled_by_id == (one if first.value_text == "of one" else two)
+print("the same question:", tries, first.value_text)
 
 # One lets the customer sign, and at that moment the other saves an answer or adds a
 # worksheet. Or the other is first, and it is there when they sign, or it is refused.

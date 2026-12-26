@@ -115,7 +115,7 @@ class TestReport(WorksheetCase):
         page = self.page(order)
         parts = page.xpath("//div[contains(@style, 'min-height: 1em')]")
         self.assertGreater(len(parts), 5)
-        self.assertTrue(all(len(self.text(part)) <= 400 for part in parts))
+        self.assertTrue(all(len(self.text(part)) <= 420 for part in parts))
         self.assertIn("break-word", page.xpath("//table[.//td//span]/@style")[-1])
 
     def test_a_signature_without_a_name(self):
