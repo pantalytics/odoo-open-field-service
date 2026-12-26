@@ -7,6 +7,7 @@ technician answers them on the phone, and they are on the customer's report.
 |---|---|---|
 | Technician | ![](screenshots/phone-worksheet.png) | ![](screenshots/desktop-worksheet-technician.png) |
 | Questions left | ![](screenshots/phone-worksheet-required.png) | |
+| Changed by somebody else | ![](screenshots/phone-worksheet-somebody-else.png) | |
 | Office | | ![](screenshots/desktop-worksheet.png) |
 | Template | ![](screenshots/phone-worksheet-template.png) | ![](screenshots/desktop-worksheet-template.png) |
 | Report | ![](screenshots/phone-worksheet-report.png) | ![](screenshots/desktop-worksheet-report.png) |
@@ -34,7 +35,12 @@ The report as PDF:
 - **Default per order type.** OCA's Type has Worksheets. An order gets those of its type;
   with another type the ones nobody touched are swapped. OCA's order templates set the
   type, so they bring the worksheets too. A field on the order template or the team
-  would be a second place to look.
+  would be a second place to look. The template shows the same types from its side.
+- **Orders that are planned already** get a template that is added to their type too, when
+  they are open and nobody started or signed. That goes for a template that gets its first
+  question or comes out of the archive as well. Who does it reads how many orders. A
+  template that is taken off a type stays on the orders that have it.
+- **A technician does not change the type**: required questions would go with it.
 - **Yes or no** is two buttons, and No is an answer. A checkbox cannot tell "no" from
   "not looked at", and required would mean "yes".
 - **Zero is an answer.** A number has `number_filled` next to it. Both a point and a comma
@@ -42,28 +48,53 @@ The report as PDF:
   the language. So 1,234 is one and a bit, never a thousand.
 - **Out of range is allowed**, and marked while typing, in the office and on the report. A
   bad measurement is what the visit was for.
+- **A wrong number** ("1.8.5") stores nothing. It stays in the field in red and Save says
+  which question it is; the answer that was there stays.
 - **Required** stops Sign, a signature on the way in, Finish and Finish without
   signature, on the server, naming the questions. On the phone there is no place to sign
-  until they are answered, so nobody signs for an incomplete worksheet. Sign does not
+  until they are answered, so nobody signs for an incomplete worksheet. What is left is
+  marked, and the first one comes on the screen. Sign does not
   read the order again there when no clock ran: that took away a name typed meanwhile. The office's
   Complete is not stopped: it is how an order is closed that nobody can finish.
 - **One photo per question.** Two photos are two questions; photos in a row in the template
   are next to each other on the report, three wide. Other photos stay under Photos.
-- **A signature on a worksheet** is a picture, a name and the moment the server saw it. To
+- **A photo is a JPEG or a PNG.** The phone makes every photo a JPEG of 1920 at most, and
+  the server does so with what comes in another way: wkhtmltopdf draws no WebP. A file that
+  is no photo changes nothing. Photos on the order go the same way.
+- **Preview** next to Sign opens the report as it is, for the customer to read.
+- **A signature on a worksheet** is a picture, a name and the moment the server saw it. Without
+  a name it counts as not answered, also when it is not required. To
   change the name, remove it and sign again. It locks nothing: the customer's signature
   on the order does.
 - **What is signed stays**, as for notes and materials: nobody changes a worksheet, an
   answer or a file of one under a signature. After Finish the office corrects, with a
-  note of the old and the new value.
+  note of the old and the new value. On the report such an answer says that it was changed
+  after signing, and when.
+- **They sign for what is on the screen.** The phone sends the version of every answer it
+  shows. When the office added a worksheet meanwhile, or somebody else changed an answer,
+  the signature is not kept and the rest is: the screen shows the news, and they sign again.
 - **Left out of the report**: a question without an answer, and a heading or worksheet with
   nothing under it. A customer does not have to read what does not apply.
-- **Two people**: a save holds only the answers that changed. On the same question the last
-  one wins. Signing and saving at one moment wait for each other: every save writes the
+- **Two people**: a save holds only the answers that changed, each with the version it
+  started from. Nobody writes over what somebody else filled in without having read it: that
+  one answer is not saved, the rest is, and the person sees who changed it, with their own
+  text and Use mine. Replacing an answer of another person leaves a note with the old and
+  the new value, also before Done. Over RPC a version is not required.
+- **At one moment** signing and saving wait for each other: every save writes the
   row of the order, and Odoo does the second one again.
+- **A worksheet that was removed** while somebody had it open does not stop their save: they
+  read which answers were not saved. Removing one with answers leaves a note with them.
+- **Without a connection** the answers wait on the screen, and are saved when it is back. What
+  is not saved yet is also in the browser (`localStorage`), per order and user, until a save
+  succeeds: after a reload it is put back, and the person reads that. Not over a newer answer
+  of somebody else and not on what was signed. Photos and signatures are not kept there: the
+  person reads which one to make again. After 30 days it is deleted. So the text of
+  answers can be on a phone that is not signed in; it is not encrypted.
 - **Who**: templates are made by the Field Service manager, as OCA's other configuration.
   A technician has the worksheets of their own orders, may add one, and may remove only
-  what they added. Portal, public and a plain employee read nothing.
-- **A copy of an order** asks the same again, empty, without archived templates.
+  what they added (`of_office` is not set). Portal, public and a plain employee read nothing.
+- **A copy of an order** asks the same again, empty, without archived templates. A copy with
+  another type asks what that type asks.
 - **A template in use** is archived, not deleted. A question can go: the answers stay.
 - **Two of the same** on one order are numbered: Boiler check, Boiler check 2.
 - **Uninstall** deletes the worksheets, the answers and their files. The reports that were
@@ -108,15 +139,18 @@ database at hand; it was not run against one.
 
 ### Import context
 
-As superuser with `pan_worksheet_import=True` in the context (`test_import.py`):
+As superuser with `pan_worksheet_import=IMPORT` in the context, `IMPORT` from
+`models/importing.py` (`test_import.py`):
 
 - orders come in without the worksheets of their type;
 - a worksheet takes its `name` and `answer_ids` as given, with questions, choices and
   `signature_on`, also on an order that is signed and done;
 - without `answer_ids` it copies the template, as always;
-- Sign and Finish do not ask for required answers.
+- Sign and Finish do not ask for required answers;
+- no notes, and no moment at which an answer was filled in.
 
-For anybody who is not superuser the context does nothing. Values are still checked
+`IMPORT` is an object, so a context that comes in over RPC cannot hold it. For anybody who
+is not superuser it does nothing. Values are still checked
 against the type of their question. Give `choice_id` in a second write, when the choices
 have an id.
 
@@ -128,7 +162,9 @@ have an id.
 | `models/pan_fsm_worksheet_answer.py` | The answers: which value fits which type, and saving one |
 | `models/fsm_order.py` | Worksheets of the type, required before signing, waiting for who signs |
 | `static/src/worksheet_answers.js`, `worksheet_answer.js` | The screen, one field on the order |
+| `static/src/worksheet_keeper.js`, `unsaved.js` | What is not saved yet, on the screen and in the browser |
 | `report/work_order_report.xml` | On the customer's report |
 
 `pan_field_service` has hooks for this and does nothing with them itself:
-`_pan_signed_fields`, `_pan_signed_models`, `_pan_resent_fields`, `_pan_check_filled_in`.
+`_pan_signed_fields`, `_pan_signed_models`, `_pan_resent_fields`, `_pan_check_filled_in`,
+and on the phone form `PAN_BEFORE_BUTTON`: a widget can hold a button after the save.

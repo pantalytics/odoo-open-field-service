@@ -159,7 +159,8 @@ Added here:
   per kind of work: yes or no, text, numbers with limits, dates, choices, photos and
   signatures. An order gets the worksheets of its type. The technician fills them in on the
   phone, required ones before the customer signs, and they are on the report in the
-  customer's language. What was signed stays. See [docs/WORKSHEETS.md](docs/WORKSHEETS.md).
+  customer's language. What was signed stays, and what was typed without a connection waits
+  in the browser. See [docs/WORKSHEETS.md](docs/WORKSHEETS.md).
 - **Work orders from a ticket.** With a helpdesk next to it (OCA
   `helpdesk_mgmt`, which Helpdesk Pro builds on), the small module
   `pan_field_service_helpdesk` installs itself. A ticket has Create work order:
@@ -269,7 +270,8 @@ What Odoo Enterprise's Field Service has and this does not:
   for materials: the invoice takes the sales price. A sales order line makes a
   work order with OCA `fieldservice_sale`, a visit that comes back is OCA
   `fieldservice_recurring`.
-- Working without a connection.
+- Working without a connection. An order that is open stays on the screen and its
+  worksheets are saved when the connection is back; opening another one needs it.
 - A text message to the customer when the technician is on the way.
 - A signature asked by mail when nobody is home.
 - Other languages than English and Dutch.

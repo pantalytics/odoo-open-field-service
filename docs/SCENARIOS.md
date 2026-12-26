@@ -173,7 +173,7 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, P planner, W worksh
 | 189 | technician | The phone closes the page while they type, or opens the camera | What was typed is saved | browser W04, W05 |
 | 190 | technician | Types on while a slow save is on its way | Nothing jumps back, all of it is saved | browser W06 |
 | 191 | technician | The answer of a save gets lost, or there is no connection for a while | Still on the screen, sent again, there once | browser W07, W08, unit test_an_answer_sent_again, test_the_same_again_under_the_signature |
-| 192 | technician | Sign or Finish with a required question open | Told which ones; the clock goes on; no place to sign | browser W09, unit test_required_first, test_nothing_to_sign_on_before_that |
+| 192 | technician | Sign or Finish with a required question open | Told which ones, and they are marked; the clock goes on; no place to sign | browser W09, unit test_required_first, test_nothing_to_sign_on_before_that |
 | 193 | technician | Answers 0, a comma, a point, or 2.1.5 | Zero is an answer, both are decimals, the last is marked and not saved | browser W02, W12, unit test_zero_is_an_answer |
 | 194 | anybody | A value that does not fit the question, or a choice of another question | Refused by the server | unit test_what_does_not_fit_the_question |
 | 195 | anybody | Changes a question on an order, or sends a worksheet with their own questions | Refused, or the template's all the same | unit test_the_questions_stay_as_they_are, test_what_is_sent_along_is_not_taken |
@@ -193,8 +193,33 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, P planner, W worksh
 | 209 | technician, portal, employee | Reads or writes worksheets of others over RPC | Refused | unit test_a_technician, test_nothing_for_portal_and_a_plain_employee, test_a_technician_has_their_own |
 | 210 | planner | In another company | Neither the templates nor the worksheets | unit test_companies |
 | 211 | manager | Uninstalls with filled in and signed worksheets | The orders and their reports stay, nothing of the worksheets is left | `tools/worksheet_uninstall.py` |
-| 212 | manager | Brings in worksheets from another system on done orders | With their own answers and moments | unit test_from_another_system_with_its_own_moments; ✗ not run with data of a real one |
+| 212 | manager | Brings in worksheets from another system on done orders | With their own answers and moments, no notes of today | unit test_from_another_system_with_its_own_moments; ✗ not run with data of a real one |
 | 214 | customer | Types their name while Sign is still on its way | The name stays | browser W09, unit test_sign_without_a_clock_reads_nothing_again |
+| 215 | technician | Takes a photo that is none, or that the phone cannot read | The previous photo stays, the question says so, the rest is saved | browser X01 |
+| 216 | technician | Types 1.8.5, 1.234,5 or abc over a measurement | Nothing is stored, it stays in the field, Save names the question, also after another answer | browser X02 |
+| 217 | technician | Saves while the office removed the worksheet or gave the order another type | The rest is saved; they read what was not | browser X03, unit test_a_worksheet_that_was_removed |
+| 218 | planner | Removes a worksheet with answers | A note with the answers | browser X03, unit test_a_worksheet_that_was_removed |
+| 219 | two technicians | Fill in the same question | The second one reads who changed it and chooses; a note with the old and the new value | browser X04, X05, unit test_nothing_over_the_answer_of_another, test_ones_own_goes_on, `tools/worksheet_two_people.py` at one moment |
+| 220 | technician | Fills in without a connection and reloads the page | Asked before it goes; put back after it, said, and saved; a lost photo is named | browser X06 |
+| 221 | technician | The connection comes back | Saved by itself | browser W08 |
+| 222 | technician | What was put back is older than the answer of somebody else, or the order is signed | Not over it; they read it | browser X07 |
+| 223 | technician | A signature on a worksheet without a name | Counts as not answered, also when it is not required | browser X08, unit test_a_signature_without_a_name |
+| 224 | planner | Corrects or empties an answer after signing | The report says that it was changed after signing, and when | unit test_changed_after_signing_is_on_the_report; the PDF by hand |
+| 225 | technician | Presses Finish with a required question open and no signature | Told which questions, not to let the customer sign | unit test_required_first |
+| 226 | technician | Presses Sign with required questions open | They are marked, and the first one comes on the screen | browser W09 |
+| 227 | customer | Wants to read what they sign | Preview opens the report with what was typed | browser X10 |
+| 228 | technician | Taps Discard next to Save | Both are 44 by 44 with space between; it asks first | browser X11 |
+| 229 | technician | Add a worksheet at 390 wide | The round buttons are on the screen | browser X12 |
+| 230 | manager | Gives a template its types | On the type as well; open orders nobody started or signed get it, and the manager reads how many | browser X13, unit test_planned_orders_get_it_too, test_from_the_template |
+| 231 | manager | Takes a template off a type | Orders keep it | unit test_planned_orders_get_it_too |
+| 232 | technician | Changes the type of an order over RPC | Refused; the worksheet of the office stays, and stays the office's | unit test_a_technician_does_not_change_the_type, test_what_the_type_asks_is_of_the_office |
+| 233 | technician | Sends a WebP, in an answer or in Photos | A JPEG, so the report shows it | browser X14, unit test_a_photo_the_report_cannot_draw |
+| 234 | customer | Signs while the office adds a worksheet or somebody changes an answer | The signature is not kept; the new questions are on the screen and marked, the name stays | browser X09, unit test_a_worksheet_added_while_they_sign, test_they_sign_for_what_is_on_the_screen |
+| 235 | office user | Sends the context of an import over RPC | It switches nothing off | unit test_nobody_switches_a_check_off_from_outside |
+| 236 | anybody | Puts an archived or empty template on an order over RPC | Refused | unit test_only_one_that_asks_something |
+| 237 | planner | Copies an order and gives the copy another type | The worksheets of the new type, and the ones that were added by hand | unit test_a_copy_with_another_type |
+| 238 | customer | Gets a report with pages of text in one answer, or a word without spaces | No line is cut, and it wraps | unit test_a_long_text_and_a_long_word; the PDF by hand |
+| 239 | planner | Gives 500 orders another type | The worksheets go in one step: 0.7 s | by hand |
 | 213 | technician | Fills in on a real iPhone or Android phone | As in the browser | ✗ Chromium with the size and touch of a phone only |
 
 ## Materials and stock
