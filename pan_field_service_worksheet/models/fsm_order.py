@@ -29,6 +29,15 @@ class FSMOrder(models.Model):
         compute="_compute_pan_can_add_worksheet", groups=FIELD_SERVICE
     )
 
+    pan_worksheet_missing = fields.Boolean(compute="_compute_pan_worksheet_missing")
+
+    def _compute_pan_worksheet_missing(self):
+        """The customer signs for a worksheet that is complete, so until then there is
+        nothing on the screen to sign on. Computed from what is saved."""
+        for order in self:
+            sheets = order.sudo().pan_worksheet_ids
+            order.pan_worksheet_missing = any(sheet._pan_missing() for sheet in sheets)
+
     @api.depends("is_closed", "signature", "signed_on", "company_id")
     def _compute_pan_can_add_worksheet(self):
         Template = self.env["pan.fsm.worksheet.template"]
@@ -128,6 +137,15 @@ class FSMOrder(models.Model):
 
     # Signing and finishing
 
+    def pan_action_sign(self):
+        """The save before this press shows the place to sign already. Reading the order
+        again after it takes away the name that somebody is typing there."""
+        clocks = self.sudo().pan_clock_ids
+        res = super().pan_action_sign()
+        if res is True and not clocks and self.env.context.get("pan_on_phone"):
+            return {"type": "ir.actions.act_window_close", "infos": {"noReload": True}}
+        return res
+
     @api.model
     def _pan_signed_fields(self):
         return super()._pan_signed_fields() | {
@@ -149,6 +167,16 @@ class FSMOrder(models.Model):
                 changed = self._pan_changed(answer, command[2])
                 return changed and Command.update(answer.id, changed)
         return super()._pan_not_twice(name, command)
+
+    def _pan_wait_for_who_signs(self):
+        """Somebody else may be signing the order at this moment. The same row written by
+        both makes the second one wait, and Odoo then does it again on what is there."""
+        if self:
+            self.flush_recordset()
+            self.env.cr.execute(
+                "UPDATE fsm_order SET write_uid = write_uid WHERE id IN %s",
+                [tuple(self.ids)],
+            )
 
     def _pan_check_filled_in(self):
         super()._pan_check_filled_in()

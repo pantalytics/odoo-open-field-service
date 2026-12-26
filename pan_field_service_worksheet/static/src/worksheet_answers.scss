@@ -4,10 +4,19 @@
     .o_pan_answer {
         max-width: 40rem;
 
+        // For a finger.
+        .btn-lg,
+        .form-control,
+        .form-select {
+            min-height: 2.75rem;
+        }
         .form-control,
         .form-select {
             border: 1px solid $border-color;
             padding: 0.5rem 0.75rem;
+        }
+        > .form-control {
+            border-radius: $border-radius-lg;
         }
         .is-invalid {
             border-color: $danger;

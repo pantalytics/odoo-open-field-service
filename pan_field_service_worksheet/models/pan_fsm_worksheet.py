@@ -67,6 +67,7 @@ class PanFsmWorksheet(models.Model):
             own = {"order_id", "template_id", "pan_key"}
             vals_list = [{k: v for k, v in x.items() if k in own} for x in vals_list]
         worksheets = super().create(vals_list)
+        worksheets.order_id._pan_wait_for_who_signs()
         worksheets.order_id._pan_check_not_signed_off()
         for worksheet, vals in zip(worksheets, vals_list, strict=True):
             if "answer_ids" not in vals:
@@ -108,7 +109,8 @@ class PanFsmWorksheet(models.Model):
                     copy_texts(option, choice)
 
     def write(self, vals):
-        if {"order_id", "template_id", "name"} & set(vals) and not self.env.su:
+        # The office has the right, because without it Odoo adds no line on the order.
+        if vals and not self.env.su:
             raise AccessError(
                 self.env._("A worksheet stays as it is. Remove it and add another.")
             )

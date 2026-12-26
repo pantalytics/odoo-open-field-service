@@ -9,7 +9,7 @@ access_option_technician,pan.fsm.worksheet.option technician,model_pan_fsm_works
 access_option_fsm_user,pan.fsm.worksheet.option user,model_pan_fsm_worksheet_option,fieldservice.group_fsm_user_own,1,0,0,0
 access_option_manager,pan.fsm.worksheet.option manager,model_pan_fsm_worksheet_option,fieldservice.group_fsm_manager,1,1,1,1
 access_worksheet_technician,pan.fsm.worksheet technician,model_pan_fsm_worksheet,pan_field_service.group_technician,1,0,1,1
-access_worksheet_fsm_user,pan.fsm.worksheet user,model_pan_fsm_worksheet,fieldservice.group_fsm_user_own,1,0,1,1
+access_worksheet_fsm_user,pan.fsm.worksheet user,model_pan_fsm_worksheet,fieldservice.group_fsm_user_own,1,1,1,1
 access_answer_technician,pan.fsm.worksheet.answer technician,model_pan_fsm_worksheet_answer,pan_field_service.group_technician,1,1,0,0
 access_answer_fsm_user,pan.fsm.worksheet.answer user,model_pan_fsm_worksheet_answer,fieldservice.group_fsm_user_own,1,1,0,0
 access_choice_technician,pan.fsm.worksheet.choice technician,model_pan_fsm_worksheet_choice,pan_field_service.group_technician,1,0,0,0

@@ -5,7 +5,7 @@
 set -euo pipefail
 base="${BASE_REF:-origin/main}"
 ver() { python3 -c "import ast,sys;print(ast.literal_eval(sys.stdin.read())['version'])"; }
-for module in pan_field_service pan_field_service_helpdesk; do
+for module in pan_field_service pan_field_service_helpdesk pan_field_service_worksheet; do
   git diff --quiet "$base" -- "$module" && { echo "$module unchanged."; continue; }
   new="$(ver < "$module/__manifest__.py")"
   old="$(git show "$base:$module/__manifest__.py" 2>/dev/null | ver 2>/dev/null || echo none)"

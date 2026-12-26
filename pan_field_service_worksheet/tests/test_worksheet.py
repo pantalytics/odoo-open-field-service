@@ -184,6 +184,23 @@ class TestFinish(WorksheetCase):
             self.mine.pan_action_finish()
         self.assertTrue(self.mine.is_closed)
 
+    def test_nothing_to_sign_on_before_that(self):
+        self.assertTrue(self.mine.pan_worksheet_missing)
+        self.answer(self.sheet, "Valve closed").value_check = "yes"
+        self.assertTrue(self.mine.pan_worksheet_missing)
+        self.answer(self.sheet, "Pressure").value_number = 2
+        self.assertFalse(self.mine.pan_worksheet_missing)
+
+    def test_sign_without_a_clock_reads_nothing_again(self):
+        self.fill(self.sheet)
+        phone = self.mine.with_context(pan_on_phone=True)
+        self.assertEqual(phone.pan_action_sign()["infos"], {"noReload": True})
+        self.assertIs(self.mine.pan_action_sign(), True)
+        self.run_clock(self.job, self.tech_user, "2026-12-10 08:00:00")
+        with self.at("2026-12-10 09:00:00"):
+            self.assertIs(phone.pan_action_sign(), True)
+            self.assertFalse(self.mine.pan_timer_running)
+
     def test_the_office_completes_without(self):
         self.job.with_user(self.planner).pan_action_complete()
         self.assertTrue(self.job.is_closed)

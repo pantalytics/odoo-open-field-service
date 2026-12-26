@@ -142,13 +142,14 @@ class PanFsmWorksheetAnswer(models.Model):
             # The moment they sign, not one that somebody sends.
             vals["signature_on"] = vals["signature"] and fields.Datetime.now()
         orders = self.sudo().order_id.with_env(self.env)
-        self._pan_wait_for_the_order(orders)
+        orders._pan_wait_for_who_signs()
         orders._pan_check_not_signed_off()
         before = [(answer, answer._pan_text()) for answer in self]
         # Its size was read just now, and a write leaves that as it was.
         self.invalidate_recordset(["photo", "signature"])
         res = super().write(vals)
         self.worksheet_id.invalidate_recordset(["progress"], flush=False)
+        orders.invalidate_recordset(["pan_worksheet_missing"], flush=False)
         (orders | self.sudo().order_id.with_env(self.env))._pan_check_not_signed_off()
         for answer, old in before:
             new = answer._pan_text()
@@ -158,17 +159,10 @@ class PanFsmWorksheetAnswer(models.Model):
         return res
 
     def unlink(self):
-        self.sudo().order_id.with_env(self.env)._pan_check_not_signed_off()
+        orders = self.sudo().order_id.with_env(self.env)
+        orders._pan_wait_for_who_signs()
+        orders._pan_check_not_signed_off()
         return super().unlink()
-
-    def _pan_wait_for_the_order(self, orders):
-        """Somebody else may be signing the order at this moment. This waits for that,
-        and Odoo then does the save again on what is there now."""
-        if orders:
-            self.env.cr.execute(
-                "SELECT id FROM fsm_order WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
-                [tuple(orders.ids)],
-            )
 
     def _pan_check_signature_name(self, vals):
         if "signature_name" not in vals or "signature" in vals or self.env.su:

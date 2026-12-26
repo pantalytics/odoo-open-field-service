@@ -4,11 +4,11 @@
     <template id="report_work_order_document" inherit_id="pan_field_service.report_work_order_document">
         <xpath expr="//div[hasclass('o_pan_photos')]" position="before">
             <div t-foreach="doc._pan_report_worksheets()" t-as="worksheet" class="o_pan_worksheet">
-                <h4 t-out="worksheet.display_name" />
+                <h4 class="mt-4" t-out="worksheet.display_name" />
                 <t t-foreach="worksheet._pan_report_blocks()" t-as="block">
                     <h5 t-if="block['kind'] == 'heading'" class="mt-3" t-out="block['answers'].name" />
                     <table t-elif="block['kind'] == 'answer'" class="table table-sm">
-                        <tr t-foreach="block['answers']" t-as="answer">
+                        <tr t-foreach="block['answers']" t-as="answer" style="page-break-inside: avoid;">
                             <td style="width: 50%;"><span t-field="answer.name" /></td>
                             <td>
                                 <span t-if="answer.question_type in ('text', 'long_text')" t-field="answer.value_text" />
@@ -24,7 +24,7 @@
                     <t t-elif="block['kind'] == 'photo'">
                         <div t-foreach="range(0, len(block['answers']), 3)" t-as="first" class="row" style="page-break-inside: avoid;">
                             <div t-foreach="block['answers'][first:first + 3]" t-as="answer" class="col-4 mb-3">
-                                <img t-att-src="image_data_uri(answer.photo_1024)" style="max-width: 100%; max-height: 8cm;" />
+                                <img t-att-src="image_data_uri(answer.photo_1024)" style="max-width: 96%; max-height: 8cm;" />
                                 <div class="small" t-field="answer.name" />
                             </div>
                         </div>

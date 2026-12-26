@@ -28,6 +28,20 @@
                     />
                 </group>
             </xpath>
+            <!-- Sign says which questions are left, and then there is a place to sign. -->
+            <xpath expr="//button[@name='pan_action_sign']" position="attributes">
+                <attribute name="invisible">is_closed or pan_signed or (not pan_timer_running and not pan_worksheet_missing)</attribute>
+                <attribute name="context">{'pan_on_phone': True}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='signed_by']" position="attributes">
+                <attribute name="invisible" add="(pan_worksheet_missing and not pan_signed)" separator=" or " />
+            </xpath>
+            <xpath expr="//field[@name='signature']" position="attributes">
+                <attribute name="invisible" add="(pan_worksheet_missing and not pan_signed)" separator=" or " />
+            </xpath>
+            <xpath expr="//button[@name='pan_action_sign']" position="before">
+                <field name="pan_worksheet_missing" invisible="1" />
+            </xpath>
         </field>
     </record>
 
@@ -39,8 +53,9 @@
         <field name="arch" type="xml">
             <xpath expr="//page[@name='pan_materials']" position="before">
                 <page string="Worksheets" name="pan_worksheets" groups="pan_field_service.group_technician,fieldservice.group_fsm_user_own">
+                    <!-- Remove is below, next to what goes with it. -->
                     <field name="pan_worksheet_ids" readonly="pan_signed and not is_closed">
-                        <list editable="bottom">
+                        <list editable="bottom" delete="0">
                             <field name="company_id" column_invisible="1" />
                             <field name="pan_key" column_invisible="1" />
                             <field name="id" column_invisible="1" />

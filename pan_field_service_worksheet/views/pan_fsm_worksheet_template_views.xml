@@ -76,7 +76,7 @@
                         <h1><field name="name" placeholder="Boiler maintenance" /></h1>
                     </div>
                     <group>
-                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" placeholder="Visible to all" />
                     </group>
                     <notebook>
                         <page string="Questions" name="questions">

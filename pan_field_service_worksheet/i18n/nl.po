@@ -431,6 +431,11 @@ msgid "Pan Can Add Worksheet"
 msgstr "Kan een werkblad toevoegen"
 
 #. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_fsm_order__pan_worksheet_missing
+msgid "Pan Worksheet Missing"
+msgstr "Werkblad niet compleet"
+
+#. module: pan_field_service_worksheet
 #. odoo-python
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__photo
@@ -588,6 +593,11 @@ msgstr "Type"
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__unit
 msgid "Unit"
 msgstr "Eenheid"
+
+#. module: pan_field_service_worksheet
+#: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_template_form
+msgid "Visible to all"
+msgstr "Voor iedereen zichtbaar"
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__order_id
