@@ -403,6 +403,17 @@ class Keeper {
 
     // Before signing
 
+    /** The office can have put another worksheet on it since: then its questions come on
+     *  the screen. Only then, for a name that is typed now would go. */
+    async readNew() {
+        const domain = [["order_id", "=", this.record.resId]];
+        const ids = await this.orm.search("pan.fsm.worksheet.answer", domain);
+        const here = new Set(this.answers.map((answer) => answer.resId));
+        if (ids.length !== here.size || ids.some((id) => !here.has(id))) {
+            await this.record.load();
+        }
+    }
+
     mayGoOn() {
         const missing = this.answers.filter((a) => this.isMissing(this.values(a)));
         this.state.marked = missing.length > 0;

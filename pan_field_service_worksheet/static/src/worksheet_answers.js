@@ -73,7 +73,14 @@ export class WorksheetAnswersField extends Component {
     }
 
     async beforeFinal() {
-        return (await this.keeper.checking) && (this.props.readonly || this.keeper.mayGoOn());
+        if (!(await this.keeper.checking)) {
+            return false;
+        }
+        if (this.props.readonly) {
+            return true;
+        }
+        await this.keeper.readNew();
+        return this.keeper.mayGoOn();
     }
 
     /** The form saves; this waits for what became of the answers. */

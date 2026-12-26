@@ -225,6 +225,22 @@ L.run([
         await save(tess);
         ok(await until(async () => (await s.read(id, ["signature"])).signature), "signed");
     }],
+    ["X16", "the office adds a worksheet, and then Sign", async (ok) => {
+        const id = await fresh();
+        const running = await admin.rpc("fsm.order", "search", [[["pan_clock_ids.user_id.login", "=", "tess"]]]);
+        for (const other of running) await admin.rpc("fsm.order", "pan_action_complete", [[other]]); // one clock at a time
+        await press(tess, "pan_action_start");
+        await tess.waitForSelector("button[name=pan_action_start]:visible", { state: "detached" });
+        await quick(tess);
+        await save(tess); // nothing left to save: Sign does not read the order again
+        await admin.rpc("pan.fsm.worksheet", "create", [[{ order_id: id, template_id: W.w.template }]]);
+        await press(tess, "pan_action_sign");
+        const said = await notice(tess, "Answer these questions first");
+        ok(said.includes("Boiler maintenance 2: Valve closed, Pressure"), said);
+        ok((await tess.locator(".o_pan_worksheet").count()) === 2 && (await tess.locator(".o_pan_missing").count()) === 2, "on the screen and marked");
+        ok((await question(tess, "Pressure").first().locator("input").inputValue()) === "2.1", "what was typed stays");
+        ok(!(await W.dialogs(tess)), "no dialog");
+    }],
     ["X10", "read it before signing", async (ok) => {
         await fresh();
         await quick(tess);

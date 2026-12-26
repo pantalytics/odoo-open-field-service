@@ -214,7 +214,7 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, P planner, W worksh
 | 231 | manager | Takes a template off a type | Orders keep it | unit test_planned_orders_get_it_too |
 | 232 | technician | Changes the type of an order over RPC | Refused; the worksheet of the office stays, and stays the office's | unit test_a_technician_does_not_change_the_type, test_what_the_type_asks_is_of_the_office |
 | 233 | technician | Sends a WebP, in an answer or in Photos | A JPEG, so the report shows it | browser X14, unit test_a_photo_the_report_cannot_draw |
-| 234 | customer | Signs while the office adds a worksheet or somebody changes an answer | The signature is not kept; the new questions are on the screen and marked, the name stays | browser X09, unit test_a_worksheet_added_while_they_sign, test_they_sign_for_what_is_on_the_screen |
+| 234 | customer | Signs while the office adds a worksheet or somebody changes an answer | The signature is not kept; the new questions are on the screen and marked, the name stays. The same when they press Sign | browser X09, X16, unit test_a_worksheet_added_while_they_sign, test_they_sign_for_what_is_on_the_screen |
 | 235 | office user | Sends the context of an import over RPC | It switches nothing off | unit test_nobody_switches_a_check_off_from_outside |
 | 236 | anybody | Puts an archived or empty template on an order over RPC | Refused | unit test_only_one_that_asks_something |
 | 237 | planner | Copies an order and gives the copy another type | The worksheets of the new type, and the ones that were added by hand | unit test_a_copy_with_another_type |
