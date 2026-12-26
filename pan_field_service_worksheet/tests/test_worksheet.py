@@ -1,7 +1,10 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import base64
+import io
 from datetime import date, datetime
+
+from PIL import Image
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form
@@ -98,9 +101,20 @@ class TestAnswers(WorksheetCase):
                 self.answer(self.mine, name).write(vals)
         with self.assertRaises(ValueError):
             self.answer(self.mine, "Valve closed").value_check = "maybe"
-        with self.assertRaises(UserError):
-            broken = base64.b64encode(b"no picture")
-            self.answer(self.mine, "Photo of the label").photo = broken
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'
+        html = b"<html><body>Good</body></html>"
+        jpeg = io.BytesIO()
+        Image.new("RGB", (60, 60), "red").save(jpeg, "JPEG")
+        jpeg = jpeg.getvalue()
+        png = base64.b64decode(PNG)
+        photo = self.answer(self.mine, "Photo of the label")
+        photo.photo = base64.b64encode(jpeg)
+        for broken in (b"no picture", svg, html, jpeg[:-40], png[: len(png) // 2]):
+            with (
+                self.subTest(broken=broken[:9]),
+                self.refused_with(UserError, "photo cannot be used"),
+            ):
+                photo.photo = base64.b64encode(broken)
 
     def test_the_questions_stay_as_they_are(self):
         pressure = self.answer(self.mine, "Pressure")
