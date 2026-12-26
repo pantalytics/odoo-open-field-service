@@ -20,6 +20,8 @@ async function login(user, { phone = false } = {}) {
     const page = await context.newPage();
     page.errors = [];
     page.on("pageerror", (e) => page.errors.push("JS " + String(e).slice(0, 300)));
+    // Odoo catches an error of a screen and shows "Oops!".
+    page.on("console", (m) => m.type() === "error" && /OwlError|Uncaught/.test(m.text()) && page.errors.push(m.text().slice(0, 300)));
     page.on("response", (r) => r.status() >= 500 && page.errors.push(`${r.status()} ${r.url()}`));
     await page.goto(U + "/web/login");
     await page.fill("#login", user);
@@ -53,6 +55,9 @@ async function run(scenarios) {
             await fn((ok, detail) => check(`${id} ${what}`, ok, detail));
             if (results.length === before) check(`${id} ${what}`, false, "checked nothing");
         } catch (e) {
+            if (process.env.SHOTS)
+                for (const [i, page] of browser.contexts().flatMap((c) => c.pages()).entries())
+                    await page.screenshot({ path: `${process.env.SHOTS}/failed-${id}-${i}.png` }).catch(() => {});
             check(`${id} ${what}`, false, String(e).split("\n").slice(0, 3).join(" | ").slice(0, 400));
         }
     }
