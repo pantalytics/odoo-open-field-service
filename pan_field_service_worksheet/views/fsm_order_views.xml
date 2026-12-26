@@ -41,6 +41,15 @@
             </xpath>
             <xpath expr="//button[@name='pan_action_sign']" position="before">
                 <field name="pan_worksheet_missing" invisible="1" />
+                <button
+                    name="pan_action_preview"
+                    type="object"
+                    string="Preview"
+                    icon="fa-file-text-o"
+                    class="btn btn-secondary btn-lg w-100"
+                    colspan="2"
+                    invisible="is_closed or pan_signed"
+                />
             </xpath>
         </field>
     </record>
@@ -60,6 +69,7 @@
                             <field name="pan_key" column_invisible="1" />
                             <field name="id" column_invisible="1" />
                             <field name="template_id" readonly="id" domain="[('question_ids', '!=', False)]" options="{'no_create': True, 'no_open': True}" />
+                            <field name="number" />
                             <field name="progress" />
                         </list>
                     </field>

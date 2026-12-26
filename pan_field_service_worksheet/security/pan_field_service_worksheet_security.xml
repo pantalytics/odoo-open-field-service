@@ -34,7 +34,7 @@
     <record id="rule_worksheet_technician_remove" model="ir.rule">
         <field name="name">Worksheets: a technician removes what they added</field>
         <field name="model_id" ref="model_pan_fsm_worksheet" />
-        <field name="domain_force">[('create_uid', '=', user.id)] + ['|', ('order_id.person_id.partner_id.user_ids', 'in', user.id), ('order_id.person_ids.partner_id.user_ids', 'in', user.id)]</field>
+        <field name="domain_force">[('create_uid', '=', user.id), ('of_office', '=', False)] + ['|', ('order_id.person_id.partner_id.user_ids', 'in', user.id), ('order_id.person_ids.partner_id.user_ids', 'in', user.id)]</field>
         <field name="groups" eval="[(4, ref('pan_field_service.group_technician'))]" />
         <field name="perm_read" eval="False" />
         <field name="perm_write" eval="False" />

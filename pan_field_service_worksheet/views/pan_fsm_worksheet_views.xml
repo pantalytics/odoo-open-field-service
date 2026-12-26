@@ -29,6 +29,9 @@
                 <field name="photo" column_invisible="1" />
                 <field name="signature" column_invisible="1" />
                 <field name="signature_name" />
+                <field name="version" column_invisible="1" force_save="1" />
+                <field name="filled_by_id" readonly="1" column_invisible="1" />
+                <field name="filled_by_name" readonly="1" column_invisible="1" />
                 <field name="write_date" readonly="1" column_invisible="1" />
             </list>
         </field>

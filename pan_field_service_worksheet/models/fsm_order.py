@@ -3,10 +3,10 @@
 from collections import Counter
 
 from odoo import Command, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 
-from .pan_fsm_worksheet import IMPORT
+from .importing import is_import
 
 # Others read an order with all its fields, without its worksheets.
 FIELD_SERVICE = "pan_field_service.group_technician,fieldservice.group_fsm_user_own"
@@ -60,59 +60,83 @@ class FSMOrder(models.Model):
         return orders
 
     def write(self, vals):
+        vals = dict(vals)
+        seen = vals.pop("pan_worksheet_seen", None)
+        if len(self) == 1 and vals.get("signature") and not self._pan_is_signed():
+            if self._pan_screen_is_old(vals, seen):
+                # They signed for something else than what was on the screen. The rest
+                # is saved, and the screen asks them to sign again.
+                del vals["signature"]
+        if "type" in vals and self._pan_technician_only():
+            if any(order.type.id != (vals["type"] or False) for order in self.sudo()):
+                raise AccessError(self.env._("Ask the office to change the type."))
         before = {order: order.type for order in self} if "type" in vals else {}
         res = super().write(vals)
-        for order, old in before.items():
-            if order.type != old:
-                order._pan_worksheets_of_type(old)
+        self._pan_type_changed(before)
         return res
+
+    def _pan_type_changed(self, before):
+        for old in self.env["fsm.order.type"].union(*before.values()):
+            changed = [o.id for o, was in before.items() if was == old != o.type]
+            self.browse(changed)._pan_worksheets_of_type(old)
+        new = [o.id for o, was in before.items() if not was and o.type]
+        self.browse(new)._pan_worksheets_of_type()
 
     def _pan_worksheets_of_type(self, old=None):
         """An order gets the worksheets of its type. With another type those of the old
         one go, unless somebody filled something in."""
-        if self.env.context.get(IMPORT):
+        if is_import(self.env):
             return
+        Sheet = self.env["pan.fsm.worksheet"].sudo()
+        gone, new = Sheet, []
         for order in self.sudo():
             if order.is_closed or order._pan_is_signed():
                 continue
-            asked = order.type.pan_worksheet_template_ids.filtered(
-                lambda t, o=order: (
-                    t.active and t.question_ids and t.company_id <= o.company_id
-                )
-            )
+            asked = order.type._pan_asks(order.company_id)
             if old:
-                gone = old.sudo().with_context(active_test=False)
-                gone = gone.pan_worksheet_template_ids - asked
-                order.pan_worksheet_ids.filtered(
-                    lambda w, g=gone: (
+                left = old.sudo().with_context(active_test=False)
+                left = left.pan_worksheet_template_ids - asked
+                gone |= order.pan_worksheet_ids.filtered(
+                    lambda w, g=left: (
                         w.template_id in g
-                        and not any(a._pan_is_answered() for a in w._pan_asked())
+                        and not any(a._pan_text() for a in w._pan_asked())
                     )
-                ).unlink()
-            order._pan_add_worksheets(asked - order.pan_worksheet_ids.template_id)
+                )
+            for template in asked - order.pan_worksheet_ids.template_id:
+                new.append({"order_id": order.id, "template_id": template.id})
+        gone.unlink()
+        Sheet.create(new)
 
     def _pan_add_worksheets(self, templates):
-        self.env["pan.fsm.worksheet"].create(
+        self.env["pan.fsm.worksheet"].sudo().create(
             [{"order_id": self.id, "template_id": t.id} for t in templates]
         )
 
     def copy(self, default=None):
-        """The next visit asks the same again, with nothing filled in."""
+        """The next visit asks the same again, with nothing filled in. With another type
+        it asks what that type asks."""
         copies = super().copy(default)
-        for order, new in zip(self, copies, strict=True):
-            there = Counter(new.sudo().pan_worksheet_ids.template_id.ids)
-            for worksheet in order.sudo().pan_worksheet_ids:
+        for order, new in zip(self.sudo(), copies.sudo(), strict=True):
+            there = Counter(new.pan_worksheet_ids.template_id.ids)
+            of_type = order.type.pan_worksheet_template_ids
+            if new.type == order.type:
+                of_type = of_type.browse()
+            for worksheet in order.pan_worksheet_ids:
                 template = worksheet.template_id
                 if there[template.id]:
                     there[template.id] -= 1
-                elif template.active and template.company_id <= new.company_id:
+                elif (
+                    template not in of_type
+                    and template._pan_can_ask()
+                    and template.company_id <= new.company_id
+                ):
                     new._pan_add_worksheets(template)
         return copies
 
     def unlink(self):
         self.check_access("unlink")
         # The database would take them, and leave their files behind.
-        self.sudo().pan_worksheet_ids.unlink()
+        self.sudo().pan_worksheet_ids._pan_drop()
         return super().unlink()
 
     def pan_action_add_worksheet(self):
@@ -134,6 +158,14 @@ class FSMOrder(models.Model):
             "views": [(False, "form")],
             "target": "new",
         }
+
+    def pan_action_preview(self):
+        """The report as it is now, to read before signing."""
+        self.ensure_one()
+        report = self.env.ref("pan_field_service.action_report_work_order")
+        action = report.report_action(self, config=False)
+        # On the screen: a phone downloads a PDF.
+        return {**action, "report_type": "qweb-html", "display_name": self.name}
 
     # Signing and finishing
 
@@ -161,12 +193,39 @@ class FSMOrder(models.Model):
         }
 
     def _pan_not_twice(self, name, command):
-        if name == "pan_worksheet_answer_ids" and command[0] == Command.UPDATE:
-            answer = self[name].filtered(lambda a: a.id == command[1])
-            if answer:
-                changed = self._pan_changed(answer, command[2])
-                return changed and Command.update(answer.id, changed)
-        return super()._pan_not_twice(name, command)
+        if name != "pan_worksheet_answer_ids" or command[0] != Command.UPDATE:
+            return super()._pan_not_twice(name, command)
+        answer = self[name].filtered(lambda a: a.id == command[1])
+        if not answer:
+            # Its worksheet was removed: the rest is saved all the same.
+            there = self.env["pan.fsm.worksheet.answer"].browse(command[1]).exists()
+            return command if there else None
+        values = dict(command[2])
+        seen = values.pop("version", None)
+        changed = self._pan_changed(answer, values)
+        if not changed or (seen is not None and answer._pan_is_newer(seen)):
+            return None  # the screen shows what somebody else filled in
+        return Command.update(answer.id, changed)
+
+    def _pan_screen_is_old(self, vals, seen):
+        """Whether the worksheets are not the ones that the customer had before them.
+        ``seen``: the version of every answer on the screen."""
+        now = {a.id: a for a in self.sudo().pan_worksheet_answer_ids.with_env(self.env)}
+        sent = {
+            command[1]: command[2].get("version")
+            for command in vals.get("pan_worksheet_answer_ids") or []
+            if command[0] == Command.UPDATE
+        }
+        if seen is not None:
+            seen = {int(answer): version for answer, version in seen.items()}
+            if set(seen) != set(now):
+                return True
+            sent |= seen
+        return any(
+            answer not in now or now[answer]._pan_is_newer(version)
+            for answer, version in sent.items()
+            if version is not None
+        )
 
     def _pan_wait_for_who_signs(self):
         """Somebody else may be signing the order at this moment. The same row written by
@@ -180,7 +239,7 @@ class FSMOrder(models.Model):
 
     def _pan_check_filled_in(self):
         super()._pan_check_filled_in()
-        if self.env.su and self.env.context.get(IMPORT):
+        if is_import(self.env):
             return
         missing = []
         for order in self.sudo().filtered(lambda o: not o.is_closed):

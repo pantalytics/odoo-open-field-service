@@ -42,7 +42,10 @@
                                             <span style="display: inline-block; width: 4cm; border-bottom: 1px solid black;">&#160;</span> <span t-field="question.unit" />
                                             <div t-if="question.limits" class="small text-muted" t-out="question.limits" />
                                         </t>
-                                        <div t-elif="question.question_type in ('long_text', 'signature', 'photo')" style="height: 3cm;" />
+                                        <div t-elif="question.question_type == 'signature'" style="height: 3cm; position: relative;">
+                                            <div style="position: absolute; bottom: 0;">Name <span style="display: inline-block; width: 5cm; border-bottom: 1px solid black;">&#160;</span></div>
+                                        </div>
+                                        <div t-elif="question.question_type in ('long_text', 'photo')" style="height: 3cm;" />
                                         <div t-else="" style="height: 0.7cm;" />
                                     </td>
                                 </t>

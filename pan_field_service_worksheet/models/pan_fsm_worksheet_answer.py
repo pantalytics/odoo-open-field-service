@@ -1,8 +1,13 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import textwrap
+
 from odoo import api, fields, models
+from odoo.addons.pan_field_service.models.images import PrintableImage
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_compare, format_date
+
+from .importing import is_import
 
 # What is filled in, per type of question.
 VALUES = {
@@ -52,7 +57,7 @@ class PanFsmWorksheetAnswer(models.Model):
     choice_id = fields.Many2one(
         "pan.fsm.worksheet.choice", string="Choice", ondelete="set null"
     )
-    photo = fields.Image(max_width=1920, max_height=1920)
+    photo = PrintableImage(max_width=1920, max_height=1920)
     photo_1024 = fields.Image(
         related="photo",
         string="Photo 1024",
@@ -63,9 +68,16 @@ class PanFsmWorksheetAnswer(models.Model):
     photo_256 = fields.Image(
         related="photo", string="Photo 256", max_width=256, max_height=256, store=True
     )
-    signature = fields.Image(max_width=1024, max_height=1024)
+    signature = PrintableImage(max_width=1024, max_height=1024)
     signature_name = fields.Char(string="Name")
     signature_on = fields.Datetime(string="Signed on", readonly=True)
+    # One higher with every change. A screen sends the one it started from.
+    version = fields.Integer(readonly=True)
+    filled_by_id = fields.Many2one("res.users", string="Filled in by", readonly=True)
+    filled_by_name = fields.Char(
+        related="filled_by_id.name", string="Filled in by (name)"
+    )
+    filled_on = fields.Datetime(string="Filled in on", readonly=True)
     out_of_range = fields.Boolean(compute="_compute_out_of_range")
     answer = fields.Char(compute="_compute_answer")
     may_remove = fields.Boolean(compute="_compute_may_remove")
@@ -121,42 +133,74 @@ class PanFsmWorksheetAnswer(models.Model):
                 )
 
     def write(self, vals):
-        if not self.env.su and set(vals) - FILLED_IN:
+        if not self.env.su and set(vals) - FILLED_IN - {"version"}:
             raise AccessError(
                 self.env._("Only the answers of a worksheet can be changed.")
             )
+        if len(self) != 1:
+            for answer in self:
+                answer.write(vals)
+            return True
         vals = dict(vals)
+        seen = vals.pop("version", None)
         if "value_number" in vals or "number_filled" in vals:
             number = vals.get("value_number", 0.0)
             filled = number is not False and number is not None
             vals["number_filled"] = bool(vals.get("number_filled", filled))
             if not vals["number_filled"]:
                 vals["value_number"] = 0.0
-        if len(self) == 1:
-            # Saved already, and sent again by a phone that did not hear it.
-            vals = self.env["fsm.order"]._pan_changed(self, vals)
-            if not vals:
-                return True
+        # Saved already, and sent again by a phone that did not hear it.
+        vals = self.env["fsm.order"]._pan_changed(self, vals)
+        if not vals:
+            return True
+        if seen is not None and self._pan_is_newer(seen):
+            raise UserError(
+                self.env._(
+                    "%(user)s changed %(question)s. Read it before you change it.",
+                    user=self.sudo().filled_by_id.name,
+                    question=self.name,
+                )
+            )
         self._pan_check_signature_name(vals)
-        if "signature" in vals and not self.worksheet_id._pan_is_import():
+        imported = is_import(self.env)
+        if "signature" in vals and not imported:
             # The moment they sign, not one that somebody sends.
             vals["signature_on"] = vals["signature"] and fields.Datetime.now()
-        orders = self.sudo().order_id.with_env(self.env)
-        orders._pan_wait_for_who_signs()
-        orders._pan_check_not_signed_off()
-        before = [(answer, answer._pan_text()) for answer in self]
+        order = self.sudo().order_id.with_env(self.env)
+        order._pan_wait_for_who_signs()
+        order._pan_check_not_signed_off()
+        old, before = self._pan_text(), self.sudo().filled_by_id
+        if FILLED_IN & set(vals) and not imported:
+            vals |= {
+                "version": self.version + 1,
+                "filled_by_id": self.env.uid,
+                "filled_on": fields.Datetime.now(),
+            }
         # Its size was read just now, and a write leaves that as it was.
         self.invalidate_recordset(["photo", "signature"])
         res = super().write(vals)
         self.worksheet_id.invalidate_recordset(["progress"], flush=False)
-        orders.invalidate_recordset(["pan_worksheet_missing"], flush=False)
-        (orders | self.sudo().order_id.with_env(self.env))._pan_check_not_signed_off()
-        for answer, old in before:
-            new = answer._pan_text()
+        order.invalidate_recordset(["pan_worksheet_missing"], flush=False)
+        (order | self.sudo().order_id.with_env(self.env))._pan_check_not_signed_off()
+        if not imported:
+            new = self._pan_text()
             if old == new and new and {"photo", "signature"} & set(vals):
                 new = self.env._("%s, another picture", new)
-            answer.order_id._pan_note_changes([(answer.name, old, new)])
+            # Of somebody else: also before Done.
+            other = bool(old and before and before != self.env.user)
+            self.order_id._pan_note_changes([(self.name, old, new)], always=other)
         return res
+
+    def _pan_is_newer(self, seen):
+        """Whether somebody else changed it after this screen read it."""
+        self.ensure_one()
+        return self.version != seen and self.sudo().filled_by_id != self.env.user
+
+    def _pan_is_corrected(self):
+        """Whether it is another answer than the one the customer signed for."""
+        self.ensure_one()
+        signed_on = self.sudo().order_id.signed_on
+        return bool(signed_on and self.filled_on and self.filled_on > signed_on)
 
     def unlink(self):
         orders = self.sudo().order_id.with_env(self.env)
@@ -184,6 +228,21 @@ class PanFsmWorksheetAnswer(models.Model):
         if self.question_type in ("text", "long_text"):
             return bool((self.value_text or "").strip())
         return all(answer[name] for name in VALUES[self.question_type])
+
+    def _pan_is_missing(self):
+        """A signature without a name is of nobody, also when it need not be there."""
+        self.ensure_one()
+        if self._pan_is_answered() or self.question_type == "heading":
+            return False
+        drawn = self.with_context(bin_size=True).signature
+        return bool(self.required or drawn)
+
+    def _pan_paragraphs(self):
+        """A long text in pieces that fit on a page."""
+        pieces = []
+        for line in self._pan_text().splitlines():
+            pieces += textwrap.wrap(line, 400) or ["\u00a0"]
+        return pieces
 
     def _pan_text(self):
         """The answer as a person reads it, in their language."""

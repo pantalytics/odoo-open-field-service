@@ -18,6 +18,16 @@ class PanFsmWorksheetTemplate(models.Model):
     question_ids = fields.One2many(
         "pan.fsm.worksheet.question", "template_id", string="Questions", copy=True
     )
+    # The other side of Worksheets on the type.
+    order_type_ids = fields.Many2many(
+        "fsm.order.type",
+        "pan_fsm_order_type_worksheet_rel",
+        "template_id",
+        "type_id",
+        string="Order Types",
+        copy=False,
+        help="A work order of these types gets this worksheet.",
+    )
     worksheet_ids = fields.One2many("pan.fsm.worksheet", "template_id")
     worksheet_count = fields.Integer(compute="_compute_worksheet_count")
 
@@ -28,6 +38,31 @@ class PanFsmWorksheetTemplate(models.Model):
         counts = {template.id: count for template, count in groups}
         for template in self:
             template.worksheet_count = counts.get(template._origin.id, 0)
+
+    def _pan_can_ask(self):
+        self.ensure_one()
+        return self.active and bool(self.question_ids)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        templates = super().create(vals_list)
+        for template in templates:
+            types = template.order_type_ids
+            asked = types._pan_asked()
+            types._pan_ask_open_orders({t: asked[t] - template for t in types})
+        return templates
+
+    def write(self, vals):
+        """On a type, taken from the archive or with its first question: from now on it
+        is asked."""
+        if not {"order_type_ids", "question_ids", "active"} & set(vals):
+            return super().write(vals)
+        types = self.env["fsm.order.type"].search([])
+        before = types._pan_asked()
+        res = super().write(vals)
+        types.invalidate_recordset(["pan_worksheet_template_ids"])
+        types._pan_ask_open_orders(before)
+        return res
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default)

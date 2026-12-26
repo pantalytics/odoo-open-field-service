@@ -143,6 +143,7 @@ class TestAnswers(WorksheetCase):
         second = self.worksheet(self.job)
         self.assertEqual(self.mine.display_name, "Boiler check")
         self.assertEqual(second.display_name, "Boiler check 2")
+        self.assertEqual((self.mine.number, second.number), (False, "2"))
 
 
 class TestFinish(WorksheetCase):
@@ -158,6 +159,7 @@ class TestFinish(WorksheetCase):
         with self.at("2026-12-10 09:00:00"):
             for press in (
                 self.mine.pan_action_sign,
+                self.mine.pan_action_finish,
                 self.mine.pan_action_finish_unsigned,
                 lambda: self.mine._pan_finish_unsigned("Nobody home"),
                 lambda: self.sign(self.job),

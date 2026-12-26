@@ -7,3 +7,5 @@ from . import test_report
 from . import test_two_people
 from . import test_import
 from . import test_dutch
+from . import test_somebody_else
+from . import test_types

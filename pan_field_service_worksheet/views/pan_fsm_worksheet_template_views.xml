@@ -7,6 +7,7 @@
             <list>
                 <field name="sequence" widget="handle" />
                 <field name="name" />
+                <field name="order_type_ids" widget="many2many_tags" />
                 <field name="company_id" groups="base.group_multi_company" />
             </list>
         </field>
@@ -37,12 +38,12 @@
                     <label for="has_lowest" invisible="question_type != 'number'" />
                     <div class="d-flex" invisible="question_type != 'number'">
                         <field name="has_lowest" class="oe_inline me-2" />
-                        <field name="lowest" class="oe_inline" nolabel="1" invisible="not has_lowest" />
+                        <field name="lowest" options="{'hide_trailing_zeros': True}" class="oe_inline" nolabel="1" invisible="not has_lowest" />
                     </div>
                     <label for="has_highest" invisible="question_type != 'number'" />
                     <div class="d-flex" invisible="question_type != 'number'">
                         <field name="has_highest" class="oe_inline me-2" />
-                        <field name="highest" class="oe_inline" nolabel="1" invisible="not has_highest" />
+                        <field name="highest" options="{'hide_trailing_zeros': True}" class="oe_inline" nolabel="1" invisible="not has_highest" />
                     </div>
                     <field name="option_ids" invisible="question_type != 'choice'">
                         <list editable="bottom">
@@ -76,6 +77,7 @@
                         <h1><field name="name" placeholder="Boiler maintenance" /></h1>
                     </div>
                     <group>
+                        <field name="order_type_ids" widget="many2many_tags" options="{'no_quick_create': True}" />
                         <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" placeholder="Visible to all" />
                     </group>
                     <notebook>

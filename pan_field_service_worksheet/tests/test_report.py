@@ -3,6 +3,7 @@
 from lxml import etree
 
 from odoo.addons.pan_field_service.tests.test_dutch import speak_dutch
+from odoo.exceptions import UserError
 
 from .common import PNG, WorksheetCase
 
@@ -95,5 +96,39 @@ class TestReport(WorksheetCase):
     def test_an_empty_one_on_paper(self):
         action = self.template.pan_action_preview()
         text = self.text(self.page(self.template, action["report_name"]))
-        for words in ("Valve closed *", "Turn it right", "1.5 to 2.5 bar", "Good"):
+        for words in (
+            "Valve closed *",
+            "Turn it right",
+            "1.5 to 2.5 bar",
+            "Good",
+            "Name",
+        ):
             self.assertIn(words, text)
+
+    def test_a_long_text_and_a_long_word(self):
+        """A row of a table is cut in two at the end of a page."""
+        order = self.order(person=self.tech)
+        sheet = self.worksheet(order)
+        remarks = "\n".join(["A line of text. " * 60, "", "x" * 900])
+        self.answer(sheet, "Remarks").value_text = remarks
+        self.answer(sheet, "Serial number").value_text = "y" * 200
+        page = self.page(order)
+        parts = page.xpath("//div[contains(@style, 'min-height: 1em')]")
+        self.assertGreater(len(parts), 5)
+        self.assertTrue(all(len(self.text(part)) <= 400 for part in parts))
+        self.assertIn("break-word", page.xpath("//table[.//td//span]/@style")[-1])
+
+    def test_a_signature_without_a_name(self):
+        order = self.order(person=self.tech)
+        sheet = self.worksheet(order)
+        self.fill(sheet)
+        tenant = self.answer(sheet, "Tenant")
+        tenant.write({"signature": False, "signature_name": False})
+        tenant.signature = PNG
+        self.assertFalse(tenant.required)
+        self.assertTrue(order.pan_worksheet_missing)
+        with self.refused_with(UserError, "Boiler check: Tenant"):
+            self.sign(order)
+        self.assertTrue(
+            self.page(order).xpath("//div[hasclass('o_pan_worksheet_signature')]//img")
+        )
