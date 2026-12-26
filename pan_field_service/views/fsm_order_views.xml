@@ -10,6 +10,7 @@
                 <field name="is_closed" invisible="1" />
                 <field name="pan_my_clock" invisible="1" />
                 <field name="pan_signed" invisible="1" />
+                <field name="pan_signer_saved" invisible="1" />
                 <field name="pan_on_order" invisible="1" />
                 <field name="company_id" invisible="1" />
                 <sheet>
@@ -121,7 +122,7 @@
                             invisible="is_closed or pan_signed or not pan_timer_running"
                         />
                         <field name="pan_duration" widget="float_time" readonly="1" invisible="pan_timer_running" />
-                        <field name="signed_by" string="Name" invisible="pan_timer_running and not pan_signed" readonly="is_closed or (pan_signed and signed_by)" required="0" placeholder="The customer's name" />
+                        <field name="signed_by" string="Name" invisible="pan_timer_running and not pan_signed" readonly="is_closed or pan_signer_saved" on_change="0" required="0" placeholder="The customer's name" />
                         <!-- No onchange: without a connection that takes the signature away. -->
                         <field
                             name="signature"

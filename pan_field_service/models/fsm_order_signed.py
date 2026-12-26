@@ -73,6 +73,10 @@ class FSMOrder(models.Model):
         order = self.sudo()
         return bool(order.signature or order.signed_on)
 
+    def _pan_signer(self):
+        self.ensure_one()
+        return (self.signed_by or "").strip()
+
     def _pan_stop_before_signing(self):
         """The customer signs for the time: nobody's clock runs on after it."""
         for order in self:
@@ -156,7 +160,7 @@ class FSMOrder(models.Model):
                 or self._pan_signed_fields() & set(vals)
                 # Signed first, and the name typed after it.
                 or (
-                    order.signed_by
+                    order._pan_signer()
                     and vals.get("signed_by", order.signed_by) != order.signed_by
                 )
             ):

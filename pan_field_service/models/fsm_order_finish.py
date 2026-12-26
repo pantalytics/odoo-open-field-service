@@ -27,6 +27,7 @@ class FSMOrder(models.Model):
 
     # As it is saved: a form that is being signed can still be typed in.
     pan_signed = fields.Boolean(compute="_compute_pan_signed")
+    pan_signer_saved = fields.Boolean(compute="_compute_pan_signed")
     pan_on_order = fields.Boolean(compute="_compute_pan_on_order")
     # The reports that went to the customer.
     pan_report_ids = fields.Many2many(
@@ -41,10 +42,12 @@ class FSMOrder(models.Model):
         string="Not signed because", copy=False, readonly=True
     )
 
-    @api.depends("signature", "signed_on")
+    @api.depends("signature", "signed_on", "signed_by")
     def _compute_pan_signed(self):
         for order in self:
-            order.pan_signed = bool(order._origin) and order._origin._pan_is_signed()
+            saved = order._origin
+            order.pan_signed = bool(saved) and saved._pan_is_signed()
+            order.pan_signer_saved = order.pan_signed and bool(saved._pan_signer())
 
     @api.depends_context("uid")
     @api.depends("person_id", "person_ids")
@@ -86,7 +89,7 @@ class FSMOrder(models.Model):
             order._pan_check_open()
             # Until those are answered there may be no place to sign.
             order._pan_check_filled_in()
-            if not order.signature or not (order.signed_by or "").strip():
+            if not order.signature or not order._pan_signer():
                 raise UserError(
                     self.env._(
                         "Ask the customer to sign and fill in their name before you finish."
