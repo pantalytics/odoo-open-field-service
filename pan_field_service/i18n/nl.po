@@ -1271,3 +1271,33 @@ msgstr "de klant"
 #: code:addons/pan_field_service/models/pan_fsm_photo.py:0
 msgid "without a caption"
 msgstr "zonder bijschrift"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "Discard changes"
+msgstr "Wijzigingen weggooien"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "Keep"
+msgstr "Houden"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/photo.js:0
+msgid "This photo cannot be used."
+msgstr "Deze foto kan niet worden gebruikt."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/images.py:0
+msgid "This photo cannot be used. Send it as JPEG or PNG."
+msgstr "Deze foto kan niet worden gebruikt. Stuur hem als JPEG of PNG."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "What you filled in and did not save is lost."
+msgstr "Wat je hebt ingevuld en niet hebt opgeslagen, gaat verloren."

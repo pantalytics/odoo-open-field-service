@@ -1423,3 +1423,33 @@ msgstr ""
 #: code:addons/pan_field_service/models/pan_fsm_photo.py:0
 msgid "without a caption"
 msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "Discard changes"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "Keep"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/photo.js:0
+msgid "This photo cannot be used."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/images.py:0
+msgid "This photo cannot be used. Send it as JPEG or PNG."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+msgid "What you filled in and did not save is lost."
+msgstr ""

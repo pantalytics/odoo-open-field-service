@@ -84,6 +84,8 @@ class FSMOrder(models.Model):
             return self._pan_to_my_work(text, kind="warning")
         for order in self:
             order._pan_check_open()
+            # Until those are answered there may be no place to sign.
+            order._pan_check_filled_in()
             if not order.signature or not (order.signed_by or "").strip():
                 raise UserError(
                     self.env._(

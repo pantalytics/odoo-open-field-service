@@ -2,6 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 
+from .images import PrintableImage
+
 
 class PanFsmPhoto(models.Model):
     """A photo a technician takes on site, shown as a gallery on the order.
@@ -19,6 +21,7 @@ class PanFsmPhoto(models.Model):
         "fsm.order", required=True, index=True, ondelete="cascade"
     )
     name = fields.Char(string="Caption")
+    image_1920 = PrintableImage()
     sequence = fields.Integer(default=10)
     # Sent again while the first is still being saved.
     _once = models.UniqueIndex("(order_id, pan_key)", "This is saved already.")

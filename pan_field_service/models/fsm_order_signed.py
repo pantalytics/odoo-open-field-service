@@ -230,11 +230,13 @@ class FSMOrder(models.Model):
         minutes = round(self.pan_duration * 60)
         return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
-    def _pan_note_changes(self, changes):
-        """``changes``: label, old and new value. Only of a Done order."""
+    def _pan_note_changes(self, changes, always=False):
+        """``changes``: label, old and new value. Only of a Done order, or ``always``."""
         order = self.sudo()
         changes = [change for change in changes if change[1] != change[2]]
-        if not changes or not order.exists() or not order._pan_is_done():
+        if not changes or not order.exists():
+            return
+        if not always and not order._pan_is_done():
             return
         nothing = self.env._("nothing")
         lines = [

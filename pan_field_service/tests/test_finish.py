@@ -1,13 +1,24 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import base64
+import io
 from datetime import datetime
 from unittest.mock import patch
 
 from lxml import etree
+from PIL import Image, WebPImagePlugin
 
 from odoo.exceptions import UserError
 
 from .common import PNG, FieldServiceCase
+
+
+def picture(kind, mode="RGBA"):
+    data = io.BytesIO()
+    if kind == "WEBP":
+        Image.register_save(kind, WebPImagePlugin._save)
+    Image.new(mode, (20, 10)).save(data, kind)
+    return base64.b64encode(data.getvalue())
 
 
 class TestFinish(FieldServiceCase):
@@ -133,3 +144,18 @@ class TestFinish(FieldServiceCase):
         self.assertTrue(order.is_closed)
         self.assertFalse(order.sudo().pan_report_ids)
         self.assertIn("nothing was mailed", order.message_ids[:1].body)
+
+    def test_a_photo_the_report_cannot_draw(self):
+        """wkhtmltopdf draws no WebP, and Odoo keeps a small one as it is."""
+        order = self.order()
+        photo = self.env["pan.fsm.photo"].create(
+            {"order_id": order.id, "image_1920": PNG}
+        )
+
+        for value in (picture("WEBP"), picture("BMP", "RGB")):
+            photo.image_1920 = value
+            for size in ("image_1920", "image_128"):
+                image = Image.open(io.BytesIO(base64.b64decode(photo[size])))
+                self.assertEqual(image.format, "JPEG")
+        with self.assertRaises(UserError):
+            photo.image_1920 = picture("WEBP")[:40]

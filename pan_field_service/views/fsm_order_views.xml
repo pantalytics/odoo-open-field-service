@@ -6,7 +6,7 @@
         <field name="model">fsm.order</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <form string="Work order" class="o_pan_fsm_mobile" create="0" delete="0">
+            <form string="Work order" class="o_pan_fsm_mobile" js_class="pan_work_order" create="0" delete="0">
                 <field name="is_closed" invisible="1" />
                 <field name="pan_my_clock" invisible="1" />
                 <field name="pan_signed" invisible="1" />
@@ -104,7 +104,7 @@
                             </kanban>
                             <form string="Photo">
                                 <field name="pan_key" invisible="1" />
-                                <field name="image_1920" widget="image" required="1" options="{'preview_image': 'image_512'}" />
+                                <field name="image_1920" widget="pan_photo" required="1" options="{'preview_image': 'image_512'}" />
                                 <field name="name" placeholder="Caption" />
                             </form>
                         </field>
@@ -357,7 +357,7 @@
                         </kanban>
                         <form string="Photo">
                             <field name="pan_key" invisible="1" />
-                            <field name="image_1920" widget="image" required="1" options="{'preview_image': 'image_512'}" />
+                            <field name="image_1920" widget="pan_photo" required="1" options="{'preview_image': 'image_512'}" />
                             <field name="name" placeholder="Caption" />
                         </form>
                     </field>
