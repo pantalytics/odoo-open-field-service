@@ -26,6 +26,12 @@ class TestRows(TimelineCase):
             for part in data["info"][person.id]["unavailable"]
         ]
 
+    def test_cancelled_is_told_apart(self):
+        order = self.plan(self.tech)
+        order.action_cancel()
+        [record] = [r for r in self.load()["records"] if r["id"] == order.id]
+        self.assertTrue(record["pan_is_cancelled"])
+
     def test_everybody_has_a_row(self):
         gone = self.env["fsm.person"].create({"name": "Gone"})
         order = self.plan(gone)

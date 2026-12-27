@@ -1,7 +1,11 @@
 # Copyright 2026 Pantalytics
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import base64
+import io
 from datetime import timedelta
 from unittest.mock import patch
+
+from PIL import Image
 
 from odoo import fields
 from odoo.exceptions import UserError
@@ -10,6 +14,9 @@ from odoo.tests import tagged
 from .common import PNG
 from .test_portal import PortalCase
 
+_other = io.BytesIO()
+Image.new("RGB", (2, 1), "navy").save(_other, "PNG")
+OTHER_PNG = base64.b64encode(_other.getvalue())
 SVG = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="
 
 
@@ -83,6 +90,18 @@ class TestSignOnline(PortalCase):
         self.assertIn("message=already", self.sign(url, name="Second")["redirect_url"])
         self.assertEqual(order.signed_by, "First")
         self.assertEqual(len(order.sudo().pan_report_ids), 1)
+
+    def test_the_office_after_the_customer(self):
+        """The dialog to sign was open at the office while the customer signed at home."""
+        order = self.asked()
+        self.sign(self.sign_url(self.link(order)))
+        self.assertTrue(order.is_closed and order.signature)
+        office = order.with_user(self.env.ref("base.user_admin"))
+        with self.assertRaisesRegex(UserError, "is signed already"):
+            office.pan_action_sign_office()
+        with self.assertRaisesRegex(UserError, "is signed already"):
+            office.write({"signature": OTHER_PNG, "signed_by": "Somebody else"})
+        self.assertEqual(order.signed_by, "Ada Lovelace")
 
     def test_changed_while_they_read(self):
         product = self.env["product.product"].create({"name": "Valve"})
@@ -259,6 +278,8 @@ class TestSignOnline(PortalCase):
         with_link = mails.filtered(lambda m: token in m.body_html)
         self.assertEqual(with_link.recipient_ids, self.contact)
         self.assertIn(f"/my/work_orders/{order.id}?", with_link.body_html)
+        # For the customer it is no note between colleagues.
+        self.assertNotIn("Internal communication", with_link.body_html)
 
     def test_a_copy_is_not_asked(self):
         order = self.asked()

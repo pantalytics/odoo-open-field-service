@@ -105,6 +105,12 @@ L.run([
         const free = await one("fsm.order", booking.work_order_id[0], ["pan_appointment_news"]);
         ok(!free.pan_appointment_news, "Field Service has nothing to mail");
     }],
+    ["A07", "New in All Orders opens an empty form", async (ok) => {
+        await pia.open(`${ORDERS}/new`);
+        await pia.waitForSelector(".o_form_view div[name=pan_title]");
+        await settle(pia);
+        ok(!(await pia.locator(".modal").count()) && !pia.errors.length, pia.errors.join());
+    }],
     ["A06", "the booking is cancelled: the order too", async (ok) => {
         await pia.open(`${BOOKINGS}/${booking.id}`);
         await pia.click(".o_form_statusbar button:has-text('Cancel')");

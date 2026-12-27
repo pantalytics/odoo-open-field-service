@@ -62,9 +62,15 @@ export class FsmTimelineModel extends PanGanttModel {
 
 export class FsmTimelineRenderer extends PanGanttRenderer {
     look(bar) {
-        if (!bar.look && super.look(bar) && bar.record.raw.pan_timer_running) {
-            bar.look.classes += " o_pan_fsm_running";
-            bar.look.aria = `${_t("Running")}, ${bar.look.aria}`;
+        if (!bar.look && super.look(bar)) {
+            const { pan_timer_running, pan_is_cancelled } = bar.record.raw;
+            if (pan_timer_running) {
+                bar.look.classes += " o_pan_fsm_running";
+                bar.look.aria = `${_t("Running")}, ${bar.look.aria}`;
+            } else if (pan_is_cancelled) {
+                bar.look.classes += " o_pan_fsm_cancelled";
+                bar.look.aria = `${_t("Cancelled")}, ${bar.look.aria}`;
+            }
         }
         return bar.look;
     }

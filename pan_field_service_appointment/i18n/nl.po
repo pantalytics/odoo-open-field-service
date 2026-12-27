@@ -107,11 +107,6 @@ msgid "Field Service Team"
 msgstr "Team buitendienst"
 
 #. module: pan_field_service_appointment
-#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_booking__had_work_order
-msgid "Had Work Order"
-msgstr "Had een werkbon"
-
-#. module: pan_field_service_appointment
 #: model:ir.model.fields,field_description:pan_field_service_appointment.field_fsm_order__id
 #: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_booking__id
 #: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_type__id
@@ -167,3 +162,13 @@ msgstr "Deze werkbon hoort bij een andere afspraak."
 #: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_booking__work_order_id
 msgid "Work Order"
 msgstr "Werkbon"
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/fsm_order.py:0
+msgid ""
+"The customer has an appointment for %s. Cancel the work order or the "
+"appointment first."
+msgstr ""
+"De klant heeft een afspraak voor %s. Annuleer eerst de werkorder of de "
+"afspraak."

@@ -50,7 +50,7 @@
                                     <span class="o_pan_map_number rounded-circle flex-shrink-0" t-attf-style="background-color: {{stop.color}}" t-esc="stop.number || ''" />
                                     <span class="flex-grow-1 min-w-0">
                                         <span class="d-flex justify-content-between gap-2">
-                                            <span class="fw-bold text-truncate" t-esc="stop.record.display_name" />
+                                            <span class="fw-bold text-truncate" t-att-class="{ 'text-decoration-line-through': stop.record.pan_is_cancelled }" t-esc="stop.record.display_name" />
                                             <span class="text-nowrap" t-esc="time(stop.record)" />
                                         </span>
                                         <span class="d-block text-truncate" t-esc="customer(stop.record)" />

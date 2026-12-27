@@ -142,15 +142,15 @@ class TestMaking(WorkOrderCase):
         booking.with_user(self.pia).action_create_work_order()
         self.assertEqual(booking.work_order_id.scheduled_date_start, at(2, 7))
 
-    def test_a_deleted_order_does_not_come_back(self):
+    def test_booked_again_after_the_order_was_deleted(self):
         booking = self._online(who=self.ann)
-        order = booking.work_order_id
-        order.stage_id = self.env.ref("fieldservice.fsm_stage_new")
-        order.unlink()
+        booking._cancel()
+        # Only a New one can be deleted, as in OCA's module.
+        booking.work_order_id.stage_id = self.env.ref("fieldservice.fsm_stage_new")
+        booking.work_order_id.unlink()
         self.assertFalse(booking.work_order_id)
-        self.assertEqual(booking.state, "booked")
-        self._move(booking, at(2, 10))
-        self.assertFalse(booking.work_order_id)
+        booking.with_user(self.pia).write({"state": "booked"})
+        self.assertEqual(booking.work_order_id.scheduled_date_start, at(2, 8))
 
     def test_a_booking_goes_on_when_the_order_cannot_be_made(self):
         """The customer is not to blame that the office cannot make it."""
@@ -187,7 +187,6 @@ class TestMaking(WorkOrderCase):
         Booking = self.env["pan.appointment.booking"].with_user(self.pia)
         booking = Booking.with_context(
             default_work_order_id=other.id,
-            default_had_work_order=True,
             default_stage_id=self.env.ref("fieldservice.fsm_stage_completed").id,
             default_person_id=self.bob_worker.id,
         ).create(

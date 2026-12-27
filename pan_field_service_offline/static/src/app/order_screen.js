@@ -107,6 +107,9 @@ export class OrderScreen extends Component {
     // The clock
 
     async start() {
+        if (this.data.pressed.clock) {
+            return;
+        }
         const busy = this.data.orders.find(({ clock, id }) => clock && id !== this.props.id);
         if (busy) {
             return this.work.say(_t("You are still working on %s. Stop that first.", busy.name));
@@ -135,6 +138,9 @@ export class OrderScreen extends Component {
     }
 
     async stop() {
+        if (this.data.pressed.clock) {
+            return;
+        }
         const data = await this.stoppedAt();
         if (data) {
             await this.add("stop", data);

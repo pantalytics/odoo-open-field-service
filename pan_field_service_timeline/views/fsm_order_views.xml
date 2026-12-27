@@ -25,6 +25,7 @@
                 plan="[('is_closed', '=', False), ('pan_started_at', '=', False), ('signed_on', '=', False)]"
             >
                 <field name="pan_timer_running" invisible="1" />
+                <field name="pan_is_cancelled" invisible="1" />
                 <field name="pan_timeline_warning" />
                 <field name="name" string="Work order" />
                 <field name="pan_address" />

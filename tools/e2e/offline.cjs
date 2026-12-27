@@ -546,8 +546,8 @@ add("O403", "a clock nobody stopped asks when they did", async (ok) => {
     await phone.tap(".o_pan_start");
     await phone.page.waitForSelector(".o_pan_stop");
     const start = Date.now();
-    // Another day each run: nobody works the same hours twice.
-    await phone.page.clock.setFixedTime(start + (20 + Math.random() * 600) * 3600e3);
+    // Another day each run: nobody works the same hours twice. Under 14 days: the phone keeps nothing older.
+    await phone.page.clock.setFixedTime(start + (20 + Math.random() * 300) * 3600e3);
     await phone.tap(".o_pan_stop");
     await phone.page.waitForSelector("#ask");
     const local = (ms) => new Date(ms).toLocaleString("sv", { timeZone: "Europe/Amsterdam" }).slice(0, 16).replace(" ", "T");
@@ -611,6 +611,60 @@ add("O405", "one thing the server chokes on does not hold up the rest", async (o
     await phone.tap(".o_pan_again");
     ok(await phone.sent(), "and this one after Try again");
     ok(/Chokes/.test((await read(bad)).resolution), "on the order");
+});
+
+add("O406", "two taps for one: started, signed and finished once", async (ok) => {
+    const id = await w.s.order({}), next = await w.s.order({});
+    const phone = await Phone.of("tess");
+    await phone.order(id);
+    await phone.offline();
+    const twice = async (selector) => {
+        const box = await phone.page.locator(selector).first().boundingBox();
+        for (const wait of [150, 0]) {
+            await phone.page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+            await phone.page.waitForTimeout(wait);
+        }
+    };
+    await twice(".o_pan_start");
+    await phone.page.waitForTimeout(900);
+    ok(await phone.page.locator(".o_pan_stop").count(), "the clock runs");
+    await twice(".o_pan_stop");
+    await phone.page.waitForTimeout(900);
+    ok(await phone.page.locator(".o_pan_start").count(), "and stands still");
+    const kinds = (await phone.waiting()).map((entry) => entry.kind);
+    ok(kinds.filter((k) => k === "start").length === 1 && kinds.filter((k) => k === "stop").length === 1, kinds.join(" "));
+    await phone.tap(".o_pan_sign");
+    await phone.sign("Ada Customer");
+    await phone.page.locator(".o_pan_finish").first().scrollIntoViewIfNeeded();
+    await twice(".o_pan_finish");
+    await phone.page.waitForTimeout(900);
+    ok(!new URL(phone.page.url()).hash.includes(next), "the second tap opened no other order");
+    await phone.online();
+    ok(await phone.sent(), "sent");
+    ok((await read(id)).is_closed && !(await read(next)).is_closed, "one order is done, the other is untouched");
+});
+
+add("O407", "one order asks something: solved, the other goes as well", async (ok) => {
+    const first = await job(), second = await job();
+    const phone = await Phone.of("tess");
+    await phone.order(first);
+    await phone.offline();
+    await phone.page.locator("#notes").fill("Mine");
+    await phone.order(second);
+    await phone.page.locator("#notes").fill("Of the second");
+    await w.admin.rpc("fsm.order", "write", [[first], { resolution: "<p>Of the office</p>" }]);
+    let refuse = true;
+    await phone.context.route("**/field-service/action", async (route) => {
+        if (!refuse || route.request().postDataJSON().params.action.order !== second) return route.continue();
+        await route.fulfill({ json: { jsonrpc: "2.0", id: 1, result: { refused: "Not now" } } });
+    });
+    await phone.online();
+    ok(await until(async () => (await phone.waiting()).filter((e) => e.refused || e.theirs).length === 2), "both wait");
+    refuse = false;
+    await phone.order(first);
+    await phone.tap(".o_pan_use_mine");
+    ok(await phone.sent(), "sent, without a tap on the second");
+    ok(/Mine/.test((await read(first)).resolution) && /Of the second/.test((await read(second)).resolution), "both on their order");
 });
 
 add("O505", "a question that depends on another, without a network", async (ok) => {

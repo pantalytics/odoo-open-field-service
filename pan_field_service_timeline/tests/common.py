@@ -6,6 +6,7 @@ from odoo.tests import new_test_user
 START, STOP = "scheduled_date_start", "scheduled_date_end"
 FIELDS = [
     "display_name",
+    "pan_is_cancelled",
     "pan_customer_id",
     "pan_title",
     "city",

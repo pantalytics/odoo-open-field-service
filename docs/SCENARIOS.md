@@ -32,6 +32,9 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C cust
 | 21 | planner | Opens the calendar and the board with 2000 orders | Within 8 seconds | browser L01, L02, L03 |
 | 22 | planner | Two planners change one order at the same time | The last one wins, the log shows both | ✗ standard Odoo, not run |
 | 122 | planner | Gives an order to somebody else after a holiday was entered on its day | It can, with a warning; another date on a holiday is refused | unit test_planned_before_the_holiday_was_known |
+| 515 | technician | Over RPC: material or a photo onto the order of another, or another location, time or worker on their own | Refused | unit test_nothing_goes_to_an_order_of_somebody_else, test_who_pays_when_and_who |
+| 516 | planner | Deletes a work order while the customer has an appointment for it | Refused: cancel first. Booked again after that there is a new order | unit test_not_deleted_under_an_appointment, test_booked_again_after_the_order_was_deleted |
+| 517 | customer, office | Signs at home while the office has its own dialog to sign open | The signature of the customer stays, the office reads that it is signed already | unit test_the_office_after_the_customer |
 | 123 | manager | Deletes an order that has hours | Refused: cancel it | unit test_with_hours_it_is_not_deleted |
 
 ## The timeline (`pan_field_service_timeline`, with the Gantt view of odoo-open-planning)
@@ -203,6 +206,10 @@ nothing goes to OpenStreetMap or Google. ✗ The real services were not asked.
 | 404 | technician | Puts the phone away before the network is back | Sent in the background where the browser can (Chrome on Android) | browser O404, the sync event given by hand |
 | 405 | technician | The server has a problem with one thing | After three times that order waits, the others go on; Try again | browser O405 |
 | 406 | technician | Presses come in late, or the clock of the phone is wrong | The hours are of when it was pressed; not in the future, not before Start, not over hours on another order, not older than 30 days | unit test_moment.py |
+| 518 | technician | Taps Start, Stop or Finish twice | It counts once, and the second tap opens nothing else | browser E30, O406 |
+| 519 | technician | Changes a number of a material and types on in the notes | Every letter is there | browser E29 |
+| 520 | technician | One order asks which text stays, another was refused | Once the first is answered the other is tried again | browser O407 |
+| 521 | technician | Finishes an order after the page was drawn again while it opened | It finishes; it could hang before | browser E02 on an updated database |
 | 407 | technician | Start on the phone without a network at 8, a colleague from 10 to 11, the first comes in at 12 | The start is 8, the end 11, the hours are added up | unit test_the_first_start_and_the_last_stop |
 | 408 | somebody who tries | Sends another order, another user, another moment, a wrong type, a script as photo, 13 MB, a form from another site | Refused, nothing changed, and no word about orders of others | unit test_no_sense, test_somebody_elses_order, test_no_photo, test_too_large, test_not_from_another_site, test_nobody_chooses_a_moment_from_outside |
 | 409 | employee without orders, portal | Opens the page | No data | unit test_who_does_not_work_on_orders, test_an_employee_who_does_not_work_on_orders |

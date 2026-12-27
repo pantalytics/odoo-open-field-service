@@ -43,6 +43,16 @@ class TestMap(FieldServiceCase):
         self.assertTrue(first["pan_place"]["move"])
         self.assertIn("Keizersgracht", first["pan_place"]["to"])
 
+    def test_cancelled_is_not_done(self):
+        cancelled = self.order(person=self.tech)
+        cancelled.action_cancel()
+        done = self.order(person=self.tech)
+        done.action_complete()
+        open_order = self.order(person=self.tech)
+        self.assertTrue(cancelled.pan_is_cancelled)
+        self.assertFalse(done.pan_is_cancelled or open_order.pan_is_cancelled)
+        self.assertTrue(done.is_closed)
+
     def test_a_technician_has_their_own_work_only(self):
         mine = self.order(person=self.tech)
         other = self.order(person=self.other)

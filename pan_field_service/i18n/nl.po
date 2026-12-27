@@ -1662,8 +1662,10 @@ msgstr "Deze link werkt niet meer."
 
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_view_form
-msgid "Mail the customer when an appointment is planned, moved or cancelled"
-msgstr "Mail de klant als een afspraak wordt gepland, verzet of geannuleerd"
+msgid ""
+"Mail the customer when an appointment is planned, moved or cancelled. Of "
+"recurring visits only the first"
+msgstr "Mail de klant als een afspraak wordt gepland, verzet of geannuleerd. Van terugkerende bezoeken alleen het eerste"
 
 #. module: pan_field_service
 #: model:mail.template,name:pan_field_service.mail_template_appointment_cancelled
@@ -2823,3 +2825,15 @@ msgstr "van"
 #: code:addons/pan_field_service/static/src/map/map.xml:0
 msgid "shown"
 msgstr "getoond"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "Only a planner changes the planning."
+msgstr "Alleen een planner wijzigt de planning."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_signed.py:0
+msgid "%s is signed already."
+msgstr "%s is al ondertekend."

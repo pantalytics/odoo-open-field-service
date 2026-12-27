@@ -5,6 +5,7 @@ import { makeSections } from "./map_routes";
 
 const FIELDS = [
     "display_name", "scheduled_date_start", "scheduled_date_end", "pan_customer_id", "pan_address", "is_closed",
+    "pan_is_cancelled",
 ];
 const ASK_AGAIN = 5000;
 const MAX_TIMES = 120;

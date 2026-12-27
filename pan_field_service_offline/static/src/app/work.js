@@ -15,6 +15,17 @@ import { _t, setTexts } from "./text";
 
 const OFTEN = 30 * 1000; // while something waits
 const SELDOM = 5 * 60 * 1000;
+// A finger that taps twice does it once. Start and Stop have the same place on the screen.
+const TWICE = 700;
+const ONCE = {
+    start: "clock",
+    stop: "clock",
+    sign: "sign",
+    unsign: "sign",
+    finish: "end",
+    unsigned: "end",
+    cant_do: "end",
+};
 const EMPTY = { materials: [], photos: [], worksheets: [], others: [], hours: 0, photos_in_all: 0 };
 
 /** What the screens show and what the buttons do. Everything is on the phone first, and
@@ -39,6 +50,7 @@ export class Work {
             entries: [],
             others: 0,
             message: null,
+            pressed: {},
             ask: null,
         });
     }
@@ -179,6 +191,14 @@ export class Work {
 
     /** ``entry``: kind, data, file, quiet and label. See addEntry. */
     async add(order, entry, same) {
+        const press = ONCE[entry.kind];
+        if (press) {
+            if (this.data.pressed[press]) {
+                return false;
+            }
+            this.data.pressed[press] = true;
+            setTimeout(() => delete this.data.pressed[press], TWICE);
+        }
         try {
             await addEntry(this.data.owner, order, entry, same);
         } catch {
@@ -196,6 +216,8 @@ export class Work {
 
     /** False when it may be on the server already. */
     async drop(keys) {
+        const solved = this.data.entries.filter(({ key, refused }) => refused && keys.includes(key));
+        await this.tryOthers(solved);
         const gone = await dropEntries(keys);
         await this.load();
         tellOthers();
@@ -206,8 +228,20 @@ export class Work {
     async again(entry, data = {}) {
         const changes = { refused: null, theirs: null, tried: false, data };
         await changeEntry(entry.seq, changes);
+        await this.tryOthers([entry]);
         await this.load();
         await this.refresh();
+    }
+
+    /** Something refused was solved. On another order it can have been the reason, like a
+     *  clock that still ran: ask again once, unless the technician has to choose there. */
+    async tryOthers(solved) {
+        const orders = solved.map(({ order }) => order);
+        for (const { seq, order, refused, theirs, gone } of this.data.entries) {
+            if (orders.length && refused && !theirs && !gone && !orders.includes(order)) {
+                await changeEntry(seq, { refused: null, tried: false });
+            }
+        }
     }
 
     order(id) {

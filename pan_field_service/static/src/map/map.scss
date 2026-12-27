@@ -115,6 +115,10 @@
         opacity: 0.6;
     }
 
+    .o_pan_map_cancelled .o_pan_map_pin {
+        opacity: 0.3;
+    }
+
     .o_pan_map_selected .o_pan_map_pin,
     .o_pan_map_mover .o_pan_map_pin {
         outline: 3px solid $o-action;

@@ -1,0 +1,21 @@
+import { registry } from "@web/core/registry";
+import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
+import { ListRenderer } from "@web/views/list/list_renderer";
+
+/** Odoo gives the line that was changed the focus back once it is saved. By then the
+ *  technician is typing somewhere else, and that text is lost. */
+class MaterialsList extends ListRenderer {
+    focus(el) {
+        const now = document.activeElement;
+        const isTyping = now?.isContentEditable || ["INPUT", "TEXTAREA"].includes(now?.tagName);
+        if (!isTyping || this.tableRef.el?.contains(now)) {
+            super.focus(el);
+        }
+    }
+}
+
+export class MaterialsField extends X2ManyField {
+    static components = { ...X2ManyField.components, ListRenderer: MaterialsList };
+}
+
+registry.category("fields").add("pan_materials", { ...x2ManyField, component: MaterialsField });

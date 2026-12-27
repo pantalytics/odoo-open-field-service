@@ -46,6 +46,15 @@ class FSMOrder(models.Model):
             parts = (order.name, order.pan_title)
             order.display_name = " ".join(p for p in parts if p)
 
+    pan_is_cancelled = fields.Boolean(
+        string="Cancelled", compute="_compute_pan_is_cancelled"
+    )
+
+    @api.depends("stage_id")
+    def _compute_pan_is_cancelled(self):
+        for order in self:
+            order.pan_is_cancelled = order.is_closed and not order._pan_is_done()
+
     @api.depends("location_id.contact_id.phone", "location_id.owner_id.phone")
     def _compute_pan_customer_phone(self):
         for order in self:

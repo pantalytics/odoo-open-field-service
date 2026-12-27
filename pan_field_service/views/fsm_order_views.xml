@@ -70,6 +70,7 @@
                     <group string="Materials" name="pan_materials">
                         <field
                             name="pan_material_ids"
+                            widget="pan_materials"
                             mode="list"
                             nolabel="1"
                             colspan="2"
@@ -273,10 +274,12 @@
             <xpath expr="//header/button[@id='action_sign_1']" position="attributes">
                 <attribute name="name">pan_action_sign_office</attribute>
                 <attribute name="type">object</attribute>
+                <attribute name="invisible">not require_signature or pan_signed or signature</attribute>
             </xpath>
             <xpath expr="//header/button[@id='action_sign_2']" position="attributes">
                 <attribute name="name">pan_action_sign_office</attribute>
                 <attribute name="type">object</attribute>
+                <attribute name="invisible">not require_signature or pan_signed or not signature</attribute>
             </xpath>
             <xpath expr="//header/button[@name='action_cancel']" position="attributes">
                 <attribute name="groups">fieldservice.group_fsm_user_own</attribute>
@@ -342,7 +345,7 @@
             </xpath>
             <xpath expr="//page[@name='execution_page']" position="after">
                 <page string="Materials" name="pan_materials">
-                    <field name="pan_material_ids" readonly="pan_signed and not is_closed">
+                    <field name="pan_material_ids" widget="pan_materials" readonly="pan_signed and not is_closed">
                         <list editable="bottom">
                             <field name="company_id" column_invisible="1" />
                             <field name="pan_key" column_invisible="1" />

@@ -20,8 +20,10 @@ const NAME = "pan_worksheet_answer_ids";
  * writes nothing over what somebody else changed after that; here they read it and choose.
  */
 class Keeper {
-    constructor(model, services) {
-        Object.assign(this, services);
+    constructor(model) {
+        // Those of the form: what a component asks is never answered once that component is gone.
+        this.orm = model.orm;
+        this.notification = model.notification;
         this.model = model;
         this.orderId = undefined;
         // By id of an answer. A change makes a new entry, so a save knows its own.
@@ -475,10 +477,10 @@ class Keeper {
 
 const keepers = new WeakMap();
 
-export function keeperOf(model, services) {
+export function keeperOf(model) {
     const key = toRaw(model);
     if (!keepers.has(key)) {
-        keepers.set(key, new Keeper(model, services));
+        keepers.set(key, new Keeper(model));
     }
     return keepers.get(key);
 }

@@ -138,3 +138,9 @@ msgstr "Namen van de monteurs"
 #: model_terms:ir.ui.view,arch_db:pan_field_service_timeline.fsm_order_timeline
 msgid "Workers"
 msgstr "Monteurs"
+
+#. module: pan_field_service_timeline
+#. odoo-javascript
+#: code:addons/pan_field_service_timeline/static/src/fsm_timeline.js:0
+msgid "Cancelled"
+msgstr "Geannuleerd"

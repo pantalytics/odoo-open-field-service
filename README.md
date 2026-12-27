@@ -225,7 +225,7 @@ Added here:
   rules as on the phone. On my way sends the technician's name and time, by text message
   when Odoo's SMS is installed and else by mail. Send appointment mails the time with a
   calendar file; Settings, Field Service, Mail appointments (off) does it on every plan,
-  move and cancellation.
+  move and cancellation, and for recurring visits on the first: the others from the order.
 - **Dutch.** All words of this app, and those of OCA's `fieldservice`,
   `fieldservice_account` and `base_territory`, which have no Dutch of their own. The
   report, the mail with it and the invoice line of the hours are in the language of the

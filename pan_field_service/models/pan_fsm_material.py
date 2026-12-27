@@ -66,6 +66,7 @@ class PanFsmMaterial(models.Model):
         res = super().write(vals)
         if not moved:
             return res
+        self.check_access("write")
         # On the order it went to as well.
         orders |= self.sudo().order_id.with_env(self.env)
         orders._pan_check_not_signed_off()

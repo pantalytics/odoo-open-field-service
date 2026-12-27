@@ -62,6 +62,8 @@ did not run in the database that should have run it.
 - A visit that comes back is a `pan.fsm.repeat`; its orders carry `pan_repeat_id`.
 - A screen somebody types in while it opens has a model with `withCache = false`: Odoo shows what the
   browser kept first, and what is typed in that moment is lost.
+- What outlives a component, like the keeper of the worksheet answers, takes its services from the
+  model of the form: Odoo never answers what a destroyed component asked, and Finish waited for it.
 - A line somebody adds on the phone inherits `pan.fsm.resend` and has `pan_key` in its view, or
   a save sent twice makes it twice. A button pressed too late answers with `_pan_say()`, not
   with an error: after an error the screen stays as it was.

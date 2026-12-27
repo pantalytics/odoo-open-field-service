@@ -98,12 +98,28 @@ class TestOrderMoves(WorkOrderCase):
         self.assertEqual(len(self._mails(self.customer)), 1)
 
     def test_a_technician(self):
-        """Their own appointment, not that of a colleague."""
+        """The office plans, also when it is their own order."""
         mine = self.order.with_user(self.ann)
         self.assertTrue(mine.has_access("write"))
-        mine.write({"scheduled_date_start": at(3, 9)})
-        self.assertEqual(self.booking.start, at(3, 9))
-        self.booking.with_context(pan_appointment_import=True).user_id = self.bob
+        start = self.booking.start
         with self.assertRaises(AccessError), self.cr.savepoint():
-            mine.write({"scheduled_date_start": at(4, 9)})
-        self.assertEqual(self.booking.start, at(3, 9))
+            mine.write({"scheduled_date_start": at(3, 9)})
+        self.assertEqual(self.booking.start, start)
+        self.assertFalse(self._mails(self.customer))
+
+    def test_new_on_the_form(self):
+        """The office presses New, and has no order yet."""
+        form = Form(self.env["fsm.order"].with_user(self.pia))
+        form.location_id = self.order.location_id
+        self.assertFalse(form.save().pan_booking_ids)
+
+    def test_not_deleted_under_an_appointment(self):
+        """The customer would wait for nobody. After cancelling it goes."""
+        new = self.env.ref("fieldservice.fsm_stage_new")
+        self.order.stage_id = new
+        with self.assertRaisesRegex(UserError, "Cancel"), self.cr.savepoint():
+            self.order.unlink()
+        self.booking._cancel()
+        self.order.stage_id = new
+        self.order.unlink()
+        self.assertFalse(self.order.exists())

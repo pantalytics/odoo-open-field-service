@@ -461,5 +461,36 @@ L.run([
         await tess.locator(".o_form_button_save").tap();
         ok(await until(async () => (await s.read(id, ["resolution"])).resolution.includes("and after")), "without a connection the note waits on the screen");
     }],
+    ["E29", "a number of a material changed, and straight on with the note", async (ok) => {
+        await admin.rpc("product.product", "create", [[{ name: `Hose ${L.RUN}`, type: "consu", list_price: 5 }]]);
+        const id = await fresh("Typing on");
+        await material(tess, `Hose ${L.RUN}`);
+        await tess.locator(".o_form_button_save").tap();
+        await until(async () => (await s.read(id, ["pan_material_ids"])).pan_material_ids.length);
+        await tess.locator("div[name=pan_material_ids] td[name=quantity]").first().tap();
+        await tess.locator("div[name=pan_material_ids] div[name=quantity] input").fill("3");
+        await note(tess, "Replaced the hose");
+        await tess.waitForTimeout(500);
+        await tess.keyboard.type(" and tested it");
+        await tess.locator(".o_form_button_save").tap();
+        ok(await until(async () => ((await s.read(id, ["resolution"])).resolution || "").includes("Replaced the hose and tested it")), "every letter");
+        const [line] = await admin.rpc("pan.fsm.material", "search_read", [[["order_id", "=", id]], ["quantity"]]);
+        ok(line.quantity === 3, `quantity ${line.quantity}`);
+    }],
+    ["E30", "an impatient second tap where Start was does not stop the clock", async (ok) => {
+        const id = await fresh("Twice");
+        const box = await tess.locator("button[name=pan_action_start]").boundingBox();
+        const at = [box.x + box.width / 2, box.y + box.height / 2];
+        await tess.touchscreen.tap(...at);
+        for (let i = 0; i < 12; i++) {
+            await tess.waitForTimeout(100);
+            if (await tess.locator("button[name=pan_action_stop]:visible").count()) break;
+        }
+        await tess.touchscreen.tap(...at);
+        await tess.waitForTimeout(1500);
+        ok((await s.read(id, ["pan_timer_running"])).pan_timer_running, "the clock runs");
+        await press(tess, "pan_action_stop");
+        ok(await until(async () => !(await s.read(id, ["pan_timer_running"])).pan_timer_running), "and Stop works after that");
+    }],
     ["E19", "no script errors on the way", async (ok) => ok(!tess.errors.length, tess.errors.join(" "))],
 ]);

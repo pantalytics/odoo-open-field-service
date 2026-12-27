@@ -170,7 +170,7 @@ export class MapRenderer extends Component {
         pin.append(number);
         const x = 14 - (index % IN_A_ROW) * 30;
         const y = 34 + Math.floor(index / IN_A_ROW) * 30;
-        const className = `o_pan_map_marker ${stop.record.is_closed ? "o_pan_map_done" : ""}`;
+        const className = `o_pan_map_marker ${stop.record.is_closed ? "o_pan_map_done" : ""} ${stop.record.pan_is_cancelled ? "o_pan_map_cancelled" : ""}`;
         return L.divIcon({ html: pin, className, iconSize: [28, 28], iconAnchor: [x, y] });
     }
 

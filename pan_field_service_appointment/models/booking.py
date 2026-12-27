@@ -10,7 +10,7 @@ from odoo.tools.misc import clean_context
 # With one of these it is an appointment, and not a wish or something that is off.
 MADE = ("booked", "attended")
 FIELD_SERVICE = "fieldservice.group_fsm_user_own,pan_field_service.group_technician"
-OURS = {"work_order_id", "had_work_order"}
+OURS = {"work_order_id"}
 
 
 class AppointmentBooking(models.Model):
@@ -29,10 +29,6 @@ class AppointmentBooking(models.Model):
         copy=False,
         readonly=True,
         groups=FIELD_SERVICE,
-    )
-    # Stays when somebody deletes the order: no second one by itself then.
-    had_work_order = fields.Boolean(
-        copy=False, readonly=True, groups="base.group_system"
     )
     create_work_order = fields.Boolean(related="type_id.create_work_order")
 
@@ -92,12 +88,7 @@ class AppointmentBooking(models.Model):
     def _make_work_order(self):
         """By itself. A booking never fails because of it: the office hears why there is none."""
         self.ensure_one()
-        if (
-            self.state not in MADE
-            or not self.create_work_order
-            or self.work_order_id
-            or self.had_work_order
-        ):
+        if self.state not in MADE or not self.create_work_order or self.work_order_id:
             return
         try:
             with self.env.cr.savepoint():
@@ -110,9 +101,7 @@ class AppointmentBooking(models.Model):
         # Who is responsible has made it: that is who a technician answers with Can't do.
         Order = self._for_work_order(self.env["fsm.order"].with_user(office).sudo())
         order = Order.create(self._get_work_order_values())
-        self.with_context(pan_raw=RAW).write(
-            {"work_order_id": order.id, "had_work_order": True}
-        )
+        self.with_context(pan_raw=RAW).write({"work_order_id": order.id})
 
     def _for_work_order(self, records):
         """In the company of the booking, and without what somebody sent as a default."""

@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="fieldservice.res_config_settings_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//block[@name='order_setting_container']" position="inside">
-                <setting string="Mail appointments" help="Mail the customer when an appointment is planned, moved or cancelled" company_dependent="1">
+                <setting string="Mail appointments" help="Mail the customer when an appointment is planned, moved or cancelled. Of recurring visits only the first" company_dependent="1">
                     <field name="pan_mail_appointment" />
                 </setting>
             </xpath>

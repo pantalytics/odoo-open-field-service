@@ -52,7 +52,7 @@ function valuesOf(record, groupBy, fields) {
 
 /**
  * The parts of the list: a route per worker and day, a route per day for who sees only their own work, or the
- * groups of the search bar. A stop has a number when it has a time.
+ * groups of the search bar. A stop has a number when it has a time and was not cancelled.
  */
 export function makeSections(records, { route, groupBy, fields }) {
     const sections = new Map();
@@ -98,7 +98,8 @@ export function makeSections(records, { route, groupBy, fields }) {
         let number = 0;
         for (const stop of section.stops) {
             stop.color = section.color;
-            stop.number = (section.isRoute || own) && stop.record.scheduled_date_start ? ++number : null;
+            const { scheduled_date_start: start, pan_is_cancelled: isCancelled } = stop.record;
+            stop.number = (section.isRoute || own) && start && !isCancelled ? ++number : null;
         }
     }
     return list;
@@ -120,7 +121,7 @@ export function navigateUrl({ pan_place: { to } }) {
  */
 export function routeLinks(stops, isPhone) {
     const most = isPhone ? 4 : 10;
-    let left = stops.filter(({ record }) => record.pan_place.to);
+    let left = stops.filter(({ record }) => record.pan_place.to && !record.pan_is_cancelled);
     const open = left.filter(({ record }) => !record.is_closed);
     left = (open.length ? open : left).filter(
         ({ record }, i, all) => !i || all[i - 1].record.pan_place.to !== record.pan_place.to

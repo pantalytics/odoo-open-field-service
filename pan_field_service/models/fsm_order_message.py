@@ -323,6 +323,7 @@ class FSMOrder(models.Model):
                 "title": reader.env._("View and sign"),
             }
             reader = reader.with_context(pan_customer_button=(partner.id, button))
+        reader = reader.with_context(pan_to_customer=True)
         return reader.message_post(
             body=Markup(body),
             subject=subject,
@@ -332,6 +333,15 @@ class FSMOrder(models.Model):
             subtype_xmlid="mail.mt_note",
             email_layout_xmlid="mail.mail_notification_layout",
         )
+
+    def _notify_by_email_prepare_rendering_context(self, message, msg_vals=False, **kw):
+        """A note, so that no follower gets it. The customer reads no "Internal communication" above it."""
+        values = super()._notify_by_email_prepare_rendering_context(
+            message, msg_vals=msg_vals, **kw
+        )
+        if self.env.context.get("pan_to_customer"):
+            values["subtype"] = self.env["mail.message.subtype"]
+        return values
 
     def _notify_get_recipients_groups(self, message, model_description, msg_vals=False):
         groups = super()._notify_get_recipients_groups(

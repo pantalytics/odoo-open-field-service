@@ -4,6 +4,7 @@ from odoo import api, fields, models
 from odoo.addons.pan_appointments.models.booking import OPEN, RAW
 from odoo.addons.pan_field_service.models.fsm_order_signed import OFFICE
 from odoo.addons.pan_field_service.models.pan_fsm_repeat import MAKING
+from odoo.exceptions import UserError
 from odoo.tools import format_datetime
 
 WORKERS = {"person_id", "person_ids", "pan_worker_ids"}
@@ -61,6 +62,19 @@ class FSMOrder(models.Model):
             self._pan_lock_workers()
         return res
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_pan_appointment(self):
+        """The customer would wait for somebody who does not come."""
+        for order in self:
+            booking = order.sudo().pan_booking_ids
+            if booking.state in OPEN and booking._is_coming():
+                raise UserError(
+                    self.env._(
+                        "The customer has an appointment for %s. Cancel the work order or the appointment first.",
+                        order.name,
+                    )
+                )
+
     def _pan_lock_workers(self):
         """A customer who books one of them at this moment starts again, and sees the order. Not for the
         visits of a series: those are made far ahead, by the hundred."""
@@ -81,6 +95,8 @@ class FSMOrder(models.Model):
     def _pan_live_booking(self):
         """The booking that this order is the visit of, still to come. After that the order goes its own way:
         a second visit is planned and told in Field Service."""
+        if not self:  # an order on a form that is not saved yet
+            return self.env["pan.appointment.booking"].sudo()
         self.ensure_one()
         booking = self.sudo().pan_booking_ids.filtered(lambda b: b.state in OPEN)
         return booking if booking and not self._pan_was_begun() else booking.browse()

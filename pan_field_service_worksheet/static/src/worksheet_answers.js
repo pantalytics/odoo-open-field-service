@@ -33,8 +33,7 @@ export class WorksheetAnswersField extends Component {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
         const { model } = this.props.record;
-        const notification = useService("notification");
-        const keeper = keeperOf(model, { orm: this.orm, notification });
+        const keeper = keeperOf(model);
         this.keeper = keeper;
         this.waiting = useState(keeper.waiting);
         this.state = useState(keeper.state);

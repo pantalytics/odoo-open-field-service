@@ -12,3 +12,11 @@
         color: $success;
     }
 }
+
+.o_pan_fsm_cancelled {
+    opacity: 0.6;
+
+    .o_pan_gantt_text {
+        text-decoration: line-through;
+    }
+}

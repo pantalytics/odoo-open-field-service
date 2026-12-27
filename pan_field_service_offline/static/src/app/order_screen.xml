@@ -31,8 +31,8 @@
 
         <t t-if="!isLost">
             <div class="d-grid my-3">
-                <button t-if="order.clock" type="button" class="o_pan_stop btn btn-warning btn-lg py-3" t-on-click="stop"><i class="fa fa-pause me-2" />Stop</button>
-                <button t-elif="!order.closed and !order.signed" type="button" class="o_pan_start btn btn-primary btn-lg py-3" t-on-click="start"><i class="fa fa-play me-2" />Start</button>
+                <button t-if="order.clock" type="button" class="o_pan_stop btn btn-warning btn-lg py-3" t-att-disabled="data.pressed.clock" t-on-click="stop"><i class="fa fa-pause me-2" />Stop</button>
+                <button t-elif="!order.closed and !order.signed" type="button" class="o_pan_start btn btn-primary btn-lg py-3" t-att-disabled="data.pressed.clock" t-on-click="start"><i class="fa fa-play me-2" />Start</button>
             </div>
 
             <section class="mb-4">

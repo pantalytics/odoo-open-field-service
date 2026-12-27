@@ -24,6 +24,9 @@ class TestConcurrentOrders(test_concurrent.TestConcurrent):
             self.orders(env).with_context(tracking_disable=True).write(
                 {"stage_id": env["fsm.order"]._default_stage_id().id}
             )
+            env["pan.appointment.booking"].search(
+                [("work_order_id", "in", self.orders(env).ids)]
+            ).with_context(pan_appointment_import=True).state = "cancelled"
             self.orders(env).unlink()
             env["fsm.person"].search([("name", "like", self.name)]).unlink()
             env["fsm.location"].search([("name", "like", self.name)]).unlink()
