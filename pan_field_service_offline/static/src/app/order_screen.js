@@ -312,8 +312,9 @@ export class OrderScreen extends Component {
         if (!data) {
             return;
         }
-        if (this.order.clock) {
-            await this.add("stop", data);
+        // Not when Start was tapped just now.
+        if (this.order.clock && !(await this.add("stop", data))) {
+            return;
         }
         this.state.isSigning = true;
     }

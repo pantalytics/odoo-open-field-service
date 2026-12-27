@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from markupsafe import Markup
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare, html2plaintext
 
@@ -170,7 +170,8 @@ class FSMOrder(models.Model):
             raise AccessError(
                 self.env._("Ask the office to change whose work order this is.")
             )
-        if self._pan_planning_fields() & set(vals) and self._pan_technician_only():
+        planned = self._pan_planning_fields() & set(vals)
+        if planned and self._pan_technician_only() and not self._pan_follows_sale(vals):
             raise AccessError(self.env._("Only a planner changes the planning."))
         if not self.env.user.has_group(OFFICE):
             if "pan_unsigned_reason" in vals or (
@@ -198,6 +199,21 @@ class FSMOrder(models.Model):
             ):
                 order.with_env(self.env)._pan_check_not_signed_off()
         return vals
+
+    def _pan_follows_sale(self, vals):
+        """OCA moves the visit along with the delivery date of its sales order, as the user
+        who changed that date."""
+        if set(vals) != {"scheduled_date_start"} or "sale_id" not in self._fields:
+            return False
+        moment = fields.Datetime.to_datetime(vals["scheduled_date_start"])
+        sales = self.sale_id
+        return (
+            all(order.sale_id for order in self)
+            and sales.has_access("write")
+            and all(
+                moment == (sale.commitment_date or sale.expected_date) for sale in sales
+            )
+        )
 
     def _pan_check_not_signed_off(self, office=False):
         """Also for what hangs on the order: a tab that was still open, a

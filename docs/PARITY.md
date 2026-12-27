@@ -51,3 +51,30 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Addresses on the map | Looked up by Odoo's geolocation when somebody opens the map, one a second, without a name. A company can turn it off or use its own server |
 | An address found only as a town | Counts as not found: a pin in the middle of a town sends a technician to the wrong door |
 | Moving a pin | The office only |
+| Cancelled, on the map and the timeline | Closed in a stage that is not to invoice, as on the portal. A stage of your own for work that was done, like warranty, needs Invoiceable on |
+| Signed, but the picture is lost | Counts as signed. To sign again the office opens the order again first |
+
+## Bringing data in from Enterprise
+
+For who writes the import. Names on the left are Odoo's, on the right ours. Import as superuser; contexts:
+`pan_material_import` (README), `pan_worksheet_import` (`docs/WORKSHEETS.md`), `pan_appointment_import`.
+
+| From | To |
+|---|---|
+| `project.task` with `is_fsm` | `fsm.order` |
+| `planned_date_begin`, `date_deadline` | `scheduled_date_start`, `scheduled_date_end` |
+| `user_ids` | `person_id`, and `person_ids` for more than one |
+| `project.task.recurrence`, `recurrence_id` | `pan.fsm.repeat` (`repeat_interval`, `repeat_unit`, `repeat_type`, `repeat_until`), `pan_repeat_id` |
+| `sale.order.line` of the task | `pan.fsm.material`: `quantity`, `price_unit`, `discount`, `lot_name` |
+| Pickings, quotations, invoice lines of the task | `pan_delivery_ids`, `pan_quotation_ids`, `account.move.line.pan_fsm_material_id` |
+| `res.users.property_warehouse_id` | The same |
+| `partner_latitude`, `partner_longitude`, `date_localization` | The same. Leave `pan_geo_state` empty |
+| Signature, its name and its moment | `signature`, `signed_by`, `signed_on` |
+| Worksheet templates, with their conditions | See `docs/WORKSHEETS.md` |
+| The order of an appointment | `pan.appointment.booking.work_order_id`, one per booking; on the type `create_work_order`, `work_order_type_id`, `work_order_template_id` |
+
+- Leave out `access_token`, and leave `pan_portal_*`, `pan_sign_asked_*` and `pan_told_*` empty: a customer
+  gets a new link when somebody sends one. Imported orders are on the portal at once.
+- Name the modules that install by themselves in the list to install: `-u` on a database that is there does not
+  add them.
+- Not run with the data of a real Enterprise database.

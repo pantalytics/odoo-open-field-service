@@ -34,6 +34,7 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C cust
 | 122 | planner | Gives an order to somebody else after a holiday was entered on its day | It can, with a warning; another date on a holiday is refused | unit test_planned_before_the_holiday_was_known |
 | 515 | technician | Over RPC: material or a photo onto the order of another, or another location, time or worker on their own | Refused | unit test_nothing_goes_to_an_order_of_somebody_else, test_who_pays_when_and_who |
 | 516 | planner | Deletes a work order while the customer has an appointment for it | Refused: cancel first. Booked again after that there is a new order | unit test_not_deleted_under_an_appointment, test_booked_again_after_the_order_was_deleted |
+| 522 | technician who sells as well | Changes the delivery date of a sales order | Their visit moves along (OCA); the visit itself they cannot move | unit test_the_delivery_date_moves_the_visit |
 | 517 | customer, office | Signs at home while the office has its own dialog to sign open | The signature of the customer stays, the office reads that it is signed already | unit test_the_office_after_the_customer |
 | 123 | manager | Deletes an order that has hours | Refused: cancel it | unit test_with_hours_it_is_not_deleted |
 

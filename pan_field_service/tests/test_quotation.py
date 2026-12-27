@@ -177,6 +177,27 @@ class TestSold(FieldServiceCase):
         sale.action_confirm()
         return sale.with_env(self.env)
 
+    def test_the_delivery_date_moves_the_visit(self):
+        """OCA does it as who changed the date: here a technician who sells as well."""
+        sells = new_test_user(
+            self.env,
+            login="sells",
+            groups="sales_team.group_sale_salesman_all_leads,pan_field_service.group_technician",
+        )
+        sale = self.sell({"product_id": self.yearly.id})
+        order = sale.fsm_order_ids
+        order.person_id = self.env["fsm.person"].create(
+            {"name": "Sells", "partner_id": sells.partner_id.id}
+        )
+        sale.with_user(sells).commitment_date = "2026-12-20 08:00:00"
+        self.assertEqual(str(order.scheduled_date_start), "2026-12-20 08:00:00")
+        for vals in (
+            {"scheduled_date_start": "2026-12-21 08:00:00"},
+            {"scheduled_date_start": "2026-12-20 08:00:00", "person_id": self.other.id},
+        ):
+            with self.subTest(vals), self.assertRaises(AccessError):
+                order.with_user(sells).write(vals)
+
     def test_sold_done_and_billed_once(self):
         sale = self.sell(
             {
