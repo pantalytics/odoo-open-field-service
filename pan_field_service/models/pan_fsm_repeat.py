@@ -12,6 +12,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL, format_date
 
+from .jobs import setup_job
 from .repeat_dates import DAYS, days_after, to_local, to_utc
 
 _logger = logging.getLogger(__name__)
@@ -154,33 +155,15 @@ class PanFsmRepeat(models.Model):
 
     @api.model
     def _pan_setup_job(self):
-        """Once per installation, for a new database and for one in use: a job that
-        somebody deleted does not come back."""
-        params = self.env["ir.config_parameter"].sudo()
-        model = str(self.env["ir.model"]._get(self._name).id)
-        if params.get_param(JOB) == model:
-            return
-        params.set_param(JOB, model)
-        job = self.env.ref(JOB, raise_if_not_found=False)
-        if job:
-            return
-        job = (
-            self.env["ir.cron"]
-            .sudo()
-            .create(
-                {
-                    "name": "Field Service: make recurring visits",
-                    "model_id": int(model),
-                    "state": "code",
-                    "code": "model._cron_make_visits()",
-                    "interval_number": 1,
-                    "interval_type": "days",
-                    "user_id": self.env.ref("base.user_root").id,
-                }
-            )
-        )
-        self.env["ir.model.data"].sudo()._update_xmlids(
-            [{"xml_id": JOB, "record": job, "noupdate": True}]
+        setup_job(
+            self.env,
+            JOB,
+            {
+                "name": "Field Service: make recurring visits",
+                "model_id": self.env["ir.model"]._get_id(self._name),
+                "code": "model._cron_make_visits()",
+                "interval_type": "days",
+            },
         )
 
     @api.model

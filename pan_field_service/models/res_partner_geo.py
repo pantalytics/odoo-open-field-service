@@ -11,6 +11,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from .fsm_order import MAPS_URL
+from .jobs import setup_job
 
 _logger = logging.getLogger(__name__)
 
@@ -157,6 +158,20 @@ class ResPartner(models.Model):
         cron = self.env.ref(CRON, raise_if_not_found=False)
         if cron:
             cron.sudo()._trigger()
+
+    @api.model
+    def _pan_setup_geo_job(self):
+        """Runs at once when a map asks for an address; each hour for what failed."""
+        setup_job(
+            self.env,
+            CRON,
+            {
+                "name": "Field Service: look up addresses",
+                "model_id": self.env["ir.model"]._get_id("res.partner"),
+                "code": "model._pan_geo_look_up()",
+                "interval_type": "hours",
+            },
+        )
 
     def _pan_geo_address(self):
         partner = self.with_context(lang="en_US")

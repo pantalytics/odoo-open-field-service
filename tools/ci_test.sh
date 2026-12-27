@@ -8,7 +8,7 @@
 #          and the helpdesk seams are tested both ways. pan_field_service_helpdesk
 #          installs itself here, and only here.
 #   update: comes into a database with Field Service in use, a manager deletes all the
-#          setup made, and an update neither stops nor brings any of it back.
+#          setup made, and an update neither stops nor brings any of it back, save the mail templates.
 #   worksheets: pan_field_service_worksheet alone with its tests, then two people at the
 #          same moment in transactions of their own, then uninstalled with worksheets in use.
 #          Its tests run in with as well, next to timesheets and stock.

@@ -153,6 +153,7 @@ L.run([
         const found = [];
         for (const title of ["Boiler", "Otto one"]) {
             await pia.locator(`.o_pan_map_marker[title*="${title}"]`).click();
+            await until(async () => (await pia.locator(".o_pan_map_open").innerText()).includes(title));
             found.push(await pia.locator(".o_pan_map_open").innerText());
         }
         ok(/Boiler/.test(found[0]) && /Otto one/.test(found[1]), found.join(" | "));

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 08:45+0000\n"
-"PO-Revision-Date: 2026-12-27 08:45+0000\n"
+"POT-Creation-Date: 2026-12-27 09:32+0000\n"
+"PO-Revision-Date: 2026-12-27 09:32+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -866,11 +866,6 @@ msgstr ""
 #. module: pan_field_service
 #: model:res.groups.privilege,name:pan_field_service.privilege_field_service_pro
 msgid "Field Service technicians"
-msgstr ""
-
-#. module: pan_field_service
-#: model:ir.actions.server,name:pan_field_service.cron_geo_look_up_ir_actions_server
-msgid "Field Service: look up addresses"
 msgstr ""
 
 #. module: pan_field_service

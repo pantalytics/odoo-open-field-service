@@ -38,10 +38,17 @@ data = env["ir.model.data"].search(
 )
 names = sorted(data.mapped("complete_name"))
 assert len(names) >= 7, names
-for model, res_id in [(row.model, row.res_id) for row in data]:
+# What a company sets up, and a job it does not want, stay away. A mail template is what a
+# button uses: like those of Odoo it comes back.
+templates = [row.complete_name for row in data if row.model == "mail.template"]
+rows = [(row.model, row.res_id) for row in data]
+# A job before its server action, as the screen of the jobs does it.
+for model, res_id in sorted(rows, key=lambda row: row[0] != "ir.cron"):
     # OCA's own could be deleted before this module was there.
-    env[model].with_context(_force_unlink=True).browse(res_id).unlink()
-env["ir.config_parameter"].set_param("ci.deleted", ",".join(names))
+    env[model].with_context(_force_unlink=True).browse(res_id).exists().unlink()
+env["ir.config_parameter"].set_param("ci.back", ",".join(templates))
+away = [name for name in names if name not in templates]
+env["ir.config_parameter"].set_param("ci.deleted", ",".join(away))
 # As from the version before: every migration script runs again.
 env.cr.execute(
     "UPDATE ir_module_module SET latest_version = '19.0.1.0.0' WHERE name = 'pan_field_service'"
