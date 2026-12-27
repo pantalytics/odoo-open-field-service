@@ -12,7 +12,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | From a sales order | partly | OCA `fieldservice_sale`, not run from start to end |
 | From an online appointment, with its details | missing | To build, with Open Appointments |
 | Planning by worker on a timeline | there | `pan_field_service_timeline`, comes with the Gantt view of Open Planning |
-| Visits that come back | missing | Being built |
+| Visits that come back | there | Made ahead. Not: the next one only when the last is done |
 | Map of the day, itinerary, Google Maps | missing | Being built |
 | Timer on the job, timesheets | there | |
 | Position of the worker when the timer runs | not doing | It follows people; in most of Europe that needs a reason per company and the works council |
@@ -24,8 +24,8 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | A quotation for extra work | missing | Being built |
 | Report with signature, by mail | there | |
 | Prices on or off the report | there | The report has no prices |
-| Customer portal: orders, report, sign online | missing | Being built |
-| A text message to the customer | missing | Being built |
+| Customer portal: orders, report, sign online | there | |
+| A text message to the customer | there | On my way by text or mail; the appointment itself by mail, off until a company turns it on |
 | Working without a network | missing | Being built |
 | Analysis of work orders | missing | Being built |
 | Planning of shifts next to it | there | Open Planning |
@@ -38,3 +38,8 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | What does not move on the timeline | An order that was ever started, signed or closed |
 | Late | The planned end has passed and nobody is working on it |
 | An order longer than 16 hours | Counts its working hours only |
+| Visits that come back | Our own `pan.fsm.repeat`, not OCA `fieldservice_recurring`: there the dates drift from the last order, the 31st is skipped, it takes three setup screens, and one refused order stops the job |
+| When visits are made | A daily job, three months ahead, counted from the first visit. On a holiday the visit is made and who set it up gets an activity |
+| What a customer hears of a series | The visit that was planned. A later one when the office sends it, and its changes from then on |
+| The portal | Our own, not OCA `fieldservice_portal`: that one gives customers read rights on the model and has no report or signing. For the owner or contact of the location and their company |
+| Signing online | Only for a finished order that was sent to be signed, and only on the report that was read. The link ends when the order is cancelled or the customer changes |

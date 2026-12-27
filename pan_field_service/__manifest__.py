@@ -14,14 +14,17 @@
     ],
     "data": [
         "security/pan_field_service_security.xml",
+        "security/pan_fsm_repeat_security.xml",
         "security/ir.model.access.csv",
         "data/pan_field_service_data.xml",
         "data/mail_template_data.xml",
+        "data/pan_fsm_repeat_data.xml",
         "report/work_order_report.xml",
         "wizard/fsm_order_sign_wizard_views.xml",
         "wizard/pan_fsm_finish_views.xml",
         "wizard/pan_fsm_finish_customer_views.xml",
         "wizard/pan_fsm_no_tax_views.xml",
+        "wizard/pan_fsm_repeat_stop_views.xml",
         "views/fsm_order_views.xml",
         "views/fsm_order_customer_views.xml",
         "views/fsm_order_invoice_views.xml",
@@ -30,6 +33,7 @@
         "views/menus.xml",
         "views/res_config_settings_views.xml",
         "views/portal_templates.xml",
+        "views/pan_fsm_repeat_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

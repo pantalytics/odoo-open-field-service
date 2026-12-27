@@ -26,6 +26,7 @@ msgstr "%(day)s is een vrije dag: %(name)s."
 #. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_plan.py:0
+#: code:addons/pan_field_service/models/fsm_order_repeat_holiday.py:0
 msgid "%(day)s is a holiday: %(name)s"
 msgstr "%(day)s is een vrije dag: %(name)s"
 
@@ -293,6 +294,7 @@ msgstr "Bedrijven"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__company_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__company_id
 msgid "Company"
 msgstr "Bedrijf"
 
@@ -318,16 +320,21 @@ msgstr "Werkbon maken"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__create_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__create_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__create_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__create_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__create_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__create_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__create_uid
 msgid "Created by"
 msgstr "Aangemaakt door"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__create_date model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__create_date model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__create_date model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__create_date model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__create_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__create_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__create_date
 msgid "Created on"
 msgstr "Aangemaakt op"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_customer_id model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__customer_id
 msgid "Customer"
 msgstr "Klant"
 
@@ -348,11 +355,14 @@ msgstr "Standaardeenheid voor alle voorraadbewerkingen."
 
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_no_tax_form
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_stop_form
 msgid "Discard"
 msgstr "Annuleren"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__display_name model:ir.model.fields,field_description:pan_field_service.field_account_move_line__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_location__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_person__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__display_name model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__display_name model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__display_name model:ir.model.fields,field_description:pan_field_service.field_product_product__display_name model:ir.model.fields,field_description:pan_field_service.field_res_company__display_name model:ir.model.fields,field_description:pan_field_service.field_res_partner__display_name model:ir.model.fields,field_description:pan_field_service.field_res_users__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_resend__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__display_name
 msgid "Display Name"
@@ -492,6 +502,8 @@ msgstr "De uren op deze werkbon, van elke Start tot Stop, zoals verbeterd hier o
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__id model:ir.model.fields,field_description:pan_field_service.field_account_move_line__id model:ir.model.fields,field_description:pan_field_service.field_fsm_location__id model:ir.model.fields,field_description:pan_field_service.field_fsm_order__id model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__id model:ir.model.fields,field_description:pan_field_service.field_fsm_person__id model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__id model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__id model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__id model:ir.model.fields,field_description:pan_field_service.field_product_product__id model:ir.model.fields,field_description:pan_field_service.field_res_company__id model:ir.model.fields,field_description:pan_field_service.field_res_partner__id model:ir.model.fields,field_description:pan_field_service.field_res_users__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_resend__id
 #: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__id
 msgid "ID"
@@ -555,11 +567,15 @@ msgstr "Sleutel"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__write_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__write_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__write_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__write_uid model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__write_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__write_uid
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__write_uid
 msgid "Last Updated by"
 msgstr "Laatst bijgewerkt door"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__write_date model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__write_date model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__write_date model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__write_date model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__write_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__write_date
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__write_date
 msgid "Last Updated on"
 msgstr "Laatst bijgewerkt op"
 
@@ -589,6 +605,7 @@ msgstr "Een factuur aan een werkbon koppelen mag alleen met rechten in Facturati
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
 #: code:addons/pan_field_service/controllers/portal.py:0
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__location_id
 msgid "Location"
 msgstr "Locatie"
 
@@ -707,6 +724,7 @@ msgstr "Route openen"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__order_id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__order_id model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__order_id
 msgid "Order"
 msgstr "Werkbon"
 
@@ -797,6 +815,7 @@ msgstr "Foto's"
 #: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_portal_status__planned
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
 #: code:addons/pan_field_service/controllers/portal.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_list
 msgid "Planned"
 msgstr "Gepland"
 
@@ -940,6 +959,9 @@ msgstr "Gestart door"
 #. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_signed.py:0 code:addons/pan_field_service/models/fsm_order_timer.py:0 model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
+#: code:addons/pan_field_service/wizard/pan_fsm_repeat_stop.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_form
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_stop_form
 msgid "Stop"
 msgstr "Stop"
 
@@ -956,6 +978,7 @@ msgstr "Gestopt op"
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_title
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__title
 msgid "Subject"
 msgstr "Onderwerp"
 
@@ -1100,6 +1123,9 @@ msgstr "Te factureren"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__uom_id
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_unit
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__repeat_unit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_search
 msgid "Unit"
 msgstr "Eenheid"
 
@@ -1164,6 +1190,7 @@ msgstr "Werkbon"
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0 code:addons/pan_field_service/models/fsm_order_plan.py:0 code:addons/pan_field_service/models/fsm_order_timer.py:0
 #: code:addons/pan_field_service/models/fsm_order_portal.py:0
+#: code:addons/pan_field_service/models/fsm_order_repeat.py:0
 msgid "Work order %s"
 msgstr "Werkbon %s"
 
@@ -1202,6 +1229,7 @@ msgstr "Werkbon"
 
 #. module: pan_field_service
 #: model:ir.actions.act_window,name:pan_field_service.action_work_orders_invoice model:ir.ui.menu,name:pan_field_service.menu_work_orders_invoice model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__order_ids
 msgid "Work orders"
 msgstr "Werkbonnen"
 
@@ -1247,6 +1275,7 @@ msgstr "Je kunt deze werkbon niet verwijderen."
 #. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_plan.py:0
+#: code:addons/pan_field_service/models/fsm_order_repeat.py:0
 msgid "You have been assigned to work order %s."
 msgstr "Werkbon %s is voor jou."
 
@@ -1350,6 +1379,44 @@ msgstr "Getekend door de klant"
 #: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
 msgid "The customer signed meanwhile. What you filled in cannot be saved."
 msgstr "De klant heeft intussen getekend. Wat je hebt ingevuld, kan niet worden opgeslagen."
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__active
+msgid "Active"
+msgstr "Actief"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_repeat.py:0
+msgid "Ask the office to repeat this visit."
+msgstr "Vraag kantoor om dit bezoek te herhalen."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_stop_form
+msgid "Cancel"
+msgstr "Annuleren"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/wizard/pan_fsm_repeat_stop.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_repeat
+msgid "Cancel Order"
+msgstr "Werkbon annuleren"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat_stop__planned__cancel
+msgid "Cancel them"
+msgstr "Annuleren"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_stop_form
+msgid "Cancel visits"
+msgstr "Bezoeken annuleren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_update
+msgid "Change"
+msgstr "Wijzig"
 
 #. module: pan_field_service
 #: model:ir.model,name:pan_field_service.model_res_config_settings
@@ -1784,3 +1851,384 @@ msgstr "Gevraagd om online te tekenen"
 #: code:addons/pan_field_service/models/fsm_order_portal.py:0
 msgid "%s signed online."
 msgstr "%s heeft online getekend."
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_date
+msgid "Day in the series"
+msgstr "Dag in de reeks"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_unit__day
+msgid "Days"
+msgstr "Dagen"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_until
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__repeat_until
+msgid "End Date"
+msgstr "Einddatum"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_type
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__repeat_type
+msgid "Ends"
+msgstr "Eindigt"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Every %s days"
+msgstr "Elke %s dagen"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Every %s months"
+msgstr "Elke %s maanden"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Every %s weeks"
+msgstr "Elke %s weken"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Every %s years"
+msgstr "Elke %s jaar"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Every day"
+msgstr "Elke dag"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Every month"
+msgstr "Elke maand"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Every week"
+msgstr "Elke week"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Every year"
+msgstr "Elk jaar"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Fill in the end date."
+msgstr "Vul de einddatum in."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Fill in the number of visits."
+msgstr "Vul het aantal bezoeken in."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_repeat.py:0
+msgid "Fill in the scheduled start first: the visits follow it."
+msgstr "Vul eerst de geplande start in: de bezoeken volgen daaruit."
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__start_at
+msgid "First visit"
+msgstr "Eerste bezoek"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_type__forever
+msgid "Forever"
+msgstr "Nooit"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_fri
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__fri
+msgid "Fri"
+msgstr "Vr"
+
+#. module: pan_field_service
+#: model:ir.model.fields,help:pan_field_service.field_res_company__pan_repeat_ahead
+#: model:ir.model.fields,help:pan_field_service.field_res_config_settings__pan_repeat_ahead
+msgid "How far ahead the work orders of recurring visits are made."
+msgstr "Hoe ver vooruit de werkbonnen van terugkerende bezoeken worden gemaakt."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_repeat.py:0
+msgid "It comes back. %(rhythm)s, the next visits: %(days)s"
+msgstr "Dit bezoek komt terug. %(rhythm)s, de volgende bezoeken: %(days)s"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat_stop__planned__keep
+msgid "Keep them"
+msgstr "Laten staan"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__made_until
+msgid "Made Until"
+msgstr "Gemaakt tot"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/res_config_settings.py:0
+msgid "Make recurring visits 1 to 24 months ahead."
+msgstr "Maak terugkerende bezoeken 1 tot 24 maanden vooruit."
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_mon
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__mon
+msgid "Mon"
+msgstr "Ma"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_unit__month
+msgid "Months"
+msgstr "Maanden"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_company__pan_repeat_ahead
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_repeat_ahead
+msgid "Months ahead"
+msgstr "Maanden vooruit"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_form_repeat
+msgid "Months ahead that work orders are made"
+msgstr "Zoveel maanden vooruit worden werkbonnen gemaakt"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__next_visit
+msgid "Next Visit"
+msgstr "Volgend bezoek"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_next
+msgid "Next visits"
+msgstr "Volgende bezoeken"
+
+#. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_pan_fsm_repeat
+msgid "No recurring visits yet."
+msgstr "Nog geen terugkerende bezoeken."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_search
+msgid "Not made"
+msgstr "Niet gemaakt"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_type__after
+msgid "Number of visits"
+msgstr "Na een aantal bezoeken"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_repeat
+msgid "On"
+msgstr "Op"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_on_holiday
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_repeat
+msgid "On a holiday"
+msgstr "Op een feestdag"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_active
+msgid "Pan Repeat Active"
+msgstr "Herhaling loopt"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_repeat_holiday.py:0
+msgid "Plan another day"
+msgstr "Plan een andere dag"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_count
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__visit_count
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__planned
+msgid "Planned visits"
+msgstr "Geplande bezoeken"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__problem
+msgid "Problem"
+msgstr "Probleem"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_recurring
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_repeat
+msgid "Recurring"
+msgstr "Terugkerend"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_repeat.py:0
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+#: model:ir.model,name:pan_field_service.model_pan_fsm_repeat
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_form
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_stop_form
+msgid "Recurring visit"
+msgstr "Terugkerend bezoek"
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_pan_fsm_repeat
+#: model:ir.ui.menu,name:pan_field_service.menu_pan_fsm_repeat
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_repeat
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_form_repeat
+msgid "Recurring visits"
+msgstr "Terugkerende bezoeken"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__repeat_id
+msgid "Repeat"
+msgstr "Herhaling"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_interval
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__repeat_interval
+msgid "Repeat Every"
+msgstr "Herhaal elke"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "Repeat every 1 or more."
+msgstr "Herhaal elke 1 of meer."
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__rhythm
+msgid "Repeats"
+msgstr "Herhaling"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_sat
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__sat
+msgid "Sat"
+msgstr "Za"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_repeat.py:0
+msgid "Set Recurring on the work order to repeat it."
+msgstr "Zet Terugkerend aan op de werkbon om die te herhalen."
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_pan_fsm_repeat_stop
+msgid "Stop recurring visits"
+msgstr "Terugkerende bezoeken stoppen"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_form
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_search
+msgid "Stopped"
+msgstr "Gestopt"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_sun
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__sun
+msgid "Sun"
+msgstr "Zo"
+
+#. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_pan_fsm_repeat
+msgid "Switch on Recurring on a work order."
+msgstr "Zet Terugkerend aan op een werkbon."
+
+#. module: pan_field_service
+#: model:ir.model.fields,help:pan_field_service.field_fsm_order__pan_repeat_date
+msgid "The day this visit was made for. It keeps it when it is moved."
+msgstr "De dag waarvoor dit bezoek is gemaakt. Die blijft staan als je het verplaatst."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_fsm_repeat.py:0
+msgid "The next visits were not made: %s"
+msgstr "De volgende bezoeken zijn niet gemaakt: %s"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_repeat_update__later
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat_stop__visits__later
+msgid "This and later visits"
+msgstr "Dit en latere bezoeken"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_repeat_update__this
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat_stop__visits__this
+msgid "This visit"
+msgstr "Dit bezoek"
+
+#. module: pan_field_service
+#: model:ir.model.constraint,message:pan_field_service.constraint_fsm_order_pan_one_per_day
+msgid "This visit is there already."
+msgstr "Dit bezoek is er al."
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_thu
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__thu
+msgid "Thu"
+msgstr "Do"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__tz
+msgid "Time zone"
+msgstr "Tijdzone"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_tue
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__tue
+msgid "Tue"
+msgstr "Di"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_type__until
+msgid "Until a date"
+msgstr "Op een datum"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__values
+msgid "Values"
+msgstr "Waarden"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_number
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__repeat_number
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__visits
+msgid "Visits"
+msgstr "Bezoeken"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__made
+msgid "Visits made"
+msgstr "Gemaakte bezoeken"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_wed
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__wed
+msgid "Wed"
+msgstr "Wo"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_unit__week
+msgid "Weeks"
+msgstr "Weken"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__person_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_search
+msgid "Worker"
+msgstr "Monteur"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_unit__year
+msgid "Years"
+msgstr "Jaren"

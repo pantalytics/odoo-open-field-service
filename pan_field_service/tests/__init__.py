@@ -11,6 +11,8 @@ from . import test_locations
 from . import test_material
 from . import test_my_work_today
 from . import test_planning
+from . import test_repeat
+from . import test_repeat_change
 from . import test_rights
 from . import test_sales_order
 from . import test_setup

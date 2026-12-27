@@ -5,6 +5,7 @@ wrote on. Part of tools/ci_test.sh, mode update."""
 for cron in env["ir.cron"].search([]):
     if cron.model_id.model != "publisher_warranty.contract":  # calls odoo.com
         cron.method_direct_trigger()
+env.cr.commit()  # a job writes its progress in a transaction of its own
 last = int(env["ir.config_parameter"].get_param("ci.last_message"))
 new = env["mail.message"].search([("id", ">", last), ("model", "=like", "fsm.%")])
 assert not new, new.mapped("body")

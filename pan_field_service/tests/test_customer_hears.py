@@ -251,3 +251,35 @@ class TestCustomerHears(FieldServiceCase):
         self.assertIn(
             "8:00", order._pan_when(order.scheduled_date_start.replace(day=27))
         )
+
+    def test_a_series_is_no_pile_of_mail(self):
+        """The customer hears of the visit that was planned, and of a later one only
+        when that one was told to them."""
+        self.env.company.pan_mail_appointment = True
+        with self.at("2026-12-01 08:00:00"):
+            order = self.order().with_user(self.planner)
+            order.write(
+                {
+                    "person_id": self.tech.id,
+                    "scheduled_date_start": "2026-12-03 09:00:00",
+                    "pan_recurring": True,
+                    "pan_repeat_unit": "week",
+                    "pan_repeat_type": "after",
+                    "pan_repeat_number": 4,
+                }
+            )
+            visits = (order.pan_repeat_id.order_ids - order).sorted("pan_repeat_date")
+            self.assertEqual(len(visits), 3)
+            self.assertEqual(len(self.sent(order)), 1)
+            self.assertFalse(self.sent(visits))
+            visits[0].with_user(self.planner).pan_action_send_appointment()
+            order.write(
+                {
+                    "scheduled_date_start": "2026-12-03 13:00:00",
+                    "pan_repeat_update": "later",
+                }
+            )
+        self.assertEqual(visits[1].scheduled_date_start.hour, 13)
+        self.assertEqual(len(self.sent(order)), 2)
+        self.assertEqual(len(self.sent(visits[0])), 2)
+        self.assertFalse(self.sent(visits[1:]))

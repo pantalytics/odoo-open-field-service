@@ -133,9 +133,9 @@ worksheets() {  # its tests, two people at once, and uninstalled in use
   echo "=== worksheets: two people, uninstall"
   step "$db" -i pan_field_service_worksheet --stop-after-init </dev/null
   # In one shell: every container has its own files, and the second one needs those photos.
-  cat "$here/tools/worksheet_two_people.py" "$here/tools/worksheet_uninstall.py" | step "$db" shell
+  cat "$here/tools/repeat_two_jobs.py" "$here/tools/worksheet_two_people.py" "$here/tools/worksheet_uninstall.py" | step "$db" shell
   [[ -z "${ODOO_SRC:-}" ]] || PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
-  for s in "two people" uninstall; do
+  for s in "two jobs" "two people" uninstall; do
     grep -q "^CI $s: ok" "$work/worksheet_steps.log" || { echo "worksheets: step $s failed"; exit 1; }
   done
   echo "worksheets: two people and uninstall ok" >> "$work/summaries"

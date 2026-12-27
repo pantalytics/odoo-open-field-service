@@ -12,6 +12,7 @@ from odoo.tools import format_date, format_datetime, format_time
 
 from . import languages
 from .fsm_order_portal import JUST_NOW
+from .pan_fsm_repeat import MAKING
 
 OF_THE_APPOINTMENT = {"pan_told_start", "pan_told_on"}
 PLAN = {
@@ -85,8 +86,12 @@ class FSMOrder(models.Model):
         context = self.env.context
         if self.env.su or context.get("tracking_disable") or context.get("import_file"):
             return
+        # A change of a whole series only reaches who heard of that visit before.
+        series = context.get("pan_repeat_making") is MAKING
         for order in self:
             if not order.company_id.sudo().pan_mail_appointment:
+                continue
+            if series and not order.pan_told_start:
                 continue
             news = order.pan_appointment_news
             if news == "cancelled":
