@@ -18,6 +18,9 @@ class WorkOrderRecord extends RelationalModel.Record {
 }
 
 class WorkOrderModel extends RelationalModel {
+    // Odoo shows what the browser kept from last time first. What somebody types or taps in
+    // that moment is lost when the real order comes in.
+    static withCache = false;
     static Record = WorkOrderRecord;
 }
 

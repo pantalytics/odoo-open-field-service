@@ -135,7 +135,8 @@ class TestMap(FieldServiceCase):
         for name in ("action_my_work_today", "action_my_work"):
             action = self.env.ref(f"pan_field_service.{name}_window")
             modes = [mode for _view, mode in action.views]
-            self.assertEqual(modes, ["kanban", "form", "pan_map"])
+            # pan_field_service_timeline puts its own view after these.
+            self.assertEqual(modes[:3], ["kanban", "form", "pan_map"])
         Window = self.env["ir.actions.act_window"]
         Window._pan_add_map()
         self.assertEqual(action.view_mode.count("pan_map"), 0)

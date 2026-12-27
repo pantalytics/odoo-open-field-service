@@ -153,6 +153,8 @@ class TestRows(TimelineCase):
             "pan_field_service.action_my_work_window",
         ):
             modes = [mode for __, mode in self.env.ref(name).views]
+            self.assertIn("pan_map", modes, name)
+            modes.remove("pan_map")
             self.assertEqual(modes[-1], "pan_gantt", name)
             self.assertIn(modes[0], ("list", "kanban"), name)
         planning = self.env.ref("pan_field_service_timeline.action_planning")
