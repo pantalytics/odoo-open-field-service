@@ -1,0 +1,74 @@
+.o_pan_today_body {
+    overflow: auto;
+    height: auto;
+    background-color: $o-view-background-color;
+
+    .container {
+        max-width: 44rem;
+    }
+    main {
+        overflow-wrap: anywhere;
+        padding-bottom: 6rem !important;
+    }
+    // For a finger, also with a glove on.
+    .btn-lg,
+    .form-control,
+    .form-select {
+        min-height: 3rem;
+    }
+    .form-control,
+    .form-select {
+        border: 1px solid $border-color;
+        padding: 0.5rem 0.75rem;
+    }
+    .is-invalid {
+        border-color: $danger;
+    }
+    .bg-view {
+        background-color: $o-view-background-color;
+    }
+    .o_pan_lines,
+    .o_pan_ask_text {
+        white-space: pre-line;
+    }
+    .o_pan_missing {
+        border-left: 3px solid $danger;
+        padding-left: 0.75rem;
+    }
+    .o_pan_photo {
+        max-width: 100%;
+        max-height: 240px;
+    }
+    .o_pan_thumb {
+        width: 7rem;
+        height: 7rem;
+        object-fit: cover;
+    }
+    .o_pan_line .form-control {
+        max-width: 6rem;
+        text-align: center;
+    }
+    .o_pan_products {
+        max-height: 50vh;
+        overflow: auto;
+    }
+    .o_pan_message,
+    .o_pan_over,
+    .o_pan_pad {
+        z-index: $zindex-modal;
+    }
+    .o_pan_over {
+        background-color: rgba(0, 0, 0, 0.5);
+
+        form {
+            max-width: 30rem;
+        }
+    }
+    .o_pan_pad canvas {
+        min-height: 0;
+        touch-action: none;
+    }
+    h2::first-letter {
+        text-transform: uppercase;
+    }
+}

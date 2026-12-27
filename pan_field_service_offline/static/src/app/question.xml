@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service_offline.Question">
+        <h4 t-if="type === 'heading'" class="h5 mt-4 mb-3" t-out="props.answer.name" />
+        <div t-else="" class="o_pan_answer mb-4" t-att-class="{ o_pan_missing: props.isMarked }" t-att-data-answer="props.answer.id" t-att-data-type="type">
+            <label class="fw-bold d-block mb-1" t-att-for="id"><t t-out="props.answer.name" /><span t-if="props.answer.required and !props.readonly" class="text-danger" title="Required"> *</span></label>
+            <div t-if="props.isMarked" class="text-danger small mb-1"><t t-if="type === 'signature' and props.answer.signature">Name missing</t><t t-else="">Required</t></div>
+            <div t-if="props.answer.help and !props.readonly" class="text-muted small mb-1" t-out="props.answer.help" />
+
+            <t t-if="type === 'photo'">
+                <img t-if="props.answer.photo" class="o_pan_photo d-block mb-2 rounded" t-att-src="imageUrl(props.answer.photo)" t-att-alt="props.answer.name" />
+                <div t-if="!props.readonly" class="d-flex gap-2">
+                    <label class="btn btn-secondary btn-lg flex-grow-1"><i class="fa fa-camera me-2" /><t t-if="props.answer.photo">Replace Photo</t><t t-else="">Take photo</t><input type="file" accept="image/*" class="visually-hidden" t-att-id="id" t-on-change="onPhoto" /></label>
+                    <button t-if="props.answer.photo" type="button" class="btn btn-secondary btn-lg" aria-label="Remove photo" title="Remove photo" t-on-click="onRemovePhoto"><i class="fa fa-trash" /></button>
+                </div>
+            </t>
+            <t t-elif="type === 'signature'">
+                <t t-if="props.answer.signature">
+                    <img t-if="props.answer.signature_small" class="o_pan_photo d-block bg-white" t-att-src="imageUrl(props.answer.signature_small)" t-att-alt="props.answer.name" />
+                    <div><i class="fa fa-check text-success me-1" /><t t-out="props.answer.signature_name" /></div>
+                    <button t-if="!props.readonly" type="button" class="btn btn-link btn-lg px-0" t-on-click="onRemoveSignature">Remove signature</button>
+                </t>
+                <button t-elif="!props.readonly" type="button" class="btn btn-secondary btn-lg w-100" t-att-id="id" t-on-click="() => this.state.isSigning = true"><i class="fa fa-pencil me-2" />Sign</button>
+                <Pad t-if="state.isSigning" name="props.answer.signature_name or ''" close="() => { this.state.isSigning = false; }" save.bind="onSigned" />
+            </t>
+            <div t-elif="props.readonly" class="o_pan_lines" t-out="answerText(props.answer) or '-'" />
+            <div t-elif="type === 'check'" class="d-flex gap-2" role="group" t-att-aria-label="props.answer.name">
+                <button type="button" class="o_pan_yes btn btn-lg flex-fill w-50" t-att-class="props.answer.value_check === 'yes' ? 'btn-primary' : 'btn-secondary'" t-att-aria-pressed="props.answer.value_check === 'yes' ? 'true' : 'false'" t-on-click="() => this.onCheck('yes')">Yes</button>
+                <button type="button" class="o_pan_no btn btn-lg flex-fill w-50" t-att-class="props.answer.value_check === 'no' ? 'btn-primary' : 'btn-secondary'" t-att-aria-pressed="props.answer.value_check === 'no' ? 'true' : 'false'" t-on-click="() => this.onCheck('no')">No</button>
+            </div>
+            <t t-elif="type === 'choice'">
+                <select t-if="props.answer.options.length > 6" class="form-select form-select-lg" t-att-id="id" t-on-change="(ev) => this.onChoice(Number(ev.target.value))">
+                    <option value="" t-att-selected="!props.answer.choice_id" />
+                    <option t-foreach="props.answer.options" t-as="option" t-key="option.id" t-att-value="option.id" t-att-selected="props.answer.choice_id === option.id" t-out="option.name" />
+                </select>
+                <div t-else="" class="d-flex flex-wrap gap-2" role="group" t-att-aria-label="props.answer.name">
+                    <button t-foreach="props.answer.options" t-as="option" t-key="option.id" type="button" class="btn btn-lg flex-grow-1" t-att-class="props.answer.choice_id === option.id ? 'btn-primary' : 'btn-secondary'" t-att-aria-pressed="props.answer.choice_id === option.id ? 'true' : 'false'" t-on-click="() => this.onChoice(option.id)" t-out="option.name" />
+                </div>
+            </t>
+            <TextBox t-elif="type === 'long_text'" id="id" rows="3" value="text" onInput.bind="onText" />
+            <div t-elif="type === 'number'" class="input-group input-group-lg">
+                <TextBox id="id" value="text" inputmode="inputMode" isWrong="state.raw !== null" onInput.bind="onText" />
+                <span t-if="props.answer.unit" class="input-group-text" t-out="props.answer.unit" />
+            </div>
+            <TextBox t-else="" id="id" type="type" value="text" onInput.bind="onText" />
+
+            <div t-if="whichNumber" class="text-danger mt-1" t-out="whichNumber" />
+            <div t-if="type === 'number' and (isOutOfRange or props.answer.limits)" class="small mt-1">
+                <span t-if="isOutOfRange" class="o_pan_out_of_range badge text-bg-warning me-2">Out of range</span>
+                <span class="text-muted" t-out="props.answer.limits" />
+            </div>
+        </div>
+    </t>
+</templates>
