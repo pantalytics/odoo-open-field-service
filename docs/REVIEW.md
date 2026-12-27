@@ -23,7 +23,6 @@ Repository odoo-open-field-service, branch `claude/parity-worksheets`, commit e4
 
 **To decide**
 1. Release the signature fix by itself, before the worksheets?
-2. The repository's CLAUDE.md says Enterprise code may be read, against the rule. Nobody read any. May that sentence go?
-3. Choices that can be overruled: one photo per question; a changed template reaches planned orders where nothing is filled in; unsaved text stays 7 days, unencrypted, in the phone's browser and goes when somebody else logs in.
+2. Choices that can be overruled: one photo per question; a changed template reaches planned orders where nothing is filled in; unsaved text stays 7 days, unencrypted, in the phone's browser and goes when somebody else logs in.
 
 **Why this is a file:** the session that built this could not message the session that merges: `send_message` was refused with `elevated_session_untrusted_device`.

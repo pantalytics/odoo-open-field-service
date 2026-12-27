@@ -3,8 +3,8 @@
 Field Service for Odoo 19 Community, the module `pan_field_service` ("Field
 Service Pro"), on top of OCA's `fieldservice` and `fieldservice_account`
 (`OCA/field-service`, branch 19.0). One of the gap apps (odoo-mcp-pro-admin
-`docs/plans/gap-apps.md`): depend on the OCA, never copy it; read Odoo
-Enterprise if useful, never copy it (OEEL-1). Future public repository:
+`docs/plans/gap-apps.md`): depend on the OCA, never copy it; never copy
+Odoo Enterprise (OEEL-1). Future public repository:
 `pantalytics/odoo-open-field-service`.
 
 ## Checks
