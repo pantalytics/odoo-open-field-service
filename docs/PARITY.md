@@ -11,7 +11,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | From a helpdesk ticket | there | `pan_field_service_helpdesk` |
 | From a sales order | partly | OCA `fieldservice_sale`, not run from start to end |
 | From an online appointment, with its details | missing | To build, with Open Appointments |
-| Planning by worker on a timeline | missing | Being built |
+| Planning by worker on a timeline | there | `pan_field_service_timeline`, comes with the Gantt view of Open Planning |
 | Visits that come back | missing | Being built |
 | Map of the day, itinerary, Google Maps | missing | Being built |
 | Timer on the job, timesheets | there | |
@@ -29,3 +29,12 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Working without a network | missing | Being built |
 | Analysis of work orders | missing | Being built |
 | Planning of shifts next to it | there | Open Planning |
+
+## Decisions
+
+| About | Choice, and why |
+|---|---|
+| An order with several workers | On the row of each. A drag swaps only the worker of that row |
+| What does not move on the timeline | An order that was ever started, signed or closed |
+| Late | The planned end has passed and nobody is working on it |
+| An order longer than 16 hours | Counts its working hours only |
