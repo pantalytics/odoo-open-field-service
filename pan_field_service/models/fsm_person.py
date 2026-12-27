@@ -123,5 +123,5 @@ class FSMPerson(models.Model):
             user.group_ids = [Command.link(technician.id)]
             if not user.action_id:
                 user.action_id = self.env.ref(
-                    "pan_field_service.action_my_work_today"
+                    "pan_field_service.action_my_work_today_window"
                 ).id
