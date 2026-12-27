@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 07:08+0000\n"
-"PO-Revision-Date: 2026-12-27 07:08+0000\n"
+"POT-Creation-Date: 2026-12-27 07:12+0000\n"
+"PO-Revision-Date: 2026-12-27 07:12+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -140,6 +140,7 @@ msgstr ""
 
 #. module: pan_field_service
 #. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_catalog.py:0
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0
 msgid "%s is already closed."
 msgstr ""
@@ -172,6 +173,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_field_service/models/pan_fsm_material.py:0
 msgid "%s is on an invoice. Credit that first."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_lots.py:0
+msgid "%s is one serial number, so one piece. Add a line for the next."
 msgstr ""
 
 #. module: pan_field_service
@@ -267,6 +274,21 @@ msgid ""
 msgstr ""
 
 #. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_materials
+msgid "<span class=\"ms-1\">Products</span>"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_materials
+msgid "<span class=\"o_stat_text\">Products</span>"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_sale
+msgid "<span>Quotations</span>"
+msgstr ""
+
+#. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
 msgid "A part is missing"
 msgstr ""
@@ -323,6 +345,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_my_work
 #: model:ir.ui.menu,name:pan_field_service.menu_my_work
 msgid "All my work"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_subtotal
+msgid "Amount"
 msgstr ""
 
 #. module: pan_field_service
@@ -411,12 +438,28 @@ msgid "Attachment"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_auto
+msgid "Automatic Price"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "Back to work order"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/migrations/19.0.1.5.0/end-migrate.py:0
 msgid ""
 "Billed already: %(invoiced)s hours on %(invoices)s and %(sold)s hours on a "
 "sales order. If %(right)s hours is right that is too much: credit the "
 "difference."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_can_quote
+msgid "Can Quote"
 msgstr ""
 
 #. module: pan_field_service
@@ -494,6 +537,12 @@ msgid "Clock running"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__is_closed
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Closed"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model,name:pan_field_service.model_res_company
 msgid "Companies"
 msgstr ""
@@ -501,6 +550,8 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__company_id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__company_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__company_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Company"
 msgstr ""
 
@@ -553,9 +604,17 @@ msgid "Created on"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__currency_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_customer_id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__customer_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__customer_id
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Customer"
 msgstr ""
 
@@ -582,6 +641,11 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,help:pan_field_service.field_pan_fsm_material__uom_id
 msgid "Default unit of measure used for all stock operations."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__discount
+msgid "Disc.%"
 msgstr ""
 
 #. module: pan_field_service
@@ -613,6 +677,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_resend__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_product_product__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_res_company__display_name
@@ -648,6 +713,7 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_until
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__repeat_until
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__date_done
 msgid "End Date"
 msgstr ""
 
@@ -861,6 +927,11 @@ msgid "Fri"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_has_lots
+msgid "Has Lots"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0
 msgid ""
@@ -871,6 +942,21 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0
 msgid "Here is the report of work order %s. Thank you."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_invoiced
+msgid "Hours Invoiced"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_worked
+msgid "Hours Worked"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_to_invoice
+msgid "Hours to Invoice"
 msgstr ""
 
 #. module: pan_field_service
@@ -904,6 +990,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_resend__id
 #: model:ir.model.fields,field_description:pan_field_service.field_product_product__id
 #: model:ir.model.fields,field_description:pan_field_service.field_res_company__id
@@ -1011,7 +1098,9 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_report__punctuality__late
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Late"
 msgstr ""
 
@@ -1026,6 +1115,11 @@ msgid "Line that can be sent twice"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_quotation_ids
+msgid "Linked Quotations"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_invoice.py:0
 msgid "Linking an invoice to a work order takes a right in Invoicing."
@@ -1035,6 +1129,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_field_service/controllers/portal.py:0
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__location_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__location_id
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
 #: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
@@ -1044,6 +1139,26 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_location_ids
 msgid "Locations of the customer"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__lot_type
+msgid "Lot Type"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_materials
+msgid "Lot/Serial"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__lot_name
+msgid "Lot/Serial Number"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document_lots
+msgid "Lot/Serial Number:"
 msgstr ""
 
 #. module: pan_field_service
@@ -1078,6 +1193,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
 #: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
 msgid "Materials"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__material_invoiced
+msgid "Materials Invoiced"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__material_to_invoice
+msgid "Materials to Invoice"
 msgstr ""
 
 #. module: pan_field_service
@@ -1126,6 +1251,12 @@ msgid "Name"
 msgstr ""
 
 #. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_sale
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_sale
+msgid "New Quotation"
+msgstr ""
+
+#. module: pan_field_service
 #: model:mail.template,subject:pan_field_service.mail_template_appointment_changed
 msgid "New time for work order {{ object.name }}"
 msgstr ""
@@ -1153,14 +1284,31 @@ msgstr ""
 
 #. module: pan_field_service
 #. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "No connection. Not saved."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
 #: code:addons/pan_field_service/static/src/my_work/signature.js:0
 #: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
 msgid "No connection. Try again later."
 msgstr ""
 
 #. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_pan_fsm_report
+msgid "No data yet!"
+msgstr ""
+
+#. module: pan_field_service
 #: model_terms:ir.actions.act_window,help:pan_field_service.action_my_work_window
 msgid "No open work for you."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.xml:0
+msgid "No products found."
 msgstr ""
 
 #. module: pan_field_service
@@ -1256,8 +1404,19 @@ msgid "On"
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.xml:0
+msgid "On Hand"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__on_my_way
 msgid "On My Way"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_report__punctuality__on_time
+msgid "On Time"
 msgstr ""
 
 #. module: pan_field_service
@@ -1294,6 +1453,7 @@ msgstr ""
 #. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/controllers/portal.py:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Open"
 msgstr ""
 
@@ -1444,6 +1604,17 @@ msgid "Planned"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__date
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Planned Date"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_planned
+msgid "Planned Hours"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_count
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__visit_count
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat_stop__planned
@@ -1479,7 +1650,14 @@ msgstr ""
 #. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/wizard/pan_fsm_no_tax.py:0
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_material_count
 msgid "Products"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__punctuality
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Punctuality"
 msgstr ""
 
 #. module: pan_field_service
@@ -1491,6 +1669,14 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__quantity
 msgid "Quantity"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_sale.py:0
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_quotation_count
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_sale
+msgid "Quotations"
 msgstr ""
 
 #. module: pan_field_service
@@ -1644,6 +1830,12 @@ msgstr ""
 
 #. module: pan_field_service
 #. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_lots.py:0
+msgid "Serial number %s is on this work order already."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_repeat.py:0
 msgid "Set Recurring on the work order to repeat it."
 msgstr ""
@@ -1693,6 +1885,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_signed.py:0
 msgid "Signing and Finish fill in how an order was signed."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "Somebody changed this meanwhile. Look at the number again."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__stage_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Stage"
 msgstr ""
 
 #. module: pan_field_service
@@ -1783,6 +1987,11 @@ msgid "Switch on Recurring on a work order."
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__team_id
+msgid "Team"
+msgstr ""
+
+#. module: pan_field_service
 #: model:res.groups,name:pan_field_service.group_technician
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
 #: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
@@ -1819,6 +2028,12 @@ msgstr ""
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
 msgid "The customer reads this on the report"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_catalog.py:0
+msgid "The customer signed %s."
 msgstr ""
 
 #. module: pan_field_service
@@ -1949,6 +2164,12 @@ msgid "There is no appointment to come."
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_sale.py:0
+msgid "There is no work order of yours with this."
+msgstr ""
+
+#. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
 msgid "There is nothing to sign any more."
 msgstr ""
@@ -1990,6 +2211,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_field_service/models/images.py:0
 msgid "This photo cannot be used. Send it as JPEG or PNG."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_catalog.py:0
+msgid "This product can't be added here any more."
 msgstr ""
 
 #. module: pan_field_service
@@ -2075,6 +2302,7 @@ msgstr ""
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_inherit
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_invoice
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "To invoice"
 msgstr ""
 
@@ -2091,9 +2319,22 @@ msgid "Told"
 msgstr ""
 
 #. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice_materials
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_materials
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_list
+msgid "Total"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_tue
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__tue
 msgid "Tue"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__type_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Type"
 msgstr ""
 
 #. module: pan_field_service
@@ -2102,6 +2343,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__repeat_unit
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_search
 msgid "Unit"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_unit
+msgid "Unit Price"
 msgstr ""
 
 #. module: pan_field_service
@@ -2217,9 +2463,25 @@ msgid "Why?"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__order_id
+msgid "Work Order"
+msgstr ""
+
+#. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_home
 msgid "Work Orders"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_pan_fsm_report
+#: model:ir.model,name:pan_field_service.model_pan_fsm_report
+#: model:ir.ui.menu,name:pan_field_service.menu_pan_fsm_report
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_graph
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_list
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_pivot
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Work Orders Analysis"
 msgstr ""
 
 #. module: pan_field_service
@@ -2322,8 +2584,15 @@ msgid "Work orders start in this company's own first stage, not in New."
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_over
+msgid "Worked More Than Planned"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__person_id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__person_id
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_search
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Worker"
 msgstr ""
 
