@@ -2,6 +2,7 @@ from . import test_template
 from . import test_worksheet
 from . import test_signed
 from . import test_bad_network
+from . import test_condition
 from . import test_rights
 from . import test_report
 from . import test_two_people

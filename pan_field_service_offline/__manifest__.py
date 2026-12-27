@@ -37,6 +37,7 @@
             "web/static/lib/signature_pad/signature_pad.umd.js",
             "web/static/src/core/template_inheritance.js",
             "web/static/src/core/templates.js",
+            "pan_field_service/static/src/shared/*",
             "pan_field_service_offline/static/src/shared/*",
             "pan_field_service_offline/static/src/app/*",
         ],

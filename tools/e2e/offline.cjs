@@ -613,4 +613,49 @@ add("O405", "one thing the server chokes on does not hold up the rest", async (o
     ok(/Chokes/.test((await read(bad)).resolution), "on the order");
 });
 
+add("O505", "a question that depends on another, without a network", async (ok) => {
+    const q = (key, name, question_type, more = {}) => [0, 0, { key, name, question_type, ...more }];
+    const [template] = await w.admin.rpc("pan.fsm.worksheet.template", "create", [[{
+        name: "Leak check",
+        question_ids: [
+            q("leak", "Leak found?", "check", { required: true }),
+            q("sort", "Sort", "choice", { condition_key: "leak", condition_values: ["yes"], option_ids: [[0, 0, { key: "gas", name: "Gas" }], [0, 0, { key: "water", name: "Water" }]] }),
+            q("litres", "Litres a day", "number", { required: true, condition_key: "sort", condition_values: ["water"] }),
+        ].map((line, i) => (line[2].sequence = i, line)),
+    }]]);
+    const id = await w.s.order({ pan_title: "Leak check" });
+    await w.admin.rpc("pan.fsm.worksheet", "create", [[{ order_id: id, template_id: template }]]);
+    const phone = await Phone.of("tess");
+    await phone.offline();
+    await phone.restart();
+    await phone.order(id);
+    const names = () => phone.page.locator(".o_pan_worksheet .o_pan_answer > label").allInnerTexts();
+    const is = (want) => until(async () => (await names()).map((n) => n.replace(" *", "")).join() === want, 5000);
+    ok(await is("Leak found?"), String(await names()));
+    await phone.question("Leak found?").locator(".o_pan_yes").tap();
+    ok(await is("Leak found?,Sort"), String(await names()));
+    await phone.question("Sort").getByText("Water").tap();
+    ok(await is("Leak found?,Sort,Litres a day"), String(await names()));
+    await shot(phone.page, "off-condition", { fullPage: true });
+    await phone.tap(".o_pan_sign");
+    ok(await until(() => phone.page.getByText("Answer these questions first: Litres a day").count(), 5000), "asked before signing");
+    await phone.question("Litres a day").locator("input").fill("1.8.5");
+    await phone.question("Leak found?").locator(".o_pan_no").tap();
+    ok(await is("Leak found?"), "all of the chain is gone");
+    await phone.restart();
+    await phone.order(id);
+    ok(await is("Leak found?"), "also after closing");
+    await phone.question("Leak found?").locator(".o_pan_yes").tap();
+    ok(await is("Leak found?,Sort,Litres a day"), "what was chosen is back");
+    await phone.question("Litres a day").locator("input").fill("1.8.5");
+    await phone.question("Leak found?").locator(".o_pan_no").tap();
+    ok(await is("Leak found?"), "hidden with something that is no number");
+    await phone.tap(".o_pan_sign");
+    await phone.sign("Ada Customer");
+    await phone.tap(".o_pan_finish");
+    await phone.online();
+    ok(await phone.sent(), "sent");
+    ok((await read(id)).is_closed, "signed and done");
+});
+
 L.run(scenarios);

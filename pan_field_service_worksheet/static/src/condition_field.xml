@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service_worksheet.Condition">
+        <span t-if="props.readonly" t-att-class="{ 'text-danger': isBroken }" t-out="text" />
+        <div t-else="" class="o_pan_condition">
+            <select class="form-select" t-att-id="props.id" t-att-class="{ 'is-invalid': isBroken }" t-on-change="onSource">
+                <option value="" t-att-selected="!key">Always</option>
+                <option t-if="isBroken" t-att-value="key" selected="selected" disabled="disabled" t-out="source ? source.data.name : '?'" />
+                <option t-foreach="earlier" t-as="question" t-key="question.id" t-att-value="question.data.key" t-att-selected="question.data.key === key" t-out="question.data.name" />
+            </select>
+            <div t-if="key and values.length" class="d-flex flex-wrap gap-2 mt-2" role="group" aria-label="Answers">
+                <button
+                    t-foreach="values"
+                    t-as="value"
+                    t-key="value.key"
+                    type="button"
+                    class="btn"
+                    t-att-class="chosen.includes(value.key) ? 'btn-primary' : 'btn-secondary'"
+                    t-att-aria-pressed="chosen.includes(value.key) ? 'true' : 'false'"
+                    t-on-click="() => this.onValue(value)"
+                    t-out="value.name"
+                />
+            </div>
+            <div t-elif="source" class="text-muted mt-1">Is filled in</div>
+        </div>
+    </t>
+</templates>

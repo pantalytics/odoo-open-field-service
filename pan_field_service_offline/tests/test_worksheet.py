@@ -156,3 +156,50 @@ class TestWorksheet(OfflineCase):
         self.assertEqual(phone.take(check), {"done": True})
         # They answered it after seeing the other one; the rest is as it was.
         self.assertTrue(phone.send("sign", signature=PNG, name="Ada"))
+
+    def test_a_question_that_depends_on_another(self):
+        """The phone has what it needs to decide, and the server decides itself."""
+        if not self.there:
+            return
+        template = self.env["pan.fsm.worksheet.template"].create(
+            {
+                "name": "Leak check",
+                "question_ids": [
+                    (0, 0, {"key": "leak", "name": "Leak"}),
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "Where",
+                            "question_type": "text",
+                            "required": True,
+                            "condition_key": "leak",
+                            "condition_values": ["yes"],
+                        },
+                    ),
+                ],
+            }
+        )
+        job = self.order(person=self.tech)
+        self.env["pan.fsm.worksheet"].create(
+            {"order_id": job.id, "template_id": template.id}
+        )
+        phone = Phone(self, job)
+        where = self.shown(phone, "Where")
+        self.assertEqual(where["condition_key"], self.shown(phone, "Leak")["key"])
+        self.assertEqual(where["condition_values"], ["yes"])
+        self.assertTrue(
+            phone.take(self.answer(phone, "Leak", value_check="yes"))["done"]
+        )
+        self.refused(phone.send("sign", signature=PNG, name="Ada"), "Where")
+        # In the order they were typed, the last one hides the one before it.
+        self.assertTrue(
+            phone.take(self.answer(phone, "Where", value_text="Sink"))["done"]
+        )
+        self.assertTrue(
+            phone.take(self.answer(phone, "Leak", value_check="no"))["done"]
+        )
+        phone.does("sign", signature=PNG, name="Ada")
+        phone.does("finish")
+        self.assertTrue(job.is_closed)
+        self.assertEqual(job.pan_worksheet_ids.answer_ids[1].value_text, "Sink")

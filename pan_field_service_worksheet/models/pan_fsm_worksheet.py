@@ -64,7 +64,7 @@ class PanFsmWorksheet(models.Model):
 
     def _compute_progress(self):
         for worksheet in self:
-            asked = worksheet._pan_asked()
+            asked = worksheet._pan_asked() & worksheet.answer_ids._pan_shown()
             done = asked.filtered(lambda a: a._pan_is_answered())
             worksheet.progress = f"{len(done)}/{len(asked)}"
 
@@ -116,7 +116,7 @@ class PanFsmWorksheet(models.Model):
                 "sequence": places[question.id],
                 "question_id": question.id,
                 "choice_ids": [
-                    Command.create({"name": o.name, "sequence": at})
+                    Command.create({"name": o.name, "key": o.key, "sequence": at})
                     for at, o in enumerate(options)
                 ],
             }
@@ -210,7 +210,7 @@ class PanFsmWorksheet(models.Model):
 
     def _pan_missing(self):
         """The questions that have to be answered and are not."""
-        return self.answer_ids.filtered(lambda a: a._pan_is_missing())
+        return self.answer_ids._pan_shown().filtered(lambda a: a._pan_is_missing())
 
     def _pan_asked(self):
         return self.answer_ids.filtered(lambda a: a.question_type != "heading")
@@ -222,7 +222,7 @@ class PanFsmWorksheet(models.Model):
         self.ensure_one()
         kinds = {"heading": "heading", "photo": "photo", "signature": "signature"}
         blocks, heading = [], None
-        for answer in self.answer_ids:
+        for answer in self.answer_ids._pan_shown():
             kind = kinds.get(answer.question_type, "answer")
             if kind == "heading":
                 heading = answer

@@ -108,12 +108,14 @@ class PanFsmWorksheetAnswer(models.Model):
         for answer in self:
             answer.answer = answer._pan_text()
 
-    @api.depends("choice_ids.name", "choice_ids.sequence")
+    @api.depends("choice_ids.key", "choice_ids.name", "choice_ids.sequence")
     @api.depends_context("lang")
     def _compute_options(self):
         """For the screen: what there is to choose from."""
         for answer in self:
-            answer.options = [{"id": c.id, "name": c.name} for c in answer.choice_ids]
+            answer.options = [
+                {"id": c.id, "key": c.key, "name": c.name} for c in answer.choice_ids
+            ]
 
     @api.depends_context("uid")
     def _compute_may_remove(self):

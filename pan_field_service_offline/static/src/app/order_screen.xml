@@ -65,7 +65,7 @@
 
             <section t-foreach="order.worksheets" t-as="sheet" t-key="sheet.id" class="o_pan_worksheet mb-4">
                 <h3 class="h5 border-bottom pb-1 mb-3"><t t-out="sheet.name" /> <span class="text-muted" t-out="done(sheet)" /></h3>
-                <Question t-foreach="sheet.answers" t-as="answer" t-key="answer.id" answer="answer" readonly="readonly" isMarked="state.marked.includes(answer.id)" update="(values, options) => this.onAnswer(answer, values, options)" wrong="(isWrong) => this.setWrong(answer.id, isWrong)" say="(text) => this.work.say(text)" />
+                <Question t-foreach="shown(sheet)" t-as="answer" t-key="answer.id" answer="answer" readonly="readonly" isMarked="state.marked.includes(answer.id)" update="(values, options) => this.onAnswer(answer, values, options)" wrong="(isWrong) => this.setWrong(answer.id, isWrong)" say="(text) => this.work.say(text)" />
             </section>
 
             <section class="mb-4">
