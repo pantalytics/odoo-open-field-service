@@ -94,6 +94,32 @@ class TestSignedStaysSigned(SignedCase):
             with self.subTest(vals=vals), self.assertRaises(UserError):
                 order.write(vals)
 
+    def test_the_name_after_the_signature(self):
+        order = self.as_tech(self.order(person=self.tech, start=False))
+        order.signed_by = "Ad"
+        self.assertFalse(order.pan_signer_saved, "not signed")
+        order.signed_by = " "
+        order.signature = PNG
+        self.assertTrue(order.pan_signed)
+        self.assertFalse(order.pan_signer_saved)
+        # Typed, and not saved yet: it is still theirs to correct.
+        typing = order.new({"signed_by": "Ada"}, origin=order)
+        self.assertFalse(typing.pan_signer_saved)
+        order.signed_by = "Ada Lovelace"
+        self.assertTrue(order.pan_signer_saved)
+        order.signed_by = "Ada Lovelace"
+        for name in ("Somebody", False):
+            with self.assertRaisesRegex(UserError, "Remove the signature first"):
+                order.signed_by = name
+
+    def test_signing_asks_the_server_nothing(self):
+        """An onchange that fails for want of a connection takes the signature away."""
+        view = self.env.ref("pan_field_service.fsm_order_form_mobile")
+        arch = self.env["fsm.order"].get_view(view.id, "form")["arch"]
+        for name in ("signature", "signed_by"):
+            nodes = etree.fromstring(arch).xpath(f"//field[@name='{name}']")
+            self.assertEqual([n.get("on_change") for n in nodes], ["0"], name)
+
     def test_what_hangs_on_a_done_order(self):
         order = self.signed()
         opened = self.as_tech(self.order(person=self.tech, start=False))

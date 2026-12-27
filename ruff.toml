@@ -14,3 +14,4 @@ known-first-party = ["odoo"]
 "__init__.py" = ["F401", "I001"]
 # Odoo's shell gives these their env.
 "tools/update_*.py" = ["F821"]
+"tools/worksheet_*.py" = ["F821"]
