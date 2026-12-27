@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="pan_fsm_finish_form_customer" model="ir.ui.view">
+        <field name="name">pan.fsm.finish.form.customer</field>
+        <field name="model">pan.fsm.finish</field>
+        <field name="inherit_id" ref="pan_fsm_finish_form" />
+        <field name="arch" type="xml">
+            <field name="unsigned" position="before">
+                <field name="on_my_way" invisible="1" />
+            </field>
+            <xpath expr="//field[@name='reason'][1]" position="before">
+                <field name="minutes" invisible="not on_my_way" required="on_my_way" />
+                <field name="ask_customer" invisible="not unsigned or not send_to" />
+                <field name="send_to" invisible="not on_my_way and not ask_customer" />
+            </xpath>
+            <xpath expr="//field[@name='reason'][1]" position="attributes">
+                <attribute name="invisible">not unsigned or ask_customer</attribute>
+                <attribute name="required">unsigned and not ask_customer</attribute>
+            </xpath>
+            <xpath expr="//footer/button[@special='cancel']" position="before">
+                <button name="action_confirm" type="object" string="Send" class="btn-primary" invisible="not on_my_way" data-hotkey="q" />
+            </xpath>
+            <xpath expr="//footer/button[@invisible='finish or cant_do']" position="attributes">
+                <attribute name="invisible">finish or cant_do or on_my_way</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

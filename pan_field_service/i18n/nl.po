@@ -353,6 +353,8 @@ msgstr "Annuleren"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__display_name model:ir.model.fields,field_description:pan_field_service.field_account_move_line__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_location__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_person__display_name model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__display_name model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__display_name model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__display_name model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__display_name model:ir.model.fields,field_description:pan_field_service.field_product_product__display_name model:ir.model.fields,field_description:pan_field_service.field_res_company__display_name model:ir.model.fields,field_description:pan_field_service.field_res_partner__display_name model:ir.model.fields,field_description:pan_field_service.field_res_users__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_resend__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
@@ -490,6 +492,8 @@ msgstr "De uren op deze werkbon, van elke Start tot Stop, zoals verbeterd hier o
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__id model:ir.model.fields,field_description:pan_field_service.field_account_move_line__id model:ir.model.fields,field_description:pan_field_service.field_fsm_location__id model:ir.model.fields,field_description:pan_field_service.field_fsm_order__id model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__id model:ir.model.fields,field_description:pan_field_service.field_fsm_person__id model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__id model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__id model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_no_tax__id model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_photo__id model:ir.model.fields,field_description:pan_field_service.field_product_product__id model:ir.model.fields,field_description:pan_field_service.field_res_company__id model:ir.model.fields,field_description:pan_field_service.field_res_partner__id model:ir.model.fields,field_description:pan_field_service.field_res_users__id
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_resend__id
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
 
@@ -520,6 +524,7 @@ msgstr "Afbeelding 512"
 
 #. module: pan_field_service
 #: model:fsm.stage,name:pan_field_service.fsm_stage_in_progress
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_portal_status__in_progress
 msgid "In progress"
 msgstr "Loopt"
 
@@ -581,6 +586,9 @@ msgstr "Een factuur aan een werkbon koppelen mag alleen met rechten in Facturati
 
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
+#: code:addons/pan_field_service/controllers/portal.py:0
 msgid "Location"
 msgstr "Locatie"
 
@@ -786,6 +794,9 @@ msgstr "Foto's"
 
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_portal_status__planned
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
+#: code:addons/pan_field_service/controllers/portal.py:0
 msgid "Planned"
 msgstr "Gepland"
 
@@ -880,6 +891,7 @@ msgstr "Btw invullen"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__sign model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
 msgid "Sign"
 msgstr "Tekenen"
 
@@ -943,11 +955,13 @@ msgstr "Gestopt op"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_title
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
 msgid "Subject"
 msgstr "Onderwerp"
 
 #. module: pan_field_service
 #: model:res.groups,name:pan_field_service.group_technician model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
 msgid "Technician"
 msgstr "Monteur"
 
@@ -999,6 +1013,7 @@ msgstr "Het rapport kon niet worden gemaakt, dus de klant heeft niets gemaild ge
 
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
 msgid "The request"
 msgstr "De vraag"
 
@@ -1034,6 +1049,8 @@ msgstr "Deze facturen van werkbonnen zijn zonder btw gemaakt. Een update heeft e
 
 #. module: pan_field_service
 #: model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_material__once model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_photo__once
+#: model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_material_once
+#: model:ir.model.constraint,message:pan_field_service.constraint_pan_fsm_photo_once
 msgid "This is saved already."
 msgstr "Dit is al opgeslagen."
 
@@ -1139,12 +1156,14 @@ msgstr "Waarom?"
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__pan_fsm_order_id model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
 msgid "Work order"
 msgstr "Werkbon"
 
 #. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0 code:addons/pan_field_service/models/fsm_order_plan.py:0 code:addons/pan_field_service/models/fsm_order_timer.py:0
+#: code:addons/pan_field_service/models/fsm_order_portal.py:0
 msgid "Work order %s"
 msgstr "Werkbon %s"
 
@@ -1311,6 +1330,7 @@ msgstr "Geen verbinding. Nog niet opgeslagen."
 #. module: pan_field_service
 #. odoo-javascript
 #: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
+#: code:addons/pan_field_service/static/src/my_work/signature.js:0
 msgid "No connection. Try again later."
 msgstr "Geen verbinding. Probeer het later opnieuw."
 
@@ -1330,3 +1350,437 @@ msgstr "Getekend door de klant"
 #: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
 msgid "The customer signed meanwhile. What you filled in cannot be saved."
 msgstr "De klant heeft intussen getekend. Wat je hebt ingevuld, kan niet worden opgeslagen."
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_res_config_settings
+msgid "Config Settings"
+msgstr "Instellingen"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_appointment_news
+msgid "Appointment"
+msgstr "Afspraak"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_can_ask_signature
+msgid "Pan Can Ask Signature"
+msgstr "Kan om handtekening vragen"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_portal_customer
+msgid "Pan Portal Customer"
+msgstr "Klant van de link"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_portal_status
+msgid "Status for the customer"
+msgstr "Status voor de klant"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_portal_token
+msgid "Pan Portal Token"
+msgstr "Token van de link"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_sign_asked_by_id
+msgid "Asked to sign by"
+msgstr "Om handtekening gevraagd door"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_sign_asked_on
+msgid "Asked to sign on"
+msgstr "Om handtekening gevraagd op"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_told_on
+msgid "Appointment sent on"
+msgstr "Afspraak verstuurd op"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_told_start
+msgid "Appointment sent for"
+msgstr "Afspraak verstuurd voor"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__ask_customer
+msgid "Ask the customer to sign by email"
+msgstr "Klant per e-mail laten tekenen"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__minutes
+msgid "Minutes until you are there"
+msgstr "Minuten tot je er bent"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__on_my_way
+msgid "On My Way"
+msgstr "Onderweg"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__send_to
+msgid "To"
+msgstr "Aan"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__told
+msgid "Told"
+msgstr "Verteld"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_company__pan_mail_appointment
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_mail_appointment
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_view_form
+msgid "Mail appointments"
+msgstr "Afspraken mailen"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_appointment_news__cancelled
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_portal_status__cancelled
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_appointment_news__changed
+msgid "Changed"
+msgstr "Gewijzigd"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_appointment_news__confirmed
+msgid "Confirmed"
+msgstr "Bevestigd"
+
+#. module: pan_field_service
+#. odoo-python
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_portal_status__done
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Done"
+msgstr "Klaar"
+
+#. module: pan_field_service
+#. odoo-python
+#: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_portal_status__to_sign
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "To sign"
+msgstr "Te tekenen"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_customer
+msgid "Ask to sign"
+msgstr "Laten tekenen"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_customer
+msgid "Send appointment"
+msgstr "Afspraak versturen"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_customer
+msgid "Send cancellation"
+msgstr "Annulering versturen"
+
+#. module: pan_field_service
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_customer
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "On my way"
+msgstr "Onderweg"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form_customer
+msgid "Send"
+msgstr "Versturen"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_breadcrumbs
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_home
+msgid "Work Orders"
+msgstr "Werkbonnen"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_home
+msgid "See your appointments and reports"
+msgstr "Bekijk je afspraken en rapporten"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
+msgid "There are no work orders."
+msgstr "Er zijn geen werkbonnen."
+
+#. module: pan_field_service
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Number"
+msgstr "Nummer"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_my_work_orders
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
+msgid "Thank you. Your signature is saved."
+msgstr "Bedankt. Je handtekening is opgeslagen."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
+msgid "There is nothing to sign any more."
+msgstr "Er is niets meer te tekenen."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
+msgid "The report was changed while you were reading it. Read it again, then sign."
+msgstr "Het rapport is gewijzigd terwijl je het las. Lees het opnieuw en teken dan."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
+msgid "<i class=\"fa fa-pencil me-1\"/>Sign"
+msgstr "<i class=\"fa fa-pencil me-1\"/>Tekenen"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
+msgid "<i class=\"fa fa-download me-1\"/>Download"
+msgstr "<i class=\"fa fa-download me-1\"/>Downloaden"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order
+msgid "When"
+msgstr "Wanneer"
+
+#. module: pan_field_service
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:pan_field_service.portal_work_order_gone
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "This link does not work any more."
+msgstr "Deze link werkt niet meer."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_view_form
+msgid "Mail the customer when an appointment is planned, moved or cancelled"
+msgstr "Mail de klant als een afspraak wordt gepland, verzet of geannuleerd"
+
+#. module: pan_field_service
+#: model:mail.template,name:pan_field_service.mail_template_appointment_cancelled
+msgid "Work order: appointment cancelled"
+msgstr "Werkbon: afspraak geannuleerd"
+
+#. module: pan_field_service
+#: model:mail.template,subject:pan_field_service.mail_template_appointment_cancelled
+msgid "Appointment cancelled, work order {{ object.name }}"
+msgstr "Afspraak geannuleerd, werkbon {{ object.name }}"
+
+#. module: pan_field_service
+#: model:mail.template,body_html:pan_field_service.mail_template_appointment_cancelled
+msgid "<p>Hello,</p><p>Your appointment on <strong t-out=\"ctx.get('pan_when', '')\"/> is cancelled.</p>"
+msgstr "<p>Hallo,</p><p>Je afspraak op <strong t-out=\"ctx.get('pan_when', '')\"/> gaat niet door.</p>"
+
+#. module: pan_field_service
+#: model:mail.template,name:pan_field_service.mail_template_appointment_changed
+msgid "Work order: appointment changed"
+msgstr "Werkbon: afspraak gewijzigd"
+
+#. module: pan_field_service
+#: model:mail.template,subject:pan_field_service.mail_template_appointment_changed
+msgid "New time for work order {{ object.name }}"
+msgstr "Nieuwe tijd voor werkbon {{ object.name }}"
+
+#. module: pan_field_service
+#: model:mail.template,body_html:pan_field_service.mail_template_appointment_changed
+msgid "<p>Hello,</p><p>Your appointment was moved. It is now on <strong t-out=\"ctx.get('pan_when', '')\"/>.</p><p t-if=\"ctx.get('pan_technician')\">Technician: <t t-out=\"ctx.get('pan_technician', '')\"/></p><p t-out=\"object.pan_address or ''\"/>"
+msgstr "<p>Hallo,</p><p>Je afspraak is verzet. Die is nu op <strong t-out=\"ctx.get('pan_when', '')\"/>.</p><p t-if=\"ctx.get('pan_technician')\">Monteur: <t t-out=\"ctx.get('pan_technician', '')\"/></p><p t-out=\"object.pan_address or ''\"/>"
+
+#. module: pan_field_service
+#: model:mail.template,name:pan_field_service.mail_template_appointment_confirmed
+msgid "Work order: appointment confirmed"
+msgstr "Werkbon: afspraak bevestigd"
+
+#. module: pan_field_service
+#: model:mail.template,subject:pan_field_service.mail_template_appointment_confirmed
+msgid "Your appointment for work order {{ object.name }}"
+msgstr "Je afspraak voor werkbon {{ object.name }}"
+
+#. module: pan_field_service
+#: model:mail.template,body_html:pan_field_service.mail_template_appointment_confirmed
+msgid "<p>Hello,</p><p>Your appointment is on <strong t-out=\"ctx.get('pan_when', '')\"/>.</p><p t-if=\"ctx.get('pan_technician')\">Technician: <t t-out=\"ctx.get('pan_technician', '')\"/></p><p t-out=\"object.pan_address or ''\"/>"
+msgstr "<p>Hallo,</p><p>Je afspraak is op <strong t-out=\"ctx.get('pan_when', '')\"/>.</p><p t-if=\"ctx.get('pan_technician')\">Monteur: <t t-out=\"ctx.get('pan_technician', '')\"/></p><p t-out=\"object.pan_address or ''\"/>"
+
+#. module: pan_field_service
+#: model:mail.template,name:pan_field_service.mail_template_ask_signature
+msgid "Work order: ask to sign"
+msgstr "Werkbon: laten tekenen"
+
+#. module: pan_field_service
+#: model:mail.template,subject:pan_field_service.mail_template_ask_signature
+msgid "Please sign work order {{ object.name }}"
+msgstr "Wil je werkbon {{ object.name }} tekenen?"
+
+#. module: pan_field_service
+#: model:mail.template,body_html:pan_field_service.mail_template_ask_signature
+msgid "<p>Hello,</p><p>The work of order <t t-out=\"object.name\"/> is done. You can read the report and sign it online.</p>"
+msgstr "<p>Hallo,</p><p>Het werk van werkbon <t t-out=\"object.name\"/> is klaar. Je kunt het rapport online lezen en tekenen.</p>"
+
+#. module: pan_field_service
+#: model:mail.template,name:pan_field_service.mail_template_on_my_way
+msgid "Work order: technician on the way"
+msgstr "Werkbon: monteur onderweg"
+
+#. module: pan_field_service
+#: model:mail.template,subject:pan_field_service.mail_template_on_my_way
+msgid "{{ ctx.get('pan_technician', '') }} is on the way"
+msgstr "{{ ctx.get('pan_technician', '') }} is onderweg"
+
+#. module: pan_field_service
+#: model:mail.template,body_html:pan_field_service.mail_template_on_my_way
+msgid "<p>Hello,</p><p><t t-out=\"ctx.get('pan_technician', '')\"/> is on the way for work order <t t-out=\"object.name\"/> and expects to be there at <t t-out=\"ctx.get('pan_time', '')\"/>.</p>"
+msgstr "<p>Hallo,</p><p><t t-out=\"ctx.get('pan_technician', '')\"/> is onderweg voor werkbon <t t-out=\"object.name\"/> en verwacht er om <t t-out=\"ctx.get('pan_time', '')\"/> te zijn.</p>"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "All"
+msgstr "Alle"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Open"
+msgstr "Open"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Search in All"
+msgstr "Zoeken in alles"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Search in Number"
+msgstr "Zoeken in nummer"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Search in Subject"
+msgstr "Zoeken in onderwerp"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Search in Location"
+msgstr "Zoeken in locatie"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Fill in your name."
+msgstr "Vul je naam in."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "Put your signature first."
+msgstr "Zet eerst je handtekening."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/controllers/portal.py:0
+msgid "This signature cannot be used. Try again."
+msgstr "Deze handtekening kan niet worden gebruikt. Probeer het opnieuw."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/wizard/pan_fsm_finish_customer.py:0
+msgid "Fill in the minutes, from 1 to 600."
+msgstr "Vul de minuten in, van 1 tot 600."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "The office sends the appointment."
+msgstr "Kantoor verstuurt de afspraak."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "There is no appointment to come."
+msgstr "Er is geen afspraak die nog komt."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "Sent to %s."
+msgstr "Verstuurd aan %s."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "Appointment.ics"
+msgstr "Afspraak.ics"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "%(company)s: %(technician)s is on the way and expects to be there at %(time)s."
+msgstr "%(company)s: %(technician)s is onderweg en verwacht er om %(time)s te zijn."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "The customer has no phone number or email address."
+msgstr "De klant heeft geen telefoonnummer of e-mailadres."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "The customer has no email address."
+msgstr "De klant heeft geen e-mailadres."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "The email template for this was deleted. Nothing was sent."
+msgstr "Het e-mailsjabloon hiervoor is verwijderd. Er is niets verstuurd."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_message.py:0
+msgid "View and sign"
+msgstr "Bekijken en tekenen"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_portal.py:0
+msgid "What the customer was sent is not filled in by hand."
+msgstr "Wat de klant is gestuurd, vul je niet met de hand in."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_portal.py:0
+msgid "%s is signed already."
+msgstr "%s is al getekend."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_portal.py:0
+msgid "Finish %s first."
+msgstr "Rond %s eerst af."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_portal.py:0
+msgid "%s was asked to sign."
+msgstr "%s is gevraagd om te tekenen."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_portal.py:0
+msgid "Asked to sign online"
+msgstr "Gevraagd om online te tekenen"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_portal.py:0
+msgid "%s signed online."
+msgstr "%s heeft online getekend."

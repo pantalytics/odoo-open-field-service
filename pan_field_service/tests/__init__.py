@@ -24,3 +24,5 @@ from . import test_tax
 from . import test_menu_icon
 from . import test_menus
 from . import test_bookkeeper
+from . import test_portal
+from . import test_customer_hears

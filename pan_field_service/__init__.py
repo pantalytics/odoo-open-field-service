@@ -1,3 +1,4 @@
+from . import controllers
 from . import models
 from . import wizard
 from .hooks import pre_init_hook, speak_own_language
