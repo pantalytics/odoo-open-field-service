@@ -204,4 +204,43 @@ L.run([
         const button = await tess.locator("button[name=pan_action_add_products]:visible").count();
         ok(/signed/.test(said) && !button && (await count(id)) === 0, said.replace(/\n/g, " "));
     }],
+    ["474", "New Quotation on the work order, twice, and back to the order", async (ok) => {
+        if (!(await admin.rpc("ir.model", "search_count", [[["model", "=", "sale.order"]]]))) return ok(true, "no Sales");
+        const id = await s.order();
+        const { name } = await s.read(id, ["name"]);
+        await admin.open(`fsm.order/${id}`);
+        await admin.locator("button[name=pan_action_new_quotation]:visible").dblclick();
+        await admin.waitForSelector("div[name=partner_shipping_id], div[name=order_line]");
+        await shot(admin, "474-quotation");
+        const made = await admin.rpc("sale.order", "search_read", [[["origin", "=", name]], ["partner_id"]]);
+        await admin.locator(".o_cp_action_menus button").first().click();
+        await admin.locator(".o-dropdown-item", { hasText: "Work Order" }).last().click();
+        await admin.waitForSelector("button[name=pan_action_view_quotations]");
+        await shot(admin, "474-order");
+        const count = await admin.locator("button[name=pan_action_view_quotations]").innerText();
+        ok(made.length === 1 && made[0].partner_id[0] === s.customer && /1/.test(count) && !admin.errors.length, JSON.stringify([made, count, admin.errors]));
+    }],
+    ["475", "Sold, done, billed: the work on the sales order, the rest on the work order", async (ok) => {
+        const fields = await admin.rpc("product.template", "fields_get", [["field_service_tracking"]]);
+        if (!fields.field_service_tracking) return ok(true, "no fieldservice_sale");
+        const tax = await admin.rpc("account.tax", "search", [[["type_tax_use", "=", "sale"]]], { limit: 1 });
+        const [visit] = await admin.rpc("product.product", "create", [[{ name: `Yearly visit ${L.RUN}`, type: "service", list_price: 250, field_service_tracking: "line", taxes_id: [[6, 0, tax]] }]]);
+        await admin.rpc("product.product", "write", [[products.pump.id], { taxes_id: [[6, 0, tax]] }]);
+        const [sale] = await admin.rpc("sale.order", "create", [[{ partner_id: s.customer, order_line: [[0, 0, { product_id: visit }]] }]]);
+        await admin.open(`sales/${sale}`);
+        await admin.locator("button[name=action_confirm]:visible").first().click();
+        await admin.locator("button[name=action_view_fsm_order]").click();
+        await admin.waitForSelector("div[name=pan_title]");
+        await shot(admin, "475-work-order");
+        const [order] = await admin.rpc("fsm.order", "search_read", [[["sale_line_id.order_id", "=", sale]], ["pan_title", "location_id"]]);
+        await admin.rpc("fsm.order", "write", [[order.id], { person_id: s.tess, pan_duration: 2 }]);
+        await admin.rpc("pan.fsm.material", "create", [[{ order_id: order.id, product_id: products.pump.id }]]);
+        await admin.rpc("fsm.order", "action_complete", [[order.id]]);
+        await admin.open(`fsm.order/${order.id}`);
+        await admin.locator("button[name=pan_action_create_invoice]:visible").click();
+        await admin.waitForSelector("div[name=invoice_line_ids]");
+        await shot(admin, "475-invoice");
+        const rest = await admin.locator("div[name=invoice_line_ids]").innerText();
+        ok(order.pan_title === `Yearly visit ${L.RUN}` && order.location_id[0] === s.location && rest.includes("Pump") && !rest.includes("Yearly") && !admin.errors.length, JSON.stringify([order, rest.replace(/\n/g, " "), admin.errors]));
+    }],
 ]);

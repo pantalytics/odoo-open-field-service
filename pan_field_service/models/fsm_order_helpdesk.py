@@ -28,25 +28,45 @@ class FSMOrder(models.Model):
     def _register_hook(self):
         super()._register_hook()
         # Helpdesk installed after this module: add the ticket action then.
-        if getattr(self.env.cr, "readonly", False):
-            return
-        installed = self.env["ir.module.module"].search_count(
-            [("name", "=", "pan_field_service"), ("state", "=", "installed")]
-        )
-        if installed:
+        if self._pan_may_add_actions():
             self._pan_sync_helpdesk_action()
 
     @api.model
-    def _pan_sync_helpdesk_action(self):
-        if self.env.get("helpdesk.ticket") is None:
+    def _pan_may_add_actions(self):
+        if getattr(self.env.cr, "readonly", False):
             return False
-        ticket_model = self.env["ir.model"]._get("helpdesk.ticket")
-        # Made once per installation of the helpdesk: deleted stays deleted.
+        return bool(
+            self.env["ir.module.module"].search_count(
+                [("name", "=", "pan_field_service"), ("state", "=", "installed")]
+            )
+        )
+
+    @api.model
+    def _pan_sync_helpdesk_action(self):
+        dispatcher = self.env.ref("fieldservice.group_fsm_dispatcher")
+        return self._pan_sync_action(
+            "helpdesk.ticket",
+            HELPDESK_ACTION,
+            {
+                "name": "Create work order",
+                "binding_view_types": "form,list",
+                "code": "action = env['fsm.order'].pan_create_from_tickets(records)",
+                "group_ids": [(4, dispatcher.id)],
+            },
+        )
+
+    @api.model
+    def _pan_sync_action(self, model, xmlid, values):
+        """An action of ours in the Actions menu of an app that may not be there."""
+        if self.env.get(model) is None:
+            return False
+        model = self.env["ir.model"]._get(model)
+        # Made once per installation of that app: deleted stays deleted.
         params = self.env["ir.config_parameter"].sudo()
-        made = params.get_param(HELPDESK_ACTION) == str(ticket_model.id)
-        action = self.env.ref(HELPDESK_ACTION, raise_if_not_found=False)
+        made = params.get_param(xmlid) == str(model.id)
+        action = self.env.ref(xmlid, raise_if_not_found=False)
         if not made:
-            params.set_param(HELPDESK_ACTION, ticket_model.id)
+            params.set_param(xmlid, model.id)
         if action or made:
             return action
         action = (
@@ -54,20 +74,15 @@ class FSMOrder(models.Model):
             .sudo()
             .create(
                 {
-                    "name": "Create work order",
-                    "model_id": ticket_model.id,
-                    "binding_model_id": ticket_model.id,
-                    "binding_view_types": "form,list",
+                    "model_id": model.id,
+                    "binding_model_id": model.id,
                     "state": "code",
-                    "code": "action = env['fsm.order'].pan_create_from_tickets(records)",
-                    "group_ids": [
-                        (4, self.env.ref("fieldservice.group_fsm_dispatcher").id)
-                    ],
+                    **values,
                 }
             )
         )
         self.env["ir.model.data"].sudo()._update_xmlids(
-            [{"xml_id": HELPDESK_ACTION, "record": action, "noupdate": True}]
+            [{"xml_id": xmlid, "record": action, "noupdate": True}]
         )
         speak_own_language(self.env)
         return action

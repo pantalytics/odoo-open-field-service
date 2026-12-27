@@ -99,6 +99,12 @@ Added here:
   and a discount. Technicians see no prices. Materials from another system
   come in with `with_context(pan_material_import=IMPORT)` as superuser
   (`models/importing.py`): no delivery and no note of today.
+- **Quotation for extra work.** With Sales, New Quotation on a work order makes
+  one for the same customer and address; the order counts them, and Work Order in
+  the Actions menu of the quotation goes back. The other way round OCA
+  `fieldservice_sale` makes a work order of a product that is sold; it gets the
+  product as its subject. OCA needs a Service Location on that quotation and a
+  seller with Field Service / User.
 - **Sign.** The customer signs for the time as well, so Sign first stops every
   clock on the order and shows the time worked. A clock that was forgotten asks
   when the work stopped before anybody signs. After the signature no clock

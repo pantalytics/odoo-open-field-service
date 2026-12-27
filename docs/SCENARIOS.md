@@ -60,7 +60,10 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 183 | agent | Merges a ticket that has a work order into another (Helpdesk Pro) | The ticket that goes on has the order | unit test_a_merged_ticket, with `pan_helpdesk` next to it |
 | 184 | helpdesk agent, AI | Without a right in Field Service, reads a ticket with all its fields | The ticket, without its orders; no access error | unit test_who_has_no_field_service |
 | 29 | planner | The order belongs to a project | Hours go on that project | unit test_time_goes_to_the_project_of_the_order |
-| 30 | seller | Sells a product that makes a work order | OCA `fieldservice_sale` makes it. The sales order bills the work, Create invoice here only the materials | unit test_sold_at_a_fixed_price; ✗ confirming the sale is OCA's, not run |
+| 30 | seller | Sells a product that makes a work order | OCA `fieldservice_sale` makes it. The sales order bills the work, Create invoice here only the materials. The work order has the customer, the address and the product as its subject | unit test_sold_done_and_billed_once, test_the_sales_order_bills_first, test_one_order_for_the_whole_sale, test_sold_at_a_fixed_price; browser 475 |
+| 473 | seller | Sells that to a customer without a service location, or has no Field Service rights | OCA stops: "FSM Location must be set", or no access to the template. A seller needs Field Service / User, and picks the Service Location on the quotation | ✗ OCA's, tried by hand in the shell |
+| 474 | planner | New Quotation on a work order, twice quickly | One quotation for that customer and address; Quotations on the order opens it, Work Order in its Actions menu goes back. It does not bill this work | browser 474, unit test_a_quotation_for_extra_work, test_pressed_twice, test_it_does_not_bill_this_work |
+| 475 | technician | The same without rights in Sales, or without Sales | No button | unit test_who, test_without_sales |
 
 ## The technician's day (phone, 390 px)
 

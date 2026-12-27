@@ -1450,3 +1450,43 @@ msgstr "Serienummer %s staat al op deze werkbon."
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_materials
 msgid "Total"
 msgstr "Totaal"
+
+#. module: pan_field_service
+#: model:ir.actions.server,name:pan_field_service.action_sale_order_open_work_order
+msgid "Work Order"
+msgstr "Werkbon"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_can_quote
+msgid "Can Quote"
+msgstr "Kan offerte maken"
+
+#. module: pan_field_service
+#. odoo-python
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_quotation_count
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_sale
+#: code:addons/pan_field_service/models/fsm_order_sale.py:0
+msgid "Quotations"
+msgstr "Offertes"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_sale
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_sale
+msgid "New Quotation"
+msgstr "Nieuwe offerte"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_sale
+msgid "<span>Quotations</span>"
+msgstr "<span>Offertes</span>"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_sale.py:0
+msgid "There is no work order of yours with this."
+msgstr "Hier hoort geen werkbon van jou bij."
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_quotation_ids
+msgid "Linked Quotations"
+msgstr "Gekoppelde offertes"

@@ -27,3 +27,4 @@ from . import test_bookkeeper
 from . import test_catalog
 from . import test_price
 from . import test_lots
+from . import test_quotation

@@ -14,6 +14,7 @@ from . import fsm_order_finish
 from . import fsm_order_material
 from . import fsm_order_plan
 from . import fsm_order_helpdesk
+from . import fsm_order_sale
 from . import fsm_order_signed
 from . import fsm_order_customer
 from . import fsm_order_resend  # after fsm_order_signed
