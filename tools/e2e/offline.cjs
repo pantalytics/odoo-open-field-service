@@ -529,7 +529,7 @@ add("O402", "in Dutch, and on a wide screen", async (ok) => {
         await phone.order(id);
         await shot(phone.page, "off-dutch-order", { fullPage: true });
         await phone.question("Pressure").locator("input").fill("1.500");
-        ok(await phone.page.getByText("Is dit 1,5 of 1500?").count(), "which number");
+        ok(await until(() => phone.page.getByText("Is dit 1,5 of 1500?").count()), "which number");
         ok(!(await phone.page.getByText(/^(Start|Sign|Finish|Materials|Photos|Customer)$/).filter({ hasNotText: "Start" }).count()), "no English left");
         const wide = await phone.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
         ok(wide, "nothing sticks out");
@@ -546,7 +546,8 @@ add("O403", "a clock nobody stopped asks when they did", async (ok) => {
     await phone.tap(".o_pan_start");
     await phone.page.waitForSelector(".o_pan_stop");
     const start = Date.now();
-    await phone.page.clock.setFixedTime(start + 20 * 3600e3);
+    // Another day each run: nobody works the same hours twice.
+    await phone.page.clock.setFixedTime(start + (20 + Math.random() * 600) * 3600e3);
     await phone.tap(".o_pan_stop");
     await phone.page.waitForSelector("#ask");
     const local = (ms) => new Date(ms).toLocaleString("sv", { timeZone: "Europe/Amsterdam" }).slice(0, 16).replace(" ", "T");

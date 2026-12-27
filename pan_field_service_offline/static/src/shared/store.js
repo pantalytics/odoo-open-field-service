@@ -155,7 +155,7 @@ export function saveData(owner, data) {
 
 /** Put something in the queue. ``same`` finds an earlier one that this one replaces, as
  *  long as nobody tried to send it: the server may have that one. */
-export function addEntry(owner, order, { kind, data, file, quiet, label }, same) {
+export function addEntry(owner, order, { kind, data, file, quiet }, same) {
     return transaction("readwrite", async ({ orders, queue, files, meta }) => {
         const at = Date.now();
         const mine = (await queueOf(queue, owner)).filter((entry) => entry.order === order.id);
@@ -164,7 +164,7 @@ export function addEntry(owner, order, { kind, data, file, quiet, label }, same)
         if (earlier && !later) {
             const { was } = earlier.data; // before the first of them
             earlier.data = { ...earlier.data, ...data, was, values: merged(earlier.data, data) };
-            Object.assign(earlier, { at, label, quiet: quiet ? at + quiet : 0 });
+            Object.assign(earlier, { at, quiet: quiet ? at + quiet : 0 });
             if (file !== undefined) {
                 putFile(files, earlier, file);
             }
@@ -177,7 +177,6 @@ export function addEntry(owner, order, { kind, data, file, quiet, label }, same)
             owner,
             kind,
             data,
-            label,
             at,
             order: order.id,
             name: order.name,
