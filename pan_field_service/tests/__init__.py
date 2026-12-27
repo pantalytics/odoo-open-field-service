@@ -28,3 +28,4 @@ from . import test_catalog
 from . import test_price
 from . import test_lots
 from . import test_quotation
+from . import test_report

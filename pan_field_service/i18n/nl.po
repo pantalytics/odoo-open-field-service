@@ -1490,3 +1490,110 @@ msgstr "Hier hoort geen werkbon van jou bij."
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_quotation_ids
 msgid "Linked Quotations"
 msgstr "Gekoppelde offertes"
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_pan_fsm_report
+#: model:ir.model,name:pan_field_service.model_pan_fsm_report
+#: model:ir.ui.menu,name:pan_field_service.menu_pan_fsm_report
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_graph
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_list
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_pivot
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Work Orders Analysis"
+msgstr "Werkbonanalyse"
+
+#. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_pan_fsm_report
+msgid "No data yet!"
+msgstr "Nog geen gegevens!"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__date
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Planned Date"
+msgstr "Geplande datum"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__date_done
+msgid "End Date"
+msgstr "Einddatum"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_invoiced
+msgid "Hours Invoiced"
+msgstr "Gefactureerde uren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_over
+msgid "Worked More Than Planned"
+msgstr "Meer gewerkt dan gepland"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_planned
+msgid "Planned Hours"
+msgstr "Geplande uren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_to_invoice
+msgid "Hours to Invoice"
+msgstr "Te factureren uren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_worked
+msgid "Hours Worked"
+msgstr "Gewerkte uren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__is_closed
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Closed"
+msgstr "Afgesloten"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__material_invoiced
+msgid "Materials Invoiced"
+msgstr "Gefactureerd materiaal"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__material_to_invoice
+msgid "Materials to Invoice"
+msgstr "Te factureren materiaal"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__person_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Worker"
+msgstr "Monteur"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__punctuality
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Punctuality"
+msgstr "Stiptheid"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__stage_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Stage"
+msgstr "Fase"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__team_id
+msgid "Team"
+msgstr "Team"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__type_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Type"
+msgstr "Soort"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_report__punctuality__on_time
+msgid "On Time"
+msgstr "Op tijd"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Open"
+msgstr "Open"

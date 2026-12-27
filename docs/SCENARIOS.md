@@ -64,6 +64,9 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 473 | seller | Sells that to a customer without a service location, or has no Field Service rights | OCA stops: "FSM Location must be set", or no access to the template. A seller needs Field Service / User, and picks the Service Location on the quotation | ✗ OCA's, tried by hand in the shell |
 | 474 | planner | New Quotation on a work order, twice quickly | One quotation for that customer and address; Quotations on the order opens it, Work Order in its Actions menu goes back. It does not bill this work | browser 474, unit test_a_quotation_for_extra_work, test_pressed_twice, test_it_does_not_bill_this_work |
 | 475 | technician | The same without rights in Sales, or without Sales | No button | unit test_who, test_without_sales |
+| 476 | manager | Reporting, Work Orders Analysis: pivot, graph, list | Number, planned and worked hours, on time or late, hours and materials invoiced or to invoice, per worker, type, customer, stage, month. A row opens the work order. With 20,000 orders: seconds | browser 476 (LOAD=20000), unit test_report.py |
+| 477 | technician, planner, manager of another company | Looks for that report | Not there, and nothing to read over RPC | browser 477, unit test_who, test_another_company |
+| 478 | technician with Sales | New Quotation on the phone | The quotation opens; back on the work order there is one | browser 478 |
 
 ## The technician's day (phone, 390 px)
 

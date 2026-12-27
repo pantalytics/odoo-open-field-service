@@ -105,6 +105,10 @@ Added here:
   `fieldservice_sale` makes a work order of a product that is sold; it gets the
   product as its subject. OCA needs a Service Location on that quotation and a
   seller with Field Service / User.
+- **Analysis.** Reporting > Work Orders Analysis for the manager: number, planned
+  and worked hours, on time or late (started more than 15 minutes after the
+  planned time), hours and materials invoiced or still to invoice, by worker,
+  type, customer, stage and month.
 - **Sign.** The customer signs for the time as well, so Sign first stops every
   clock on the order and shows the time worked. A clock that was forgotten asks
   when the work stopped before anybody signs. After the signature no clock

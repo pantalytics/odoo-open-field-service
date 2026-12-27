@@ -243,4 +243,27 @@ L.run([
         const rest = await admin.locator("div[name=invoice_line_ids]").innerText();
         ok(order.pan_title === `Yearly visit ${L.RUN}` && order.location_id[0] === s.location && rest.includes("Pump") && !rest.includes("Yearly") && !admin.errors.length, JSON.stringify([order, rest.replace(/\n/g, " "), admin.errors]));
     }],
+    ["478", "A technician with Sales makes a quotation on the phone", async (ok) => {
+        const [group] = await admin.rpc("ir.model.data", "search_read", [[["module", "=", "sales_team"], ["name", "=", "group_sale_salesman"]], ["res_id"]]);
+        if (!group) return ok(true, "no Sales");
+        const [user] = await admin.rpc("res.users", "search", [[["login", "=", "tess"]]]);
+        await admin.rpc("res.users", "write", [[user], { group_ids: [[4, group.res_id]] }]);
+        try {
+            const id = await s.order();
+            await openPhone(id);
+            const button = tess.locator("button[name=pan_action_new_quotation]:visible");
+            await button.scrollIntoViewIfNeeded();
+            await shot(tess, "478-phone");
+            await button.tap();
+            await tess.waitForSelector("div[name=order_line]");
+            await shot(tess, "478-quotation");
+            await openPhone(id);
+            const open = tess.locator("button[name=pan_action_view_quotations]:visible");
+            await open.scrollIntoViewIfNeeded();
+            await shot(tess, "478-after");
+            ok(/1/.test(await open.innerText()) && !tess.errors.length, tess.errors.join());
+        } finally {
+            await admin.rpc("res.users", "write", [[user], { group_ids: [[3, group.res_id]] }]);
+        }
+    }],
 ]);

@@ -23,6 +23,7 @@ from . import pan_fsm_material
 from . import pan_fsm_material_price
 from . import fsm_order_lots
 from . import fsm_order_catalog
+from . import pan_fsm_report
 from . import res_partner
 from . import product_product
 from . import res_company

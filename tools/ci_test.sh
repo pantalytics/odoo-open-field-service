@@ -83,7 +83,7 @@ run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must repor
   # The module between Field Service and Helpdesk comes by itself, or stays away.
   local bridge=off; ! grep -q "Loading module pan_field_service_helpdesk" "$log" || bridge=on
   [[ "$bridge" == "$branch" ]] || { echo "pan_field_service_helpdesk is $bridge in $mode."; exit 1; }
-  for b in timesheets helpdesk sales stock tickets sold prices lots quotation; do
+  for b in timesheets helpdesk sales stock tickets sold prices lots quotation report; do
     grep -q "pan_field_service branch: $b $branch" "$log" || { echo "The $b tests did not run with $b $branch."; exit 1; }
   done
 }
