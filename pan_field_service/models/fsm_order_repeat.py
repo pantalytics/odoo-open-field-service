@@ -305,13 +305,13 @@ class FSMOrder(models.Model):
             raise AccessError(self.env._("Ask the office to repeat this visit."))
 
     def _pan_write_series(self, vals, asked):
+        self.check_access("write")
         series = self.pan_repeat_id
         if not series.active:
             res = super().write(vals) if vals else True
             if self and asked.get("pan_recurring"):
                 self._pan_start_series(asked)
             return res
-        self.check_access("write")
         if not asked.get("pan_recurring", True):
             series._pan_stop()
             return super().write(vals) if vals else True
