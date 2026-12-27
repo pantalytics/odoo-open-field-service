@@ -141,7 +141,7 @@ msgstr "Soort werkbon"
 
 #. module: pan_field_service_appointment
 #: model:ir.model.fields,field_description:pan_field_service_appointment.field_fsm_order__pan_booking_count
-msgid "Pan Booking Count"
+msgid "Number of appointments"
 msgstr "Aantal afspraken"
 
 #. module: pan_field_service_appointment

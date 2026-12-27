@@ -21,9 +21,17 @@ class FSMOrder(models.Model):
     _inherit = "fsm.order"
 
     pan_booking_ids = fields.One2many(
-        "pan.appointment.booking", "work_order_id", "Appointments", readonly=True
+        "pan.appointment.booking",
+        "work_order_id",
+        "Appointments",
+        readonly=True,
+        groups="base.group_user",
     )
-    pan_booking_count = fields.Integer(compute="_compute_pan_booking_count")
+    pan_booking_count = fields.Integer(
+        "Number of appointments",
+        compute="_compute_pan_booking_count",
+        groups="base.group_user",
+    )
 
     @api.depends_context("uid")
     @api.depends("pan_booking_ids")
