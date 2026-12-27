@@ -207,7 +207,7 @@ L.run([
     ["T12", "after the calendar in All Orders, and a bar tells about its order", async (ok) => {
         const id = await order("Details", 2, 16);
         await pia.open("action-fieldservice.action_fsm_operation_order");
-        const views = await pia.locator(".o_switch_view").evaluateAll((all) => all.map((one) => one.className.match(/o_(list|calendar|pan_gantt|kanban)\b/)?.[1]));
+        const views = await pia.locator(".o_switch_view").evaluateAll((all) => all.map((one) => one.className.match(/o_(list|calendar|pan_gantt|pan_map|kanban)\b/)?.[1]));
         await pia.click(".o_switch_view.o_pan_gantt");
         await pia.waitForSelector(".o_pan_gantt_grid");
         await scale(pia, "month");
@@ -221,7 +221,7 @@ L.run([
         await shot(pia, "month");
         await pia.click(".o_pan_gantt_open");
         await pia.waitForSelector(".modal div[name=pan_title] input");
-        ok(views.join() === "list,calendar,pan_gantt" && /Keizersgracht 1/.test(text) && /\+31 20 123 4567/.test(text) && /Tess Technician/.test(text), `${views} ${text.replace(/\n/g, " ")}`);
+        ok(views.join() === "list,calendar,pan_gantt,pan_map" && /Keizersgracht 1/.test(text) && /\+31 20 123 4567/.test(text) && /Tess Technician/.test(text), `${views} ${text.replace(/\n/g, " ")}`);
         await pia.keyboard.press("Escape");
     }],
     ["T13", "a technician looks at their own week and moves nothing", async (ok) => {
