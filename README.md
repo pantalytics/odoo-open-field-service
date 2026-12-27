@@ -64,6 +64,18 @@ Added here:
   plan. Who gets an order, or is taken off one while their clock runs, gets a
   message. The filters Late, Working now, To invoice and Done without time say
   what is left.
+- **Visits that come back.** Recurring on the work order: every so many days, weeks
+  (on which days), months or years, forever, until a date or a number of times. The work
+  orders are made ahead, three months unless Settings, Field Service says otherwise, by a
+  daily job. The days are counted from the first visit, at the same time on the clock in
+  summer and winter; the 31st is the last day of a shorter month. Each visit is made once,
+  whatever happened to it. They get what the order says (customer, workers, duration, type
+  and its worksheets, equipment, tags, project), not its times, photos, materials or
+  signature. A change is for this visit, or for this and the later ones; another rhythm is
+  always from this visit on. What was started, signed or closed never changes. Cancel Order
+  asks which, and Operations, Recurring visits lists every series, with Stop. A visit on a
+  holiday is made, and who set it up gets an activity to plan another day (filter On a
+  holiday). A worker gets one message for a series, not one for every visit.
 - **Start and Stop.** One order at a time, and a clock per person: two people
   on one order each have their own. Start sets the actual start and moves the order to In
   progress; Stop records the end and adds the time to Time worked, so a
@@ -214,6 +226,7 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order_resend.py`, `pan_fsm_resend.py`, `static/src/my_work/photos.js` | What a phone sends twice on a bad connection, and saving before the camera |
 | `pan_field_service/models/ir_attachment.py` | The files of a signed order |
 | `pan_field_service/models/fsm_order_plan.py` | Planning: dates, warnings, messages to workers |
+| `pan_field_service/models/fsm_order_repeat.py`, `fsm_order_repeat_holiday.py`, `pan_fsm_repeat.py`, `repeat_dates.py`, `wizard/pan_fsm_repeat_stop.py` | Visits that come back: on the order, on a holiday, the series and its daily job, the days, cancel or stop |
 | `pan_field_service/models/fsm_order_material.py`, `pan_fsm_material.py` | Materials and their delivery |
 | `pan_field_service/wizard/pan_fsm_finish.py` | When did you stop, and why nobody signed |
 | `pan_field_service/models/account_analytic_line.py` | A corrected timesheet line, and hours that are invoiced already |
@@ -257,7 +270,7 @@ added, so the timesheet line, stock, hours on a sales order and the helpdesk are
 both ways, one where the module comes in over a Field Service in use, a
 manager deletes everything the setup made, and an update follows: it does not
 stop, brings nothing back and mails nobody, and one with only the worksheets, for two
-people at the same moment and an uninstall with worksheets in use. Last run against OCA/field-service
+people or two daily jobs at the same moment and an uninstall with worksheets in use. Last run against OCA/field-service
 `a24a071f`.
 
 ## What changed in 19.0.1.8.5
@@ -283,8 +296,8 @@ What Odoo Enterprise's Field Service has and this does not:
   and OCA has `fieldservice_route` and `fieldservice_timeline`.
 - Serial numbers and barcodes on the phone, and a price of your own per order
   for materials: the invoice takes the sales price. A sales order line makes a
-  work order with OCA `fieldservice_sale`, a visit that comes back is OCA
-  `fieldservice_recurring`.
+  work order with OCA `fieldservice_sale`.
+- A next visit that is made only when the last one is done. Visits are made ahead.
 - Working without a connection. An order that is open stays on the screen and its
   worksheets are saved when the connection is back; opening another one needs it.
 - A text message to the customer when the technician is on the way.

@@ -267,6 +267,17 @@ class TestRepeatMessages(RepeatCase):
         visit.person_id = self.tech
         self.assertEqual(len(self.told(self.tech_user)), 2)
 
+    def test_in_the_language_of_the_worker(self):
+        self.env["res.lang"]._activate_lang("nl_NL")
+        self.env["ir.module.module"].search(
+            [("name", "=", "pan_field_service")]
+        )._update_translations(["nl_NL"])
+        self.tech_user.lang = "nl_NL"
+        self.series("week")
+        told = self.told(self.tech_user).body
+        self.assertIn("is voor jou", told)
+        self.assertIn("17-12-2026", told)
+
     def test_next_to_an_order_that_does_not_come_back(self):
         plain = {"location_id": self.location.id, "person_id": self.other.id}
         start = {"person_id": self.tech.id, "scheduled_date_start": "2026-12-10 08:00"}

@@ -15,3 +15,4 @@ known-first-party = ["odoo"]
 # Odoo's shell gives these their env.
 "tools/update_*.py" = ["F821"]
 "tools/worksheet_*.py" = ["F821"]
+"tools/repeat_*.py" = ["F821"]

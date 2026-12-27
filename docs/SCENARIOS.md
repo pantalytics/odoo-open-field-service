@@ -27,12 +27,36 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 16 | planner | Looks for a customer, a subject or a number in the search bar | Found by Enter | unit test_search_finds_the_subject_and_the_customer |
 | 17 | planner | Looks for late orders, or who is working now | The filters Late and Working now | unit test_the_filters_late_and_working_now |
 | 18 | planner | Opens an order of a worker who was archived | It opens | browser P11 |
-| 19 | planner | Plans a visit that comes back every month | Orders are made ahead | ✗ OCA `fieldservice_recurring`, not part of this app |
+| 19 | planner | Plans a visit that comes back every month | Orders are made ahead | browser R02, R07, unit test_the_job_goes_on_and_makes_each_once; more in 300 to 318 |
 | 20 | planner | Sees all technicians next to each other, or the day on a map | A Gantt chart, a route | ✗ not there; OCA `fieldservice_timeline`, `fieldservice_route` |
 | 21 | planner | Opens the calendar and the board with 2000 orders | Within 8 seconds | browser L01, L02, L03 |
 | 22 | planner | Two planners change one order at the same time | The last one wins, the log shows both | ✗ standard Odoo, not run |
 | 122 | planner | Gives an order to somebody else after a holiday was entered on its day | It can, with a warning; another date on a holiday is refused | unit test_planned_before_the_holiday_was_known |
 | 123 | manager | Deletes an order that has hours | Refused: cancel it | unit test_with_hours_it_is_not_deleted |
+
+## Visits that come back
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 300 | planner | Switches on Recurring on a new order | The next visits show before saving, and are there after it, Scheduled | browser R01, R02, unit test_on_the_form |
+| 301 | planner | Repeats a visit of the 31st every month, or of 29 February every year | The last day of a shorter month, and the 31st again after it | unit test_the_31st, test_another_time_keeps_the_31st |
+| 302 | planner | Has a series at nine through March and October | Nine o'clock before and after the clock changes | unit test_nine_o_clock_is_nine_o_clock, test_the_hour_that_is_skipped_or_there_twice |
+| 303 | planner | Moves, cancels or deletes one visit | The others stay, and the job does not make it again | browser R03, unit test_what_happened_to_a_visit_makes_no_second_one, test_this_visit_only |
+| 304 | planner | Changes this and the later visits | The later ones and those still to come; the earlier, started, signed and closed ones stay | browser R04, unit test_this_and_later |
+| 305 | planner | Moves this and the later visits to another day or time | All of them, a weekday goes along | unit test_another_time_and_another_weekday |
+| 306 | planner | Changes the rhythm or the end | The visits there are go to the new days, too many are cancelled, none twice | browser R05, unit test_another_rhythm, test_fewer_and_more_of_a_number |
+| 307 | planner | Cancels a visit of a series | This one, or this and the later ones; pressed twice does it once | browser R06, unit test_cancel_this_or_later |
+| 308 | planner | Stops a series from the list Recurring visits | The planned visits are kept or cancelled | browser R07, unit test_stop |
+| 309 | planner | Has a visit on a holiday | It is made, with an activity to plan another day until it is moved; the rest goes on | unit test_the_visit_is_made_and_the_planner_sees_it |
+| 310 | anybody | Two daily jobs at once, or one while a planner changes, stops or switches on | Each visit once, and nobody's change is lost | `tools/repeat_two_jobs.py` in two transactions |
+| 311 | manager | One series cannot be made | The others are; the series says why and is tried again the next day | unit test_one_that_goes_wrong_stops_no_other |
+| 312 | technician | Gets a series of thirteen visits | One message with the rhythm and the first days, in their language; none from the job | browser R02, unit test_one_message_for_a_series, test_in_the_language_of_the_worker |
+| 313 | technician | Changes a series over RPC, or presses Can't do on one visit | Refused; that visit goes back to the planner, the series goes on | unit test_a_technician_reads_and_changes_nothing, test_the_technician_can_not_do_one |
+| 314 | planner | In another company | Neither reads nor stops the series | unit test_companies |
+| 315 | manager | Updates a database in use from 19.0.1.8.5, deletes the job, updates again, uninstalls, installs | The job comes once, stays deleted, is gone, is there again; no order or message is made | by hand on 27 December 2026; `tools/update_after.py` for the deleted job |
+| 316 | manager | Brings in recurrences from another system with their orders | No message and no visit at that moment; the job goes on after the last order | unit test_it_goes_on_after_the_last_one, test_an_old_one_that_ended; ✗ not run with data of a real one |
+| 317 | manager | Has OCA `fieldservice_recurring` as well | Both keep working | by hand on 27 December 2026: both test suites in one database |
+| 318 | planner | Fills in a series on 390 px | Nothing sticks out | browser R08 |
 
 ## Where the work is
 
