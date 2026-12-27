@@ -3,8 +3,9 @@
 Field Service for Odoo 19 Community, the module `pan_field_service` ("Field
 Service Pro"), on top of OCA's `fieldservice` and `fieldservice_account`
 (`OCA/field-service`, branch 19.0). One of the gap apps (odoo-mcp-pro-admin
-`docs/plans/gap-apps.md`): depend on the OCA, never copy it. Future
-public repository: `pantalytics/odoo-open-field-service`.
+`docs/plans/gap-apps.md`): depend on the OCA, never copy it; never copy
+Odoo Enterprise (OEEL-1). Future public repository:
+`pantalytics/odoo-open-field-service`.
 
 ## Checks
 
@@ -32,6 +33,10 @@ did not run in the database that should have run it.
   the actual start and end, `invoice_lines` for the invoice link.
 - What a ticket and an order show of each other is `pan_field_service_helpdesk`,
   an `auto_install` module that depends on both.
+- Worksheets are `pan_field_service_worksheet`, not `auto_install`; its decisions are in
+  `docs/WORKSHEETS.md`. It uses hooks of `pan_field_service` (`_pan_signed_fields`,
+  `_pan_signed_models`, `_pan_resent_fields`, `_pan_check_filled_in`, and
+  `PAN_BEFORE_BUTTON` on the bus of the phone form) that do nothing alone.
 - Timesheets, the helpdesk and stock are seams, never dependencies: check the
   model or field (`env.get(...)`, `"project_id" in ..._fields`).
 - Time worked (`pan_duration`) and the timesheet lines of the clock

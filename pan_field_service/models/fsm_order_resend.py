@@ -22,7 +22,7 @@ class FSMOrder(models.Model):
 
     def _pan_without_resent(self, vals):
         vals = dict(vals)
-        for name in {"pan_material_ids", "pan_photo_ids"} & set(vals):
+        for name in self._pan_resent_fields() & set(vals):
             commands = [self._pan_not_twice(name, c) for c in vals.pop(name) or []]
             commands = [command for command in commands if command]
             if commands:
@@ -32,6 +32,11 @@ class FSMOrder(models.Model):
         if self._pan_is_signed() and vals.get("signature", True):
             vals = self._pan_changed(self, vals)
         return vals
+
+    @api.model
+    def _pan_resent_fields(self):
+        """The lines somebody adds on a phone."""
+        return {"pan_material_ids", "pan_photo_ids"}
 
     def _pan_not_twice(self, name, command):
         if command[0] != Command.CREATE or not command[2].get("pan_key"):

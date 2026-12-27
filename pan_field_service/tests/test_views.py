@@ -27,7 +27,7 @@ class TestViews(FieldServiceCase):
             <= buttons
         )
         signature = arch.xpath("//field[@name='signature']")[0]
-        self.assertEqual(signature.get("widget"), "signature")
+        self.assertEqual(signature.get("widget"), "pan_signature")
         self.assertTrue(
             arch.xpath("//field[@name='pan_customer_phone'][@widget='phone']")
         )

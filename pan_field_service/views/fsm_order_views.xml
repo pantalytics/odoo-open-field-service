@@ -6,10 +6,11 @@
         <field name="model">fsm.order</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <form string="Work order" class="o_pan_fsm_mobile" create="0" delete="0">
+            <form string="Work order" class="o_pan_fsm_mobile" js_class="pan_work_order" create="0" delete="0">
                 <field name="is_closed" invisible="1" />
                 <field name="pan_my_clock" invisible="1" />
                 <field name="pan_signed" invisible="1" />
+                <field name="pan_signer_saved" invisible="1" />
                 <field name="pan_on_order" invisible="1" />
                 <field name="company_id" invisible="1" />
                 <sheet>
@@ -104,7 +105,7 @@
                             </kanban>
                             <form string="Photo">
                                 <field name="pan_key" invisible="1" />
-                                <field name="image_1920" widget="image" required="1" options="{'preview_image': 'image_512'}" />
+                                <field name="image_1920" widget="pan_photo" required="1" options="{'preview_image': 'image_512'}" />
                                 <field name="name" placeholder="Caption" />
                             </form>
                         </field>
@@ -121,10 +122,12 @@
                             invisible="is_closed or pan_signed or not pan_timer_running"
                         />
                         <field name="pan_duration" widget="float_time" readonly="1" invisible="pan_timer_running" />
-                        <field name="signed_by" string="Name" invisible="pan_timer_running and not pan_signed" readonly="is_closed or (pan_signed and signed_by)" required="0" placeholder="The customer's name" />
+                        <field name="signed_by" string="Name" invisible="pan_timer_running and not pan_signed" readonly="is_closed or pan_signer_saved" on_change="0" required="0" placeholder="The customer's name" />
+                        <!-- No onchange: without a connection that takes the signature away. -->
                         <field
                             name="signature"
-                            widget="signature"
+                            widget="pan_signature"
+                            on_change="0"
                             options="{'full_name': 'signed_by'}"
                             invisible="pan_timer_running and not pan_signed"
                             readonly="is_closed or pan_signed"
@@ -357,7 +360,7 @@
                         </kanban>
                         <form string="Photo">
                             <field name="pan_key" invisible="1" />
-                            <field name="image_1920" widget="image" required="1" options="{'preview_image': 'image_512'}" />
+                            <field name="image_1920" widget="pan_photo" required="1" options="{'preview_image': 'image_512'}" />
                             <field name="name" placeholder="Caption" />
                         </form>
                     </field>

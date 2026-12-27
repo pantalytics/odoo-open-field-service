@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install pan_field_service in fresh databases and run its tests, together
-# with the tests of the OCA modules it builds on. Three databases:
+# with the tests of the OCA modules it builds on. Four databases:
 #   alone: pan_field_service and what it depends on, nothing else
 #   with:  the same plus hr_timesheet, sale_timesheet, sale_stock and OCA's
 #          helpdesk_mgmt, helpdesk_mgmt_fieldservice, fieldservice_project and
@@ -9,6 +9,9 @@
 #          installs itself here, and only here.
 #   update: comes into a database with Field Service in use, a manager deletes all the
 #          setup made, and an update neither stops nor brings any of it back.
+#   worksheets: pan_field_service_worksheet alone with its tests, then two people at the
+#          same moment in transactions of their own, then uninstalled with worksheets in use.
+#          Its tests run in with as well, next to timesheets and stock.
 #
 # Default: the official Odoo image, Docker only (CI and laptops).
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead,
@@ -17,7 +20,7 @@
 # OCA_FIELD_SERVICE / OCA_HELPDESK: checkouts to use instead of cloning.
 # OCA_REF: the branch to clone (default the series).
 # ODOO_IMAGE / PG_IMAGE override the images (e.g. a registry mirror).
-# MODES: which databases to run (default "alone with update").
+# MODES: which databases to run (default "alone with update worksheets").
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 series="$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('$here/pan_field_service/__manifest__.py').read())['version'].split('.')[:2]))")"
@@ -49,7 +52,7 @@ if [[ -z "${ODOO_SRC:-}" ]]; then
   for _ in $(seq 1 30); do docker exec "$net-db" pg_isready -U odoo >/dev/null 2>&1 && break; sleep 1; done
 fi
 
-run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must report
+run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must report, or none
   local mode="$1" modules="$2" tags="$3" branch="$4" log="$work/$1.log"
   local args=(-i "$modules" --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
   echo "=== $mode: $modules"
@@ -73,6 +76,9 @@ run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must repor
   [[ -n "$summary" ]] || { echo "No test summary: the tests did not run."; exit 1; }
   [[ "$summary" =~ \ 0\ failed,\ 0\ error ]] || exit 1
   [[ ! "$summary" =~ of\ 0\ tests ]] || { echo "Zero tests ran."; exit 1; }
+  echo "$mode: $summary" >> "$work/summaries"
+  [[ "$tags" != *worksheet* ]] || grep -q "pan_field_service_worksheet.tests" "$log" || { echo "The tests of the worksheets did not run."; exit 1; }
+  [[ "$branch" != none ]] || return 0
   grep -q "pan_field_service.tests" "$log" || { echo "pan_field_service's own tests did not run."; exit 1; }
   # The module between Field Service and Helpdesk comes by itself, or stays away.
   local bridge=off; ! grep -q "Loading module pan_field_service_helpdesk" "$log" || bridge=on
@@ -80,7 +86,6 @@ run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must repor
   for b in timesheets helpdesk sales stock tickets sold; do
     grep -q "pan_field_service branch: $b $branch" "$log" || { echo "The $b tests did not run with $b $branch."; exit 1; }
   done
-  echo "$mode: $summary" >> "$work/summaries"
 }
 
 step() {  # step <db> <odoo arguments...>: one Odoo run that has to end well, stdin for a shell
@@ -94,7 +99,7 @@ step() {  # step <db> <odoo arguments...>: one Odoo run that has to end well, st
       -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "${ODOO_IMAGE:-odoo:$series}" \
       odoo "$@" -d "$db" --no-http --log-level=warn \
       --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/fsm,/mnt/hd,/mnt/extra-addons
-  fi 2>&1 | tee -a "$work/update.log"
+  fi 2>&1 | tee -a "$work/${steps:-update}.log"
 }
 
 update() {  # Field Service in use, then this module, then everything of it deleted, then an update
@@ -114,11 +119,26 @@ update() {  # Field Service in use, then this module, then everything of it dele
   echo "update: ok" >> "$work/summaries"
 }
 
-for mode in ${MODES:-alone with update}; do
+worksheets() {  # its tests, two people at once, and uninstalled in use
+  local db="fsm_ci_worksheets_$$" steps=worksheet_steps
+  run worksheets pan_field_service_worksheet /pan_field_service_worksheet none
+  echo "=== worksheets: two people, uninstall"
+  step "$db" -i pan_field_service_worksheet --stop-after-init </dev/null
+  # In one shell: every container has its own files, and the second one needs those photos.
+  cat "$here/tools/worksheet_two_people.py" "$here/tools/worksheet_uninstall.py" | step "$db" shell
+  [[ -z "${ODOO_SRC:-}" ]] || PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
+  for s in "two people" uninstall; do
+    grep -q "^CI $s: ok" "$work/worksheet_steps.log" || { echo "worksheets: step $s failed"; exit 1; }
+  done
+  echo "worksheets: two people and uninstall ok" >> "$work/summaries"
+}
+
+for mode in ${MODES:-alone with update worksheets}; do
   case "$mode" in
     alone) run alone pan_field_service "/pan_field_service,/fieldservice" off ;;
-    with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet,sale_stock,helpdesk_mgmt_fieldservice,fieldservice_sale "/pan_field_service,/pan_field_service_helpdesk" on ;;
+    with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet,sale_stock,helpdesk_mgmt_fieldservice,fieldservice_sale,pan_field_service_worksheet "/pan_field_service,/pan_field_service_helpdesk,/pan_field_service_worksheet" on ;;
     update) update ;;
+    worksheets) worksheets ;;
     *) echo "Unknown mode $mode"; exit 1 ;;
   esac
 done

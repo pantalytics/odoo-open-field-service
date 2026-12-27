@@ -1,0 +1,55 @@
+.o_field_pan_worksheet_answers {
+    width: 100%;
+    overflow-wrap: anywhere;
+
+    .o_pan_answer {
+        max-width: 40rem;
+
+        // For a finger.
+        .btn-lg,
+        .form-control,
+        .form-select {
+            min-height: 2.75rem;
+        }
+        .form-control,
+        .form-select {
+            border: 1px solid $border-color;
+            padding: 0.5rem 0.75rem;
+        }
+        > .form-control {
+            border-radius: $border-radius-lg;
+        }
+        .is-invalid {
+            border-color: $danger;
+        }
+        &.o_pan_missing {
+            border-left: 3px solid $danger;
+            padding-left: 0.75rem;
+        }
+        .o_pan_missing_text {
+            color: $danger;
+        }
+        // Yes and No as wide as each other.
+        .flex-basis-0 {
+            flex-basis: 0;
+        }
+        .o_pan_photo {
+            max-width: 100%;
+            max-height: 240px;
+        }
+        .input-group-text {
+            max-width: 40%;
+            white-space: normal;
+            text-align: start;
+        }
+        .o_signature {
+            max-width: 100%;
+        }
+    }
+}
+
+.o_pan_worksheet_choice .o_radio_item {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    font-size: 1.1rem;
+}

@@ -155,6 +155,12 @@ Added here:
   report, the mail with it and the invoice line of the hours are in the language of the
   customer, or else that of the company. A technician gets a message in their own
   language. A stage or team you named yourself keeps its name when the Dutch comes in.
+- **Worksheets.** With `pan_field_service_worksheet` a company makes its own questions
+  per kind of work: yes or no, text, numbers with limits, dates, choices, photos and
+  signatures. An order gets the worksheets of its type. The technician fills them in on the
+  phone, required ones before the customer signs, and they are on the report in the
+  customer's language. What was signed stays, and what was typed without a connection waits
+  in the browser. See [docs/WORKSHEETS.md](docs/WORKSHEETS.md).
 - **Work orders from a ticket.** With a helpdesk next to it (OCA
   `helpdesk_mgmt`, which Helpdesk Pro builds on), the small module
   `pan_field_service_helpdesk` installs itself. A ticket has Create work order:
@@ -221,6 +227,7 @@ notes before you invoice.
 | `pan_field_service/models/fsm_stage.py` | The stages and the team, set up once at install |
 | `pan_field_service/models/fsm_order_helpdesk.py` | The helpdesk seam |
 | `pan_field_service_helpdesk/` | The buttons and links between a ticket and its work orders, installs itself |
+| `pan_field_service_worksheet/` | Worksheets, [docs/WORKSHEETS.md](docs/WORKSHEETS.md) |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
 | `pan_field_service/views/fsm_order_views.xml` | The phone kanban and form, the office form additions |
 | `pan_field_service/views/fsm_order_invoice_views.xml` | Work orders in Invoicing, for the bookkeeper |
@@ -242,29 +249,44 @@ browser run against a throwaway database:
 ODOO_URL=http://127.0.0.1:8069 ODOO_PSQL="psql -U odoo mydb -c" tools/e2e/run.sh
 ```
 
-Three databases: one with only this module and its dependencies (with
+Four databases: one with only this module and its dependencies (with
 OCA fieldservice's own tests), one with `hr_timesheet`,
 `sale_timesheet`, `sale_stock` and OCA `helpdesk_mgmt`,
 `helpdesk_mgmt_fieldservice`, `fieldservice_project` and `fieldservice_sale`
 added, so the timesheet line, stock, hours on a sales order and the helpdesk are tested
-both ways, and one where the module comes in over a Field Service in use, a
+both ways, one where the module comes in over a Field Service in use, a
 manager deletes everything the setup made, and an update follows: it does not
-stop, brings nothing back and mails nobody. Last run against OCA/field-service
+stop, brings nothing back and mails nobody, and one with only the worksheets, for two
+people at the same moment and an uninstall with worksheets in use. Last run against OCA/field-service
 `a24a071f`.
+
+## What changed in 19.0.1.8.5
+
+For who uses `pan_field_service` alone:
+
+- Repaired: a signature was thrown away when the connection went while the customer
+  signed, and a name typed after the signature was saved got lost.
+- The place to sign also opens without a connection, once the order was open with one.
+- Closing the page without a connection asks first when something is not saved, and Save
+  and the other buttons say each time that there is no connection.
+- Discard asks first, and then shows the order as it is now. When a colleague let the
+  customer sign meanwhile, the technician reads that.
+- Every photo becomes a JPEG or stays a PNG, so the report shows it. A broken picture or a
+  file that is none is refused.
+- On a phone Save and Discard are larger, and messages come at the bottom.
 
 ## Not there yet
 
 What Odoo Enterprise's Field Service has and this does not:
 
-- Worksheet templates: your own form per kind of work. Here a technician
-  writes what was done, with photos.
 - A Gantt chart of who is where, and a route on a map. There is a calendar,
   and OCA has `fieldservice_route` and `fieldservice_timeline`.
 - Serial numbers and barcodes on the phone, and a price of your own per order
   for materials: the invoice takes the sales price. A sales order line makes a
   work order with OCA `fieldservice_sale`, a visit that comes back is OCA
   `fieldservice_recurring`.
-- Working without a connection.
+- Working without a connection. An order that is open stays on the screen and its
+  worksheets are saved when the connection is back; opening another one needs it.
 - A text message to the customer when the technician is on the way.
 - A signature asked by mail when nobody is home.
 - Other languages than English and Dutch.
