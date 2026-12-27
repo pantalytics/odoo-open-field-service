@@ -202,6 +202,7 @@
     <record id="action_my_work_today_window" model="ir.actions.act_window">
         <field name="name">My work today</field>
         <field name="res_model">fsm.order</field>
+        <field name="domain">[('pan_my_work_today', '=', True)]</field>
         <field name="view_mode">kanban,form</field>
         <field
             name="view_ids"
@@ -217,6 +218,7 @@
     <record id="action_my_work_window" model="ir.actions.act_window">
         <field name="name">All my work</field>
         <field name="res_model">fsm.order</field>
+        <field name="domain">[('pan_my_work', '=', True)]</field>
         <field name="view_mode">kanban,form</field>
         <field
             name="view_ids"
@@ -229,6 +231,8 @@
         </field>
     </record>
 
+    <!-- Not on a menu nor a first screen: Odoo asks "Are you sure you want to run" for
+         a server action that a page starts with. Kept for who has a link to them. -->
     <record id="action_my_work" model="ir.actions.server">
         <field name="name">All my work</field>
         <field name="model_id" ref="fieldservice.model_fsm_order" />

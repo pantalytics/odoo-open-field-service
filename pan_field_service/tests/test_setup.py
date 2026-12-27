@@ -198,7 +198,7 @@ class TestWorkers(FieldServiceCase):
         self.assertEqual(worker.pan_user_id, self.newcomer)
         self.assertEqual(
             self.newcomer.action_id.id,
-            self.env.ref("pan_field_service.action_my_work_today").id,
+            self.env.ref("pan_field_service.action_my_work_today_window").id,
         )
         order = self.order(person=worker)
         self.assertTrue(order.with_user(self.newcomer).read(["name"]))
