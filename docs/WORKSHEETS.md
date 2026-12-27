@@ -82,6 +82,28 @@ The report as PDF:
   the signature is not kept and the rest is: the screen shows the news, and they sign again.
 - **Left out of the report**: a question without an answer, and a heading or worksheet with
   nothing under it. A customer does not have to read what does not apply.
+- **Only when.** A question can wait for an earlier question of its template: Yes or No, one or
+  more options of a Choice, and for the other types that something is filled in. A chain
+  works: when a question is hidden, what waits for it is hidden too. A heading can wait, but
+  nothing can wait for a heading. One question to wait for and no and/or: who needs that makes two questions.
+- **Hidden is not asked**: not on the screen, the report or the customer's page, not required,
+  not in 3/5, and a wrong number in it stops nobody. The server decides that again at Sign and
+  Finish, with the answers as they are then.
+- **An answer that gets hidden is kept**, and is back when the question is. A slip of the thumb
+  on No would otherwise throw away photos. The customer never sees it. When the office changes a Done order so
+  that an answer comes back or goes, the note says so, and on the report the one that came back says that it was changed after
+  signing.
+- **What it points at has to stay.** A question cannot go before the one it waits for, and that
+  one, its type or the chosen option cannot go: who saves reads which question to change first.
+  Clearing the condition by itself would show a question nobody meant to ask. The template
+  looks at the end of a save, so two questions can change places in one.
+- **Conditions are copied** to the order with the questions, so another condition later follows
+  Other questions, and what was signed stays as it was. They point at the `key` of a question or option
+  and not at an id: a question that is not saved yet has one, and a copy of the template keeps
+  them, so its conditions are about its own questions. An update gives the old ones a key.
+- **When in doubt it is asked**: a condition that finds nothing before it, or data of an older
+  version on a phone, shows the question.
+- **On paper** nothing can be hidden: Print empty says Only when Leak found?: Yes.
 - **Two people**: a save holds only the answers that changed, each with the version it
   started from. Nobody writes over what somebody else filled in without having read it: that
   one answer is not saved, the rest is, and the person sees who changed it, with their own
@@ -123,10 +145,12 @@ Known:
 - With 60 questions or more on one order typing gets slow on an old phone.
 - In the PDF a very long word in an answer goes a few pixels over the border.
 - A photo or signature that was not saved when the page closed has to be made again.
+- A new question comes after the last one with the default order number. In a template of more
+  than 10 questions that were dragged it can come halfway: drag it.
 - An answer to a question that was renamed or taken away while the order was open is not
   saved; the message names it, with the text.
 
-What it does not do: questions that depend on an answer, a photo with a drawing on it, a
+What it does not do: a question that depends on two others at once, a photo with a drawing on it, a
 worksheet without a work order, a page for the customer to fill in.
 
 ## From Odoo Enterprise
@@ -160,6 +184,27 @@ with a field per question.
 | `binary` with the signature widget | `signature` | `signature`, `signature_name`, `signature_on` |
 | `binary`, another file | none | an attachment on the order |
 
+### Questions that are not always shown
+
+There Studio keeps that in the form view of the `x_` model: `ir.ui.view.arch_db`, the attribute
+`invisible` of the field. It says when the field is hidden, `condition_values` when it is shown.
+Write `key` = the name of the field on every question and answer, and `key` = the `value` of
+`ir.model.fields.selection` on every option and choice. Then:
+
+| `invisible` | `condition_key` | `condition_values` |
+|---|---|---|
+| `not x_leak`, `x_leak == False` | `x_leak` | `["yes"]` |
+| `x_leak`, `x_leak == True` | `x_leak` | `["no"]` |
+| `x_sort != 'gas'` | `x_sort` | `["gas"]` |
+| `x_sort not in ['gas', 'water']` | `x_sort` | `["gas", "water"]` |
+| `x_sort == 'gas'` | `x_sort` | every other option; there it also shows while nothing is chosen, here it does not |
+| `not x_text`, `not x_date` | `x_text` | empty: is filled in |
+| anything else, such as `and`, `or`, or a field further down | empty | empty: always shown, and name it in the log |
+
+The same two on the answers of an order, also of a signed one. A field that is always `invisible`
+is no question. A `required` with the opposite
+condition of `invisible` is `required` here; another one is not, and goes in the log.
+
 This table was made from what is publicly known of those tables. Check it on the
 database at hand; it was not run against one.
 
@@ -187,9 +232,12 @@ have an id.
 |---|---|
 | `models/pan_fsm_worksheet_line.py` | What a question asks, of a template and on an order |
 | `models/pan_fsm_worksheet_answer.py` | The answers: which value fits which type, and saving one |
+| `models/pan_fsm_worksheet_condition.py` | Only when: the rule on the server, and what a template may have |
 | `models/fsm_order.py` | Worksheets of the type, required before signing, waiting for who signs |
 | `static/src/worksheet_answers.js`, `worksheet_answer.js` | The screen, one field on the order |
 | `static/src/worksheet_keeper.js`, `unsaved.js` | What is not saved yet, on the screen and in the browser |
+| `static/src/condition_field.js` | Only when, on the form of a template |
+| `static/src/conditions.js`, and `static/src/shared/answers.js` in `pan_field_service` | The rule on the screen; the page for work without a network uses the second one too |
 | `static/src/messages.js`, `reading.js` | What it says, and what a typed number means |
 | `report/work_order_report.xml` | On the customer's report |
 

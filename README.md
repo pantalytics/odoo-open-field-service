@@ -215,7 +215,8 @@ Added here:
   language. A stage or team you named yourself keeps its name when the Dutch comes in.
 - **Worksheets.** With `pan_field_service_worksheet`, which a new install brings along, a company makes its own questions
   per kind of work: yes or no, text, numbers with limits, dates, choices, photos and
-  signatures. An order gets the worksheets of its type. The technician fills them in on the
+  signatures. A question can wait for the answer to an earlier one: Leak found? Yes, then where,
+  and a photo. An order gets the worksheets of its type. The technician fills them in on the
   phone, required ones before the customer signs, and they are on the report in the
   customer's language. What was signed stays, and what was typed without a connection waits
   in the browser. See [docs/WORKSHEETS.md](docs/WORKSHEETS.md).
