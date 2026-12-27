@@ -208,7 +208,10 @@ class FSMOrder(models.Model):
             "notes": digest(str(order.resolution or "")),
             "time": digest([round(order.pan_duration, 4), started, clocks]),
             "materials": digest(
-                [(m.id, m.product_id.id, m.quantity) for m in order.pan_material_ids]
+                [
+                    (m.id, m.product_id.id, m.quantity, m.lot_name or "")
+                    for m in order.pan_material_ids
+                ]
             ),
             "photos": digest(order.pan_photo_ids.ids),
         }

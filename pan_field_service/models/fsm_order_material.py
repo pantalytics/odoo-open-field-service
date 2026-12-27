@@ -119,6 +119,9 @@ class FSMOrder(models.Model):
         moves = self._pan_stock_moves()
         out, back = {}, {}
         for product, count in wanted.items():
+            if product.tracking != "none":
+                self._pan_move_lots(product, count, moves, only_less)
+                continue
             unit = product.uom_id
             mine = moves.filtered(lambda m, p=product: m.product_id == p)
             change = count - sum(map(self._pan_count_out, mine))
@@ -134,15 +137,8 @@ class FSMOrder(models.Model):
             left = self._pan_lower(waiting.sorted("id", reverse=True), abs(change))
             if unit.compare(left, 0) > 0:
                 (out if more > 0 else back)[product] = left
-        # A lot number to fill in holds up its own delivery only.
-        for tracked in (False, True):
-            self._pan_deliver(
-                {p: n for p, n in out.items() if (p.tracking != "none") == tracked}
-            )
-            self._pan_take_back(
-                {p: n for p, n in back.items() if (p.tracking != "none") == tracked},
-                moves,
-            )
+        self._pan_deliver(out)
+        self._pan_take_back(back, moves)
 
     def _pan_lower(self, moves, count):
         """Take ``count`` off moves that are not done. What is left to move."""
@@ -169,10 +165,12 @@ class FSMOrder(models.Model):
             [("company_id", "=", company.id)], limit=1
         )
 
-    def _pan_deliver(self, products):
+    def _pan_deliver(self, products, warehouse=None, lots=None):
+        """``lots`` per product: which ones, how many and from which shelf."""
         company = self.company_id
-        warehouse = self._pan_warehouse(company) if products else None
-        if not warehouse:
+        if products and not warehouse:
+            warehouse = self._pan_warehouse(company)
+        if not products or not warehouse:
             return
         customer = self.location_id.partner_id
         source = warehouse.lot_stock_id
@@ -187,12 +185,15 @@ class FSMOrder(models.Model):
             }
             for product, count in products.items()
         ]
-        picking = self._pan_make_picking(warehouse.out_type_id, moves)
+        chosen = [(lots or {}).get(product) for product in products]
+        picking = self._pan_make_picking(warehouse.out_type_id, moves, chosen)
         self.pan_delivery_ids = [*(self.pan_delivery_ids or []), picking.id]
 
-    def _pan_take_back(self, products, moves):
-        """A return of the delivery it left with, to the place it came from."""
-        returns = defaultdict(list)
+    def _pan_take_back(self, products, moves, lots=None, sure=True):
+        """A return of the delivery it left with, to the place it came from.
+        ``lots``: how many of which can come back. Not ``sure`` which: the
+        return waits for somebody who knows."""
+        returns = defaultdict(lambda: defaultdict(list))
         for product, count in products.items():
             unit = product.uom_id
             sent = moves.filtered(
@@ -210,26 +211,38 @@ class FSMOrder(models.Model):
                 for line in move.move_line_ids:
                     held = line.product_uom_id._compute_quantity(line.quantity, unit)
                     take = min(count, free, held)
+                    if lots is not None:
+                        take = min(take, lots.get(line.lot_id, 0))
                     if unit.compare(take, 0) <= 0:
                         continue
-                    returns[move.picking_id].append(
-                        {
-                            "product_id": product.id,
-                            "product_uom_qty": take,
-                            "product_uom": unit.id,
-                            "location_id": move.location_dest_id.id,
-                            "location_dest_id": line.location_id.id,
-                            "origin_returned_move_id": move.id,
-                        }
+                    if lots is not None:
+                        lots[line.lot_id] -= take
+                    returns[move.picking_id][move, line.location_id].append(
+                        (sure and line.lot_id, take, move.location_dest_id)
                     )
                     count, free = count - take, free - take
-        for picking, lines in returns.items():
+        for picking, parts in returns.items():
             kind = picking.picking_type_id
+            made = [
+                {
+                    "product_id": move.product_id.id,
+                    "product_uom_qty": sum(take for _lot, take, _from in taken),
+                    "product_uom": move.product_id.uom_id.id,
+                    "location_id": move.location_dest_id.id,
+                    "location_dest_id": place.id,
+                    "origin_returned_move_id": move.id,
+                }
+                for (move, place), taken in parts.items()
+            ]
             self._pan_make_picking(
-                kind.return_picking_type_id or kind, lines, return_id=picking.id
+                kind.return_picking_type_id or kind,
+                made,
+                list(parts.values()),
+                return_id=picking.id,
             )
 
-    def _pan_make_picking(self, kind, moves, **vals):
+    def _pan_make_picking(self, kind, moves, chosen, **vals):
+        """``chosen``: for each move the lots it takes, if they are known."""
         company = self.company_id
         picking = (
             self.env["stock.picking"]
@@ -246,15 +259,23 @@ class FSMOrder(models.Model):
                 }
             )
         )
+        chosen = dict(zip(picking.move_ids.sorted("id"), chosen, strict=True))
         picking.action_confirm()
-        if any(m.product_id.tracking != "none" for m in picking.move_ids):
+        tracked = picking.move_ids.filtered(lambda m: m.product_id.tracking != "none")
+        if any(
+            not chosen.get(move) or not all(lot for lot, *_rest in chosen[move])
+            for move in tracked
+        ):
             # Which serial number it was, the office fills in.
             self._pan_note(
                 self.env._("%s waits for the lot or serial numbers.", picking.name)
             )
             return picking
         for move in picking.move_ids:
-            move.quantity = move.product_uom_qty
+            if move in tracked:
+                self._pan_take_lots(move, chosen[move])
+            else:
+                move.quantity = move.product_uom_qty
             # Not where a putaway rule would have it.
             move.move_line_ids.location_dest_id = move.location_dest_id
             move.picked = True

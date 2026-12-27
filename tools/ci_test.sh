@@ -94,7 +94,7 @@ run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must repor
   # "with" has the worksheets next to the page for work without a network.
   local sheets="$branch"
   grep -q "pan_field_service branch: offline_worksheet $sheets" "$log" || { echo "The offline tests did not run with the worksheets $sheets."; exit 1; }
-  for b in timesheets helpdesk sales stock tickets sold; do
+  for b in timesheets helpdesk sales stock tickets sold prices lots quotation report; do
     grep -q "pan_field_service branch: $b $branch" "$log" || { echo "The $b tests did not run with $b $branch."; exit 1; }
   done
 }

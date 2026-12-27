@@ -9,7 +9,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 |---|---|---|
 | Work orders by hand, with customer and address | there | |
 | From a helpdesk ticket | there | `pan_field_service_helpdesk` |
-| From a sales order | partly | OCA `fieldservice_sale`, not run from start to end |
+| From a sales order | there | OCA `fieldservice_sale`. The seller picks the location and needs Field Service / User |
 | From an online appointment, with its details | missing | To build, with Open Appointments |
 | Planning by worker on a timeline | there | `pan_field_service_timeline`, comes with the Gantt view of Open Planning |
 | Visits that come back | there | Made ahead. Not: the next one only when the last is done |
@@ -18,16 +18,16 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Position of the worker when the timer runs | not doing | It follows people; in most of Europe that needs a reason per company and the works council |
 | Worksheets of your own, required fields, on the report | there | `pan_field_service_worksheet`, without Studio |
 | Worksheet questions that show depending on an answer | missing | To build |
-| Products from a catalog | missing | Being built |
-| Default warehouse per worker (the van) | partly | Being built |
+| Products from a catalog | there | Lots and serial numbers by a scanner that types, not the camera |
+| Default warehouse per worker (the van) | there | |
 | Time and material invoicing | there | |
-| A quotation for extra work | missing | Being built |
+| A quotation for extra work | there | |
 | Report with signature, by mail | there | |
 | Prices on or off the report | there | The report has no prices |
 | Customer portal: orders, report, sign online | there | |
 | A text message to the customer | there | On my way by text or mail; the appointment itself by mail, off until a company turns it on |
 | Working without a network | there | `pan_field_service_offline`. Not tried on a real phone |
-| Analysis of work orders | missing | Being built |
+| Analysis of work orders | there | For the manager |
 | Planning of shifts next to it | there | Open Planning |
 
 ## Decisions
@@ -45,3 +45,6 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Signing online | Only for a finished order that was sent to be signed, and only on the report that was read. The link ends when the order is cancelled or the customer changes |
 | Without a network | A page of its own, as Odoo's web client cannot start without one. What was pressed goes through the normal buttons later, once, at the moment it was pressed |
 | The office changed the same thing meanwhile | Nothing is overwritten: the technician chooses. When it is something the customer signed for, the customer signs again |
+| Late, in the analysis | Started more than 15 minutes after the plan, or not started by then |
+| A material without its serial number | Can be used: the office fills it in at the delivery |
+| Prices on a material | The office sets them; a technician does not see them |

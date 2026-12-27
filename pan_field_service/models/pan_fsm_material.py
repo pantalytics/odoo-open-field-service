@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 from odoo.tools import float_compare
 
 from .fsm_order_signed import quantity_text
+from .importing import is_import
 
 
 class PanFsmMaterial(models.Model):
@@ -42,6 +43,8 @@ class PanFsmMaterial(models.Model):
     def create(self, vals_list):
         materials = super().create(vals_list)
         materials.order_id._pan_check_not_signed_off()
+        if is_import(self.env):
+            return materials  # it left the stock back then
         for material in materials:
             text = material._pan_text()
             material.order_id._pan_note_changes([(self.env._("Materials"), "", text)])
@@ -58,7 +61,7 @@ class PanFsmMaterial(models.Model):
                     or "order_id" in vals
                 ):
                     material._pan_check_not_invoiced()
-        moved = {"product_id", "order_id", "quantity"} & set(vals)
+        moved = {"product_id", "order_id", "quantity", "lot_name"} & set(vals)
         before = [(m, m.order_id, m.product_id, m._pan_text()) for m in self]
         res = super().write(vals)
         if not moved:
@@ -94,7 +97,8 @@ class PanFsmMaterial(models.Model):
         return res
 
     def _pan_text(self):
-        return f"{self.product_id.display_name} ({quantity_text(self.quantity)})"
+        text = f"{self.product_id.display_name} ({quantity_text(self.quantity)})"
+        return f"{text} {self.lot_name}" if self.lot_name else text
 
     def _pan_check_not_invoiced(self):
         for material in self:

@@ -7,6 +7,7 @@ from .hooks import pre_init_hook, speak_own_language
 def post_init_hook(env):
     env["fsm.stage"]._pan_setup()
     env["fsm.order"]._pan_sync_helpdesk_action()
+    env["fsm.order"]._pan_sync_sale_action()
     env["res.company"].with_context(active_test=False).search([])._pan_tax_labour()
     speak_own_language(env)
 

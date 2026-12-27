@@ -1863,6 +1863,189 @@ msgstr "Dagen"
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_until
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__repeat_until
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_has_lots
+msgid "Has Lots"
+msgstr "Met partijen of serienummers"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__discount
+msgid "Disc.%"
+msgstr "Korting %"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__lot_name
+msgid "Lot/Serial Number"
+msgstr "Partij-/serienummer"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__lot_type
+msgid "Lot Type"
+msgstr "Soort nummer"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_auto
+msgid "Automatic Price"
+msgstr "Automatische prijs"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_subtotal
+msgid "Amount"
+msgstr "Bedrag"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_unit
+msgid "Unit Price"
+msgstr "Prijs per stuk"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_materials
+msgid "<span class=\"o_stat_text\">Products</span>"
+msgstr "<span class=\"o_stat_text\">Producten</span>"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_materials
+msgid "<span class=\"ms-1\">Products</span>"
+msgstr "<span class=\"ms-1\">Producten</span>"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_materials
+msgid "Lot/Serial"
+msgstr "Partij/serie"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document_lots
+msgid "Lot/Serial Number:"
+msgstr "Partij-/serienummer:"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "No connection. Not saved."
+msgstr "Geen verbinding. Niet opgeslagen."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "Somebody changed this meanwhile. Look at the number again."
+msgstr "Iemand heeft dit intussen gewijzigd. Kijk nog eens naar het aantal."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "Back to work order"
+msgstr "Terug naar werkbon"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.xml:0
+msgid "No products found."
+msgstr "Geen producten gevonden."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.xml:0
+msgid "On Hand"
+msgstr "Voorradig"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_catalog.py:0
+msgid "The customer signed %s."
+msgstr "De klant heeft %s getekend."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_catalog.py:0
+msgid "This product can't be added here any more."
+msgstr "Dit product kun je hier niet meer toevoegen."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_lots.py:0
+msgid "%s is one serial number, so one piece. Add a line for the next."
+msgstr "%s is één serienummer, dus één stuk. Voeg voor het volgende een regel toe."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_lots.py:0
+msgid "Serial number %s is on this work order already."
+msgstr "Serienummer %s staat al op deze werkbon."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice_materials
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_materials
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_field_service
+#: model:ir.actions.server,name:pan_field_service.action_sale_order_open_work_order
+msgid "Work Order"
+msgstr "Werkbon"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_can_quote
+msgid "Can Quote"
+msgstr "Kan offerte maken"
+
+#. module: pan_field_service
+#. odoo-python
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_quotation_count
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_sale
+#: code:addons/pan_field_service/models/fsm_order_sale.py:0
+msgid "Quotations"
+msgstr "Offertes"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_sale
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_sale
+msgid "New Quotation"
+msgstr "Nieuwe offerte"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_sale
+msgid "<span>Quotations</span>"
+msgstr "<span>Offertes</span>"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_sale.py:0
+msgid "There is no work order of yours with this."
+msgstr "Hier hoort geen werkbon van jou bij."
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_quotation_ids
+msgid "Linked Quotations"
+msgstr "Gekoppelde offertes"
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_pan_fsm_report
+#: model:ir.model,name:pan_field_service.model_pan_fsm_report
+#: model:ir.ui.menu,name:pan_field_service.menu_pan_fsm_report
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_graph
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_list
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_pivot
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Work Orders Analysis"
+msgstr "Werkbonanalyse"
+
+#. module: pan_field_service
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_pan_fsm_report
+msgid "No data yet!"
+msgstr "Nog geen gegevens!"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__date
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Planned Date"
+msgstr "Geplande datum"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__date_done
 msgid "End Date"
 msgstr "Einddatum"
 
@@ -2225,6 +2408,49 @@ msgstr "Weken"
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__person_id
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_search
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_invoiced
+msgid "Hours Invoiced"
+msgstr "Gefactureerde uren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_over
+msgid "Worked More Than Planned"
+msgstr "Meer gewerkt dan gepland"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_planned
+msgid "Planned Hours"
+msgstr "Geplande uren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_to_invoice
+msgid "Hours to Invoice"
+msgstr "Te factureren uren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__hours_worked
+msgid "Hours Worked"
+msgstr "Gewerkte uren"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__is_closed
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Closed"
+msgstr "Afgesloten"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__material_invoiced
+msgid "Materials Invoiced"
+msgstr "Gefactureerd materiaal"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__material_to_invoice
+msgid "Materials to Invoice"
+msgstr "Te factureren materiaal"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__person_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Worker"
 msgstr "Monteur"
 
@@ -2250,3 +2476,34 @@ msgid ""
 msgstr ""
 "Er is geen urenregel gemaakt: de uren van %(name)s zijn goedgekeurd tot en "
 "met %(day)s."
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__punctuality
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Punctuality"
+msgstr "Stiptheid"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__stage_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Stage"
+msgstr "Fase"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__team_id
+msgid "Team"
+msgstr "Team"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__type_id
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Type"
+msgstr "Soort"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_report__punctuality__on_time
+msgid "On Time"
+msgstr "Op tijd"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
+msgid "Open"
+msgstr "Open"

@@ -30,3 +30,8 @@ from . import test_bookkeeper
 from . import test_portal
 from . import test_sign_online
 from . import test_customer_hears
+from . import test_catalog
+from . import test_price
+from . import test_lots
+from . import test_quotation
+from . import test_report
