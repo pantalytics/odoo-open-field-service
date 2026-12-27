@@ -152,7 +152,6 @@ class FSMOrder(models.Model):
         return self.is_closed and not self._pan_is_done()
 
     def _pan_portal_url(self, suffix=""):
-        """With the token when there is one."""
         self.ensure_one()
         return f"/my/work_orders/{self.id}{suffix}"
 
