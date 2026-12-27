@@ -15,6 +15,8 @@ customer's signature, and the report in the customer's mailbox.
 
 ![My work today on a desktop](docs/screenshots/desktop-my-work-today.png)
 
+![All technicians next to each other](docs/screenshots/desktop-timeline.png)
+
 ## What you get
 
 From OCA, as is:
@@ -64,6 +66,14 @@ Added here:
   plan. Who gets an order, or is taken off one while their clock runs, gets a
   message. The filters Late, Working now, To invoice and Done without time say
   what is left.
+- **All technicians next to each other**, with the Gantt view of
+  [odoo-open-planning](https://github.com/pantalytics/odoo-open-planning)
+  (`pan_web_gantt_resource`). `pan_field_service_timeline` then installs itself:
+  Planning under Operations, and a timeline after the calendar. A day, a week or a
+  month with a row per worker and one for what is Unassigned, working hours and days
+  off in grey, planned hours next to the hours there are. Drag an order to another
+  time or worker, pull its start or end, or click an empty spot for a new or an
+  unplanned one. What was started, signed or closed stays where it is.
 - **Start and Stop.** One order at a time, and a clock per person: two people
   on one order each have their own. Start sets the actual start and moves the order to In
   progress; Stop records the end and adds the time to Time worked, so a
@@ -228,6 +238,7 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order_helpdesk.py` | The helpdesk seam |
 | `pan_field_service_helpdesk/` | The buttons and links between a ticket and its work orders, installs itself |
 | `pan_field_service_worksheet/` | Worksheets, [docs/WORKSHEETS.md](docs/WORKSHEETS.md) |
+| `pan_field_service_timeline/` | The timeline of all technicians, installs itself next to `pan_web_gantt` |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
 | `pan_field_service/views/fsm_order_views.xml` | The phone kanban and form, the office form additions |
 | `pan_field_service/views/fsm_order_invoice_views.xml` | Work orders in Invoicing, for the bookkeeper |
@@ -249,15 +260,17 @@ browser run against a throwaway database:
 ODOO_URL=http://127.0.0.1:8069 ODOO_PSQL="psql -U odoo mydb -c" tools/e2e/run.sh
 ```
 
-Four databases: one with only this module and its dependencies (with
+Several databases: one with only this module and its dependencies (with
 OCA fieldservice's own tests), one with `hr_timesheet`,
 `sale_timesheet`, `sale_stock` and OCA `helpdesk_mgmt`,
 `helpdesk_mgmt_fieldservice`, `fieldservice_project` and `fieldservice_sale`
 added, so the timesheet line, stock, hours on a sales order and the helpdesk are tested
 both ways, one where the module comes in over a Field Service in use, a
 manager deletes everything the setup made, and an update follows: it does not
-stop, brings nothing back and mails nobody, and one with only the worksheets, for two
-people at the same moment and an uninstall with worksheets in use. Last run against OCA/field-service
+stop, brings nothing back and mails nobody, one with only the worksheets, for two
+people at the same moment and an uninstall with worksheets in use, and those of the timeline.
+The timeline needs a checkout of odoo-open-planning, `OPEN_PLANNING=/path`; without it, and
+without a branch 19.0 to clone, the script says that it was not run. Last run against OCA/field-service
 `a24a071f`.
 
 ## What changed in 19.0.1.8.5
@@ -279,8 +292,7 @@ For who uses `pan_field_service` alone:
 
 What Odoo Enterprise's Field Service has and this does not:
 
-- A Gantt chart of who is where, and a route on a map. There is a calendar,
-  and OCA has `fieldservice_route` and `fieldservice_timeline`.
+- A route on a map. OCA has `fieldservice_route`.
 - Serial numbers and barcodes on the phone, and a price of your own per order
   for materials: the invoice takes the sales price. A sales order line makes a
   work order with OCA `fieldservice_sale`, a visit that comes back is OCA

@@ -29,10 +29,14 @@ export class FsmTimelineModel extends PanGanttModel {
     }
 
     /** The form has the worker who leads, and not everybody as one field. */
-    newContext(...args) {
-        const { [`default_${WORKERS}`]: workers, ...context } = super.newContext(...args);
+    newContext(row, start, stop) {
+        const { [`default_${WORKERS}`]: workers, ...context } = super.newContext(row, start, stop);
         if (workers?.length) {
             context.default_person_id = workers[0][1];
+        }
+        if (start !== undefined) {
+            // The form works out the end from the start and this.
+            context.default_scheduled_duration = (stop - start) / 3600000;
         }
         return context;
     }

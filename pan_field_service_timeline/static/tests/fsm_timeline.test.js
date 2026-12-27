@@ -32,6 +32,7 @@ class Order extends models.Model {
     pan_worker_ids = fields.Many2many({ relation: "fsm.person" });
     scheduled_date_start = fields.Datetime();
     scheduled_date_end = fields.Datetime();
+    scheduled_duration = fields.Float();
     pan_timer_running = fields.Boolean();
     pan_timeline_fixed = fields.Boolean();
     pan_plan_warning = fields.Text();
@@ -40,7 +41,7 @@ class Order extends models.Model {
         { id: 2, name: "Pump", pan_worker_ids: [1, 2], pan_timer_running: true, pan_timeline_fixed: true, scheduled_date_start: "2026-12-24 08:00:00", scheduled_date_end: "2026-12-24 10:00:00" },
     ];
     _views = {
-        form: `<form><field name="name"/><field name="person_id"/><field name="scheduled_date_start"/></form>`,
+        form: `<form><field name="name"/><field name="person_id"/><field name="scheduled_date_start"/><field name="scheduled_duration"/></form>`,
     };
 }
 
@@ -97,12 +98,13 @@ test("an order with two workers is on both rows, and running shows", async () =>
     expect.verifySteps(getMockEnv().isSmall ? ["day", "week"] : ["week"]);
 });
 
-test("a new order in a row has its worker", async () => {
+test("a new order in a row has its worker and its length", async () => {
     await mount();
     await toWeek();
     await contains(cells(2)).click();
     await animationFrame();
     expect(".modal .o_field_widget[name=person_id] input").toHaveValue("Bob");
+    expect(".modal .o_field_widget[name=scheduled_duration] input").toHaveValue("8.00");
     await contains(".modal .o_form_button_cancel").click();
     expect.verifySteps(getMockEnv().isSmall ? ["day", "week", "week"] : ["week", "week"]);
 });

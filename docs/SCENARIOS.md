@@ -2,7 +2,7 @@
 
 What people do with Field Service, what should happen, and what checks it.
 `unit` is a test in `pan_field_service/tests/` or that of another module here (the name
-after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P planner, W and X worksheets, L load; one command:
+after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P planner, W and X worksheets, T timeline, L load; one command:
 `tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
 
 ## Planning (planner at a desk)
@@ -28,11 +28,39 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 17 | planner | Looks for late orders, or who is working now | The filters Late and Working now | unit test_the_filters_late_and_working_now |
 | 18 | planner | Opens an order of a worker who was archived | It opens | browser P11 |
 | 19 | planner | Plans a visit that comes back every month | Orders are made ahead | ✗ OCA `fieldservice_recurring`, not part of this app |
-| 20 | planner | Sees all technicians next to each other, or the day on a map | A Gantt chart, a route | ✗ not there; OCA `fieldservice_timeline`, `fieldservice_route` |
+| 20 | planner | Sees all technicians next to each other, or the day on a map | The timeline, 330 to 352; a route | browser T01; ✗ the map: not there, OCA `fieldservice_route` |
 | 21 | planner | Opens the calendar and the board with 2000 orders | Within 8 seconds | browser L01, L02, L03 |
 | 22 | planner | Two planners change one order at the same time | The last one wins, the log shows both | ✗ standard Odoo, not run |
 | 122 | planner | Gives an order to somebody else after a holiday was entered on its day | It can, with a warning; another date on a holiday is refused | unit test_planned_before_the_holiday_was_known |
 | 123 | manager | Deletes an order that has hours | Refused: cancel it | unit test_with_hours_it_is_not_deleted |
+
+## The timeline (`pan_field_service_timeline`, with the Gantt view of odoo-open-planning)
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 330 | planner | Opens Planning under Operations, or the timeline after the calendar in All Orders | This week, a row for every worker, also without work, and one for Unassigned | browser T01, T12, unit test_everybody_has_a_row |
+| 331 | planner | Drags an order to another time | Moved, as long as before; over the change of the clock too | browser T02, unit test_to_another_time, test_over_the_clock_change |
+| 332 | planner | Drags an order to another worker, or to Unassigned | The worker changes and hears it | browser T02, unit test_to_another_worker, test_to_nobody_and_back, test_the_worker_hears_it |
+| 333 | planner | Pulls the start or the end of an order | The other side stays | browser T03, unit test_one_side |
+| 334 | planner | Clicks or drags over an empty spot, and New | The form with the worker, the start and the length | browser T04 |
+| 335 | planner | Clicks an empty spot and picks an unplanned order | Planned there with its own length | browser T05, unit test_an_unplanned_order |
+| 336 | planner | Drops an order on a worker who has another one, or a day off | It is done, with a message; both orders are marked | browser T06, unit test_double_booked, test_under_a_long_one, test_a_day_off |
+| 337 | planner | Drops an order on a holiday | Refused with the name of the holiday, the order goes back | browser T07, unit test_a_holiday, test_a_holiday_of_who_had_it |
+| 338 | planner | Drags an order that was started, signed or closed | It stays, also over RPC | browser T08, unit test_started_signed_or_closed |
+| 339 | planner | Drags an order a colleague changed meanwhile | Refused, and the screen is up to date | browser T09, unit test_somebody_else_was_first |
+| 340 | planner | Looks who is working, late or off | Running is green with a play sign, late is red, days off are grey without the reason | browser T08, T10, unit test_late_and_running, test_a_day_off_says_no_reason |
+| 341 | planner | Compares planned hours with the hours of a worker | Per row, by the schedule of their login, their employee, the worker or the company; closing days and days off count | browser T10, unit test_by_the_calendar_of_the_company, test_by_the_calendar_of_the_worker, test_a_closing_day, test_an_employee_without_a_login, test_planned_hours |
+| 342 | planner | Has an order of several workers and days | On the row of each; dragged from one row only that worker changes | browser T11, unit test_several_workers_and_days, test_one_of_several_workers, test_onto_a_worker_who_is_on_it |
+| 343 | planner | Clicks an order | Customer, times, address, phone, workers and a button to the form | browser T12 |
+| 344 | planner | Searches for one worker | Only their row | unit test_a_search_for_a_worker, test_search_by_worker |
+| 345 | technician | Opens the timeline of All my work | Their own orders, no other's hours or days off; nothing moves, also over RPC | browser T13, unit test_a_technician_sees_their_own, test_only_the_office_drags |
+| 346 | planner | Has several companies | Workers and orders of the companies they have on; an order whose worker is of another company shows, and a drag keeps that worker | unit test_another_company, test_a_worker_of_a_company_out_of_reach, test_a_drag_keeps_who_is_out_of_reach |
+| 347 | planner | Opens Planning on a phone | The day; week and month can be chosen | browser T14, unit fsm_timeline.test.js |
+| 348 | planner | Opens a month with 60 workers and 2000 orders | Within 2 seconds on the server | by hand: 1.0 to 1.5 s; unit test_a_month_is_a_few_queries |
+| 349 | planner | Works in Dutch | Dutch | unit test_every_string_of_the_timeline_has_dutch, test_the_timeline_is_dutch |
+| 350 | manager | Installs Field Service without the Gantt view, and that one later | No timeline, then it comes by itself | `tools/ci_test.sh` timeline |
+| 351 | manager | Uninstalls the timeline, or the Gantt view | The screens of Field Service open, the orders stay as they were | `tools/ci_test.sh` timeline |
+| 352 | planner | Moves an order by touch on a phone | Not by accident: it is planned in the form | ✗ the drag by touch was not run |
 
 ## Where the work is
 

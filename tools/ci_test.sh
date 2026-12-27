@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install pan_field_service in fresh databases and run its tests, together
-# with the tests of the OCA modules it builds on. Four databases:
+# with the tests of the OCA modules it builds on. The databases:
 #   alone: pan_field_service and what it depends on, nothing else
 #   with:  the same plus hr_timesheet, sale_timesheet, sale_stock and OCA's
 #          helpdesk_mgmt, helpdesk_mgmt_fieldservice, fieldservice_project and
@@ -12,6 +12,9 @@
 #   worksheets: pan_field_service_worksheet alone with its tests, then two people at the
 #          same moment in transactions of their own, then uninstalled with worksheets in use.
 #          Its tests run in with as well, next to timesheets and stock.
+#   timeline: with the Gantt view of odoo-open-planning, where pan_field_service_timeline
+#          installs itself. Its tests with and without hr, those of pan_field_service next to it, then it
+#          is uninstalled in use, comes back, and goes along with pan_web_gantt.
 #
 # Default: the official Odoo image, Docker only (CI and laptops).
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead,
@@ -19,8 +22,10 @@
 #   odoo, odoo). For a cloud session without Docker.
 # OCA_FIELD_SERVICE / OCA_HELPDESK: checkouts to use instead of cloning.
 # OCA_REF: the branch to clone (default the series).
+# OPEN_PLANNING: a checkout of pantalytics/odoo-open-planning. Without it the branch of the series is
+#   cloned; while there is none the mode timeline is NOT RUN, which fails when MODES asks for it.
 # ODOO_IMAGE / PG_IMAGE override the images (e.g. a registry mirror).
-# MODES: which databases to run (default "alone with update worksheets").
+# MODES: which databases to run (default "alone with update worksheets timeline").
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 series="$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('$here/pan_field_service/__manifest__.py').read())['version'].split('.')[:2]))")"
@@ -45,6 +50,9 @@ hd="${OCA_HELPDESK:-}"
 echo "OCA/field-service at $(git -C "$fsm" rev-parse HEAD 2>/dev/null || echo unknown)"
 echo "OCA/helpdesk at $(git -C "$hd" rev-parse HEAD 2>/dev/null || echo unknown)"
 
+planning=""  # The Gantt view: only on the addons path of the mode timeline.
+notrun=""
+
 if [[ -z "${ODOO_SRC:-}" ]]; then
   docker network create "$net" >/dev/null
   docker run -d --name "$net-db" --network "$net" \
@@ -60,14 +68,14 @@ run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must repor
     local db="fsm_ci_${mode}_$$"
     "${ODOO_PYTHON:-python3}" "$ODOO_SRC/odoo-bin" -d "$db" \
       --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
-      --addons-path="$ODOO_SRC/addons,$fsm,$hd,$here" --http-port="${HTTP_PORT:-18570}" \
+      --addons-path="$ODOO_SRC/addons,$fsm,$hd,$here${planning:+,$planning}" --http-port="${HTTP_PORT:-18570}" \
       "${args[@]}" 2>&1 | tee "$log" || true
     PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
   else
-    docker run --rm --network "$net" -v "$here:/mnt/extra-addons:ro" -v "$fsm:/mnt/fsm:ro" -v "$hd:/mnt/hd:ro" \
+    docker run --rm --network "$net" -v "$here:/mnt/extra-addons:ro" -v "$fsm:/mnt/fsm:ro" -v "$hd:/mnt/hd:ro" ${planning:+-v "$planning:/mnt/planning:ro"} \
       -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "${ODOO_IMAGE:-odoo:$series}" \
       odoo -d "ci_$mode" \
-      --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/fsm,/mnt/hd,/mnt/extra-addons \
+      --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/fsm,/mnt/hd,/mnt/extra-addons${planning:+,/mnt/planning} \
       "${args[@]}" 2>&1 | tee "$log" || true
   fi
   local summary
@@ -93,12 +101,12 @@ step() {  # step <db> <odoo arguments...>: one Odoo run that has to end well, st
   if [[ -n "${ODOO_SRC:-}" ]]; then
     "${ODOO_PYTHON:-python3}" "$ODOO_SRC/odoo-bin" "$@" -d "$db" --no-http --log-level=warn \
       --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
-      --addons-path="$ODOO_SRC/addons,$fsm,$hd,$here"
+      --addons-path="$ODOO_SRC/addons,$fsm,$hd,$here${planning:+,$planning}"
   else
-    docker run --rm -i --network "$net" -v "$here:/mnt/extra-addons:ro" -v "$fsm:/mnt/fsm:ro" -v "$hd:/mnt/hd:ro" \
+    docker run --rm -i --network "$net" -v "$here:/mnt/extra-addons:ro" -v "$fsm:/mnt/fsm:ro" -v "$hd:/mnt/hd:ro" ${planning:+-v "$planning:/mnt/planning:ro"} \
       -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "${ODOO_IMAGE:-odoo:$series}" \
       odoo "$@" -d "$db" --no-http --log-level=warn \
-      --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/fsm,/mnt/hd,/mnt/extra-addons
+      --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/fsm,/mnt/hd,/mnt/extra-addons${planning:+,/mnt/planning}
   fi 2>&1 | tee -a "$work/${steps:-update}.log"
 }
 
@@ -133,14 +141,50 @@ worksheets() {  # its tests, two people at once, and uninstalled in use
   echo "worksheets: two people and uninstall ok" >> "$work/summaries"
 }
 
-for mode in ${MODES:-alone with update worksheets}; do
+timeline() {  # its tests with and without hr, and uninstalled in use
+  local db="fsm_ci_timeline_$$" steps=timeline_steps mode
+  planning="${OPEN_PLANNING:-}"
+  if [[ -z "$planning" ]]; then
+    local repo=https://github.com/pantalytics/odoo-open-planning
+    if ! GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --heads "$repo" "$series" >/dev/null 2>&1; then
+      notrun="timeline NOT RUN: $repo has no branch $series that can be read. Give a checkout with OPEN_PLANNING=/path."
+      echo "!!! $notrun"
+      [[ -z "${GITHUB_ACTIONS:-}" ]] || echo "::warning title=Not tested::$notrun"
+      [[ -z "${MODES:-}" ]] || exit 1
+      return 0
+    fi
+    planning="$work/open-planning"
+    GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --branch "$series" "$repo" "$planning"
+  fi
+  [[ -f "$planning/pan_web_gantt/__manifest__.py" ]] || { echo "No pan_web_gantt in $planning."; exit 1; }
+  planning="$(cd "$planning" && pwd)"
+  echo "odoo-open-planning at $(git -C "$planning" rev-parse HEAD 2>/dev/null || echo unknown)"
+  # Nobody names pan_field_service_timeline: it has to come by itself.
+  run timeline pan_field_service,pan_web_gantt_resource "/pan_field_service_timeline,/pan_field_service" none
+  run timeline_hr pan_field_service,pan_web_gantt_resource,hr_timesheet /pan_field_service_timeline none
+  for mode in timeline timeline_hr; do
+    grep -q "pan_field_service_timeline.tests" "$work/$mode.log" || { echo "The tests of the timeline did not run in $mode."; exit 1; }
+  done
+  echo "=== timeline: uninstall"
+  step "$db" -i pan_field_service,pan_web_gantt_resource --stop-after-init </dev/null
+  step "$db" shell < "$here/tools/timeline_uninstall.py"
+  [[ -z "${ODOO_SRC:-}" ]] || PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
+  grep -q "^CI timeline uninstall: ok" "$work/timeline_steps.log" || { echo "timeline: uninstall failed"; exit 1; }
+  ! grep -E " (ERROR|CRITICAL) " "$work/timeline_steps.log" || { echo "timeline: errors in the log"; exit 1; }
+  echo "timeline: uninstall ok" >> "$work/summaries"
+  planning=""
+}
+
+for mode in ${MODES:-alone with update worksheets timeline}; do
   case "$mode" in
     alone) run alone pan_field_service "/pan_field_service,/fieldservice" off ;;
     with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet,sale_stock,helpdesk_mgmt_fieldservice,fieldservice_sale,pan_field_service_worksheet "/pan_field_service,/pan_field_service_helpdesk,/pan_field_service_worksheet" on ;;
     update) update ;;
     worksheets) worksheets ;;
+    timeline) timeline ;;
     *) echo "Unknown mode $mode"; exit 1 ;;
   esac
 done
-echo "=== all green"
+if [[ -n "$notrun" ]]; then echo "=== what ran is green, not everything ran"; else echo "=== all green"; fi
 cat "$work/summaries"
+[[ -z "$notrun" ]] || echo "!!! $notrun"

@@ -15,7 +15,6 @@
                 default_scale="week"
                 day_start="8"
                 day_stop="17"
-                show_time="1"
                 capacity="pan_planned_hours"
                 color="stage_id"
                 label_fields="pan_customer_id,pan_title,city"
