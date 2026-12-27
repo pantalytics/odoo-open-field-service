@@ -28,6 +28,15 @@ async function login(user, { phone = false } = {}) {
         if (why) page.errors[at] += ` ${why}`;
     });
     page.on("response", (r) => r.status() >= 500 && page.errors.push(`${r.status()} ${r.url()}`));
+    // The page that is left may have been reading something: that is no error of the screen.
+    const goto = page.goto.bind(page);
+    page.goto = async (...args) => {
+        const before = page.errors.length;
+        const answer = await goto(...args);
+        const others = page.errors.splice(before).filter((text) => !/Caused by: ConnectionLostError/.test(text));
+        page.errors.push(...others);
+        return answer;
+    };
     await page.goto(U + "/web/login");
     await page.fill("#login", user);
     await page.fill("#password", user);
