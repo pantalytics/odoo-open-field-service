@@ -159,6 +159,17 @@ class TestCustomerHears(FieldServiceCase):
             self.assertEqual(lines["STATUS"] == "CANCELLED", number == 2)
         self.assertEqual(len(uids), 1)
 
+    def test_cancelled_a_moment_after_it_was_sent(self):
+        order = self.order(person=self.tech)
+        office = order.with_user(self.planner)
+        with self.at("2026-12-01 08:00:00"):
+            office.pan_action_send_appointment()
+            office.action_cancel()
+            office.pan_action_send_appointment()
+            office.pan_action_send_appointment()  # pressed twice
+        self.assertEqual(len(self.sent(order)), 2)
+        self.assertIn("is cancelled", self.sent(order)[-1].body)
+
     def test_a_technician_sends_no_appointment(self):
         order = self.order(person=self.tech)
         with self.at("2026-12-01 08:00:00"), self.assertRaises(AccessError):

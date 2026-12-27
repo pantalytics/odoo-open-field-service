@@ -60,6 +60,8 @@
 
     <template id="portal_work_order" name="My Work Order">
         <t t-call="portal.portal_layout">
+            <!-- Without website nothing says the language, and the pad of Odoo is English. -->
+            <t t-set="html_data" t-value="{'lang': (request.env.lang or 'en_US').replace('_', '-')}" />
             <t t-set="order" t-value="work_order" />
             <div class="o_pan_portal_work_order mx-auto" style="max-width: 900px;">
                 <div t-if="message == 'signed' and order.pan_signed" class="alert alert-success" role="status">Thank you. Your signature is saved.</div>
@@ -89,7 +91,7 @@
                             <td><span t-out="order.location_id.display_name" /><br /><span t-out="order.pan_address" /></td>
                         </tr>
                     </table>
-                    <div t-if="order.pan_title or not is_html_empty(order.description)" class="text-break">
+                    <div t-if="order.pan_title or not is_html_empty(order.description)" class="text-break mt-4">
                         <h4>The request</h4>
                         <strong t-if="order.pan_title" t-out="order.pan_title" />
                         <div t-if="order.description" t-out="order.description" />

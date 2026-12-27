@@ -117,7 +117,8 @@ class FSMOrder(models.Model):
         news = self.pan_appointment_news
         just = self.pan_told_on
         partner = self._pan_who_to_mail()
-        if just and just > fields.Datetime.now() - JUST_NOW and news != "changed":
+        told = not news or (news == "confirmed" and self.pan_told_start)
+        if told and just and just > fields.Datetime.now() - JUST_NOW:
             pass  # pressed twice
         elif not news:
             raise UserError(self.env._("There is no appointment to come."))

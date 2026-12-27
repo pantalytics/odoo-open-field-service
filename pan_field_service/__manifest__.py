@@ -32,7 +32,11 @@
         "views/portal_templates.xml",
     ],
     "assets": {
-        "web.assets_backend": ["pan_field_service/static/src/**/*"],
+        "web.assets_backend": [
+            "pan_field_service/static/src/**/*",
+            ("remove", "pan_field_service/static/src/portal/**/*"),
+        ],
+        "web.assets_frontend": ["pan_field_service/static/src/portal/**/*"],
     },
     "pre_init_hook": "pre_init_hook",
     "post_init_hook": "post_init_hook",

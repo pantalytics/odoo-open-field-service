@@ -33,7 +33,9 @@ class WorkOrderPortal(CustomerPortal):
         # A colleague sees here no more than in Odoo.
         if not orders.has_access("read"):
             return orders.sudo(), Domain.FALSE
-        return orders, mine
+        found = orders.sudo().search(mine)
+        allowed = orders.search(Domain("id", "in", found.ids))
+        return orders.sudo(), Domain("id", "in", allowed.ids)
 
     def _pan_work_order(self, order_id, access_token=None):
         """This order, as superuser, or nothing when it is not theirs."""
