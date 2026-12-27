@@ -23,6 +23,7 @@ export class Work {
     constructor() {
         this.timer = null;
         this.running = null;
+        this.next = null;
         this.registration = null;
         this.texts = "";
         this.onTexts = () => {};
@@ -112,9 +113,19 @@ export class Work {
         });
     }
 
-    /** Send what waits and read the work. Pressed twice it is still once. */
+    /** Send what waits and read the work. While one runs there is one more at most: the
+     *  first may have begun without a connection, or before the last change. */
     refresh() {
-        this.running ||= this.exchange().finally(() => (this.running = null));
+        if (this.running) {
+            this.next ||= this.running
+                .catch(() => {})
+                .then(() => {
+                    this.next = null;
+                    return this.refresh();
+                });
+            return this.next;
+        }
+        this.running = this.exchange().finally(() => (this.running = null));
         return this.running;
     }
 

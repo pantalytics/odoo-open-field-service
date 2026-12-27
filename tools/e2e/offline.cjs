@@ -27,11 +27,19 @@ class Phone {
         });
         await this.context.setOffline(offline);
         this.errors = [];
+        // OWL says what went wrong in the cause.
+        await this.context.addInitScript(() =>
+            addEventListener("unhandledrejection", ({ reason }) => {
+                while (reason?.cause) reason = reason.cause;
+                console.error("Uncaught", reason?.stack || reason);
+            })
+        );
         this.page = this.context.pages()[0] || (await this.context.newPage());
         this.watch(this.page);
         open.push(this);
     }
     watch(page) {
+        page.on("console", (m) => m.text().startsWith("Uncaught ") && this.errors.unshift(m.text()));
         page.on("pageerror", (e) => this.errors.push(String(e.stack || e)));
     }
     async login(login) {
@@ -44,7 +52,7 @@ class Phone {
     }
     // The work is on the phone, and the page too.
     async ready() {
-        await this.page.waitForSelector(".o_pan_state :text('Refreshed')");
+        await this.page.waitForSelector(".o_pan_refreshed");
         await this.page.evaluate(() => navigator.serviceWorker.ready);
         await until(() => this.page.evaluate(() => navigator.serviceWorker.controller !== null));
     }
@@ -117,6 +125,7 @@ const job = async (vals = {}) => {
     await w.admin.rpc("pan.fsm.worksheet", "create", [[{ order_id: id, template_id: w.template }]]);
     return id;
 };
+const stop = (id) => w.tess.rpc("fsm.order", "pan_action_stop", [[id]]);
 const picture = { name: "p.png", mimeType: "image/png", buffer: L.PNG };
 const scenarios = [];
 const add = (id, what, fn) =>
@@ -125,6 +134,7 @@ const add = (id, what, fn) =>
             await fn(ok);
             for (const phone of open) ok(!phone.errors.length, phone.errors.join(" | ").slice(0, 300) || "no errors");
         } catch (e) {
+            for (const phone of open) ok(!phone.errors.length, phone.errors.join(" | ").slice(0, 600) || "no errors");
             for (const [i, phone] of open.entries()) await shot(phone.page, `failed-${id}-phone-${i}`).catch(() => {});
             throw e;
         } finally {
@@ -132,8 +142,9 @@ const add = (id, what, fn) =>
         }
     }]);
 
-add("390", "a whole job without a network, from a cold start", async (ok) => {
+add("O390", "a whole job without a network, from a cold start", async (ok) => {
     await setup();
+    for (const { order_id } of await w.admin.rpc("pan.fsm.clock", "search_read", [[], ["order_id"]])) await stop(order_id[0]);
     await w.admin.rpc("product.product", "create", [[{ name: "Circulation pump", list_price: 5 }]]);
     const id = await job({ description: "<p>Water under the boiler</p>" });
     const phone = await Phone.of("tess");
@@ -207,7 +218,7 @@ add("390", "a whole job without a network, from a cold start", async (ok) => {
     ok(left === 0, "no photo is left on the phone");
 });
 
-add("391", "the answer gets lost half way: exactly once", async (ok) => {
+add("O391", "the answer gets lost half way: exactly once", async (ok) => {
     const id = await job();
     const phone = await Phone.of("tess");
     await phone.order(id);
@@ -238,11 +249,9 @@ add("391", "the answer gets lost half way: exactly once", async (ok) => {
     ok(lost === 3, `${lost} answers were lost`);
     const after = await read(id);
     ok(after.pan_photo_ids.length === 1 && !after.pan_clock_ids.length, "once each");
-    const log = await w.admin.rpc("mail.message", "search_count", [[["model", "=", "fsm.order"], ["res_id", "=", id]]]);
-    ok(log >= 0, `${log} messages`);
 });
 
-add("392", "taken from them meanwhile: they see it, copy it and discard it", async (ok) => {
+add("O392", "taken from them meanwhile: they see it, copy it and discard it", async (ok) => {
     const id = await job(), next = await job({ pan_title: "Next job" });
     const phone = await Phone.of("tess");
     await phone.order(id);
@@ -269,7 +278,7 @@ add("392", "taken from them meanwhile: they see it, copy it and discard it", asy
     ok(await phone.sent(), "gone when they say so");
 });
 
-add("393", "the office wrote on the same order: they choose", async (ok) => {
+add("O393", "the office wrote on the same order: they choose", async (ok) => {
     const id = await job();
     const phone = await Phone.of("tess");
     await phone.order(id);
@@ -286,7 +295,7 @@ add("393", "the office wrote on the same order: they choose", async (ok) => {
     ok(/Mine/.test((await read(id)).resolution), "mine");
 });
 
-add("394", "signed for something the office changed: sign again", async (ok) => {
+add("O394", "signed for something the office changed: sign again", async (ok) => {
     const id = await w.s.order({ description: "<p>One boiler</p>" });
     const phone = await Phone.of("tess");
     await phone.order(id);
@@ -312,9 +321,9 @@ add("394", "signed for something the office changed: sign again", async (ok) => 
     ok((await read(id)).is_closed, "done");
 });
 
-add("395", "two technicians on one phone", async (ok) => {
+add("O395", "two technicians on one phone", async (ok) => {
     const mine = await job({ pan_title: "Of Tess" });
-    const theirs = await job({ pan_title: "Of Otto", person_id: w.s.otto });
+    await job({ pan_title: "Of Otto", person_id: w.s.otto });
     const phone = await Phone.of("tess");
     await phone.order(mine);
     await phone.offline();
@@ -347,10 +356,9 @@ add("395", "two technicians on one phone", async (ok) => {
     await phone.login("tess");
     ok(await phone.sent(), "back again: sent");
     ok(/Written by Tess/.test((await read(mine)).resolution), "as Tess");
-    ok(theirs, "");
 });
 
-add("396", "the session expired: log in, and nothing is lost", async (ok) => {
+add("O396", "the session expired: log in, and nothing is lost", async (ok) => {
     const id = await job();
     const phone = await Phone.of("tess");
     await phone.order(id);
@@ -372,7 +380,7 @@ add("396", "the session expired: log in, and nothing is lost", async (ok) => {
     ok(/Before the session/.test((await read(id)).resolution), "on the order");
 });
 
-add("397", "two tabs send it once", async (ok) => {
+add("O397", "two tabs send it once", async (ok) => {
     const id = await job();
     const phone = await Phone.of("tess");
     await phone.order(id);
@@ -392,9 +400,10 @@ add("397", "two tabs send it once", async (ok) => {
     const after = await read(id);
     ok(after.pan_photo_ids.length === 1 && after.pan_clock_ids.length === 1, "once");
     ok(new Set(keys).size === keys.length, `${keys.length} requests`);
+    await stop(id);
 });
 
-add("398", "two phones of one technician", async (ok) => {
+add("O398", "two phones of one technician", async (ok) => {
     const id = await job();
     const one = await Phone.of("tess"), two = await Phone.of("tess");
     for (const phone of [one, two]) {
@@ -412,9 +421,10 @@ add("398", "two phones of one technician", async (ok) => {
     const after = await read(id);
     ok(after.pan_clock_ids.length === 1, "one clock");
     ok(after.pan_photo_ids.length >= 1, `${after.pan_photo_ids.length} photos`);
+    await stop(id);
 });
 
-add("399", "what is asked for is asked for without a network too", async (ok) => {
+add("O399", "what is asked for is asked for without a network too", async (ok) => {
     const id = await job();
     const phone = await Phone.of("tess");
     await phone.order(id);
@@ -423,7 +433,7 @@ add("399", "what is asked for is asked for without a network too", async (ok) =>
     await phone.page.waitForSelector(".o_pan_message");
     ok(!(await phone.waiting()).length, "no signature, not done");
     await phone.tap(".o_pan_sign");
-    ok(await phone.page.locator(".o_pan_missing").count() === 2, "two questions are marked");
+    ok(await until(async () => (await phone.page.locator(".o_pan_missing").count()) === 2), "two questions are marked");
     await shot(phone.page, "off-missing");
     await phone.question("Pressure").locator("input").fill("a lot");
     await phone.question("Valve closed").locator(".o_pan_no").tap();
@@ -432,7 +442,7 @@ add("399", "what is asked for is asked for without a network too", async (ok) =>
     await phone.tap(".o_pan_cant_do");
     await phone.page.waitForSelector(".o_pan_over");
     await phone.page.locator(".o_pan_over .btn-primary").tap();
-    ok(await phone.page.locator(".o_pan_over .text-danger").count(), "a reason is asked");
+    ok(await until(() => phone.page.locator(".o_pan_over .text-danger").count()), "a reason is asked");
     await shot(phone.page, "off-cant-do");
     await phone.page.locator(".o_pan_over textarea").fill("Nobody home");
     await phone.page.locator(".o_pan_over .btn-primary").tap();
@@ -443,7 +453,7 @@ add("399", "what is asked for is asked for without a network too", async (ok) =>
     ok(!after.signature && after.stage_id, after.stage_id[1]);
 });
 
-add("400", "another version on the server keeps what waits", async (ok) => {
+add("O400", "another version on the server keeps what waits", async (ok) => {
     const id = await job();
     const phone = await Phone.of("tess");
     await phone.order(id);
@@ -453,31 +463,28 @@ add("400", "another version on the server keeps what waits", async (ok) => {
     await phone.restart();
     await phone.context.route("**/field-service/action", (route) => route.abort());
     const swapped = await phone.context.newPage();
-    // The same worker with another version is another worker.
-    await phone.context.route("**/field-service/sw.js", async (route) => {
-        const answer = await route.fetch();
-        const body = (await answer.text()).replace(/const VERSION = '\w+'/, "const VERSION = 'newer'");
-        await route.fulfill({ response: answer, body });
-    });
+    const names = () => swapped.evaluate(() => caches.keys());
+    // Another page is another version, as after an update of the module.
+    const [view] = await w.admin.rpc("ir.ui.view", "search_read", [[["key", "=", "pan_field_service_offline.today"]], ["arch_db"]]);
+    await w.admin.rpc("ir.ui.view", "write", [[view.id], { arch_db: view.arch_db.replace("</head>", `<meta name="version" content="${L.RUN}"/></head>`) }]);
     await phone.online();
     await swapped.goto(PAGE);
+    const [old] = await names();
     await swapped.evaluate(async () => (await navigator.serviceWorker.getRegistration("/field-service/")).update());
-    ok(await until(() => swapped.evaluate(async () => {
-        const names = await caches.keys();
-        return names.length === 1 && names[0].endsWith("newer");
-    })), "the new one is there, the old one is gone");
+    ok(await until(async () => (await names()).length === 1 && (await names())[0] !== old), "the new one is there, the old one is gone");
     ok((await phone.waiting()).length === 1, "the queue is still there");
     await phone.context.unroute("**/field-service/action");
     await swapped.close();
     await phone.offline();
     await phone.restart();
-    ok(await phone.page.locator(".o_pan_waiting").count(), "the new page opens without a network");
+    ok(await phone.page.locator(`meta[content="${L.RUN}"]`).count(), "the new page opens without a network");
+    ok(await phone.page.locator(".o_pan_waiting").count(), "with what waits");
     await phone.online();
     ok(await phone.sent(), "and sends it");
     ok(/Of the old version/.test((await read(id)).resolution), "on the order");
 });
 
-add("401", "from My work today, and back", async (ok) => {
+add("O401", "from My work today, and back", async (ok) => {
     const id = await job();
     const phone = await Phone.of(null);
     const { page } = phone;
@@ -486,11 +493,13 @@ add("401", "from My work today, and back", async (ok) => {
     await page.fill("#password", "tess");
     await page.click("button[type=submit]");
     await page.waitForSelector(".o_navbar");
-    await page.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_today`);
+    // Odoo asks before it opens the first screen, when that is a server action.
+    await page.waitForSelector(".o_pan_offline a, #o_server_action_dont_ask_again");
+    if (await page.locator("#o_server_action_dont_ask_again").count()) await page.getByText("Confirm", { exact: true }).tap();
     await page.waitForSelector(".o_pan_offline a");
     await shot(page, "off-button");
     // They never opened the page itself: My work today took the work along.
-    ok(await until(() => page.evaluate(async () => (await caches.keys()).length === 1 && (await indexedDB.databases()).length > 0)), "taken along");
+    ok(await until(() => page.evaluate(async () => (await caches.keys()).some((name) => name.startsWith("pan-field-service-")) && (await indexedDB.databases()).length > 0)), "taken along");
     await new Promise((r) => setTimeout(r, 1500));
     await phone.offline();
     await phone.restart();
@@ -503,7 +512,7 @@ add("401", "from My work today, and back", async (ok) => {
     ok(phone.page.url().includes(String(id)), "the full order opens");
 });
 
-add("402", "in Dutch, and on a wide screen", async (ok) => {
+add("O402", "in Dutch, and on a wide screen", async (ok) => {
     const admin = w.admin;
     const wizard = await admin.rpc("base.language.install", "create", [[{ lang_ids: [[6, 0, await admin.rpc("res.lang", "search", [[["code", "=", "nl_NL"]]], { context: { active_test: false } })]] }]]);
     await admin.rpc("base.language.install", "lang_install", [wizard]);
@@ -527,6 +536,80 @@ add("402", "in Dutch, and on a wide screen", async (ok) => {
     } finally {
         await admin.rpc("res.users", "write", [[w.s.users.tess], { lang: "en_US" }]);
     }
+});
+
+add("O403", "a clock nobody stopped asks when they did", async (ok) => {
+    const id = await w.s.order({});
+    const phone = await Phone.of("tess");
+    await phone.order(id);
+    await phone.offline();
+    await phone.tap(".o_pan_start");
+    await phone.page.waitForSelector(".o_pan_stop");
+    const start = Date.now();
+    await phone.page.clock.setFixedTime(start + 20 * 3600e3);
+    await phone.tap(".o_pan_stop");
+    await phone.page.waitForSelector("#ask");
+    const local = (ms) => new Date(ms).toLocaleString("sv", { timeZone: "Europe/Amsterdam" }).slice(0, 16).replace(" ", "T");
+    await phone.page.locator("#ask").fill(local(start - 3600e3));
+    await phone.page.locator(".o_pan_over .btn-primary").tap();
+    ok(await until(() => phone.page.locator(".o_pan_over .text-danger").count()), "not before the start");
+    await shot(phone.page, "off-forgotten");
+    await phone.page.locator("#ask").fill(local(start + 2 * 3600e3));
+    await phone.page.locator(".o_pan_over .btn-primary").tap();
+    await phone.page.waitForSelector(".o_pan_start");
+    await phone.online();
+    ok(await phone.sent(), "sent");
+    const { pan_duration, pan_clock_ids } = await read(id);
+    ok(Math.abs(pan_duration - 2) < 0.05 && !pan_clock_ids.length, `${pan_duration} hours`);
+});
+
+add("O404", "sent in the background, with the page away", async (ok) => {
+    const id = await job();
+    const phone = await Phone.of("tess");
+    await phone.order(id);
+    await phone.offline();
+    await phone.page.locator("#notes").fill("From the background");
+    await phone.page.waitForSelector(".o_pan_waiting");
+    const other = await phone.context.newPage();
+    const cdp = await phone.context.newCDPSession(other);
+    let registration;
+    cdp.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => {
+        const ours = registrations.find((r) => r.scopeURL.endsWith("/field-service/"));
+        registration = ours?.registrationId || registration;
+    });
+    await cdp.send("ServiceWorker.enable");
+    await until(() => registration);
+    await phone.page.close();
+    phone.page = other;
+    await phone.online();
+    // What the browser does when the network is back.
+    await cdp.send("ServiceWorker.dispatchSyncEvent", { origin: L.U, registrationId: registration, tag: "pan-fsm-send", lastChance: false });
+    ok(await until(async () => /From the background/.test((await read(id)).resolution || "")), "on the order without the page");
+});
+
+add("O405", "one thing the server chokes on does not hold up the rest", async (ok) => {
+    const bad = await job(), good = await job();
+    const phone = await Phone.of("tess");
+    await phone.order(bad);
+    await phone.offline();
+    await phone.page.locator("#notes").fill("Chokes");
+    await phone.order(good);
+    await phone.page.locator("#notes").fill("Goes on");
+    await phone.context.route("**/field-service/action", async (route) => {
+        if (route.request().postDataJSON().params.action.order !== bad) return route.continue();
+        await route.fulfill({ json: { jsonrpc: "2.0", id: 1, error: { code: 0, message: "Odoo Server Error", data: { name: "builtins.KeyError" } } } });
+    });
+    await phone.online();
+    ok(await until(async () => {
+        await phone.page.evaluate(() => window.dispatchEvent(new Event("online")));
+        await new Promise((r) => setTimeout(r, 300));
+        return /Goes on/.test((await read(good)).resolution || "");
+    }), "the other order is sent");
+    await phone.context.unroute("**/field-service/action");
+    await phone.order(bad);
+    await phone.tap(".o_pan_again");
+    ok(await phone.sent(), "and this one after Try again");
+    ok(/Chokes/.test((await read(bad)).resolution), "on the order");
 });
 
 L.run(scenarios);

@@ -37,6 +37,9 @@ did not run in the database that should have run it.
   `docs/WORKSHEETS.md`. It uses hooks of `pan_field_service` (`_pan_signed_fields`,
   `_pan_signed_models`, `_pan_resent_fields`, `_pan_check_filled_in`, and
   `PAN_BEFORE_BUTTON` on the bus of the phone form) that do nothing alone.
+- `pan_field_service_offline` does what a phone did without a connection through the normal
+  buttons. Code that says when a button was pressed uses `_pan_moment()`, not `now()`. What a
+  signature covers is also in `_pan_offline_parts`.
 - Timesheets, the helpdesk and stock are seams, never dependencies: check the
   model or field (`env.get(...)`, `"project_id" in ..._fields`).
 - Time worked (`pan_duration`) and the timesheet lines of the clock

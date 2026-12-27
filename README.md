@@ -99,6 +99,16 @@ Added here:
   done again: materials, photos, hours, the signature and the report are there once,
   and the screen shows how it is now. Notes are saved before the camera opens. Without a
   connection what you typed waits on the screen.
+- **Without a connection.** Work offline on My work today opens a page of its own,
+  `/field-service/today`, that also opens cold: the orders of last week, the coming week and
+  those without a time, with address, notes, materials, photos and worksheets. Start, Stop,
+  notes, materials, photos, answers, the signature, Finish and Can't do wait on the phone and
+  are sent in order when the connection is back, each once, through the same checks as the
+  normal screen. What the server refuses stays on the phone until the technician discards it.
+  It needs **https** (or localhost): without it browsers keep no page. Add it to the home
+  screen; on an iPhone that is an app of its own, so log in there once, with a connection.
+  Safari has no sending in the background: open the page to send. Another worksheet, a photo
+  the office added in full size and products beyond the first 500 need a connection.
 - **Finish.** Needs the customer's signature and name, or Finish without
   signature with the reason, which the report shows. What is signed stays.
   Before Finish nobody changes the notes, materials, photos or time under a
@@ -228,6 +238,7 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order_helpdesk.py` | The helpdesk seam |
 | `pan_field_service_helpdesk/` | The buttons and links between a ticket and its work orders, installs itself |
 | `pan_field_service_worksheet/` | Worksheets, [docs/WORKSHEETS.md](docs/WORKSHEETS.md) |
+| `pan_field_service_offline/` | Work offline, installs itself: `models/fsm_order_take.py` what a phone sends, `fsm_order_moment.py` when it was pressed, `static/src/shared/` the queue, `static/src/app/` the page |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
 | `pan_field_service/views/fsm_order_views.xml` | The phone kanban and form, the office form additions |
 | `pan_field_service/views/fsm_order_invoice_views.xml` | Work orders in Invoicing, for the bookkeeper |
@@ -285,8 +296,6 @@ What Odoo Enterprise's Field Service has and this does not:
   for materials: the invoice takes the sales price. A sales order line makes a
   work order with OCA `fieldservice_sale`, a visit that comes back is OCA
   `fieldservice_recurring`.
-- Working without a connection. An order that is open stays on the screen and its
-  worksheets are saved when the connection is back; opening another one needs it.
 - A text message to the customer when the technician is on the way.
 - A signature asked by mail when nobody is home.
 - Other languages than English and Dutch.

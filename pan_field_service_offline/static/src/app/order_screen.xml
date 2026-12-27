@@ -29,7 +29,7 @@
             <button t-if="entries.length > 1" type="button" class="o_pan_discard_all btn btn-link btn-lg px-0" t-on-click="() => this.discard(entries)">Discard all</button>
         </section>
 
-        <t t-if="!order.isGone">
+        <t t-if="!isLost">
             <div class="d-grid my-3">
                 <button t-if="order.clock" type="button" class="o_pan_stop btn btn-warning btn-lg py-3" t-on-click="stop"><i class="fa fa-pause me-2" />Stop</button>
                 <button t-elif="!order.closed and !order.signed" type="button" class="o_pan_start btn btn-primary btn-lg py-3" t-on-click="start"><i class="fa fa-play me-2" />Start</button>
@@ -41,7 +41,7 @@
                 <div t-if="order.customer and order.location !== order.customer" t-out="order.location" />
                 <div class="o_pan_lines" t-out="order.address" />
                 <div class="d-flex flex-wrap gap-2 mt-2">
-                    <a t-if="order.phone" class="o_pan_phone btn btn-secondary btn-lg flex-grow-1" t-attf-href="tel:#{order.phone.replace(/\s/g, '')}"><i class="fa fa-phone me-2" /><t t-out="order.phone" /></a>
+                    <a t-if="order.phone" class="o_pan_phone btn btn-secondary btn-lg flex-grow-1" t-att-href="phoneLink"><i class="fa fa-phone me-2" /><t t-out="order.phone" /></a>
                     <a t-if="order.route" class="o_pan_route btn btn-secondary btn-lg flex-grow-1" target="_blank" rel="noopener noreferrer" t-att-href="order.route"><i class="fa fa-map-marker me-2" />Open the route</a>
                 </div>
             </section>
@@ -136,7 +136,7 @@
                     <button type="button" class="o_pan_cant_do btn btn-link btn-lg" t-on-click="cantDo">Can't do</button>
                 </t>
             </div>
-            <a t-if="data.connected and !data.login" class="o_pan_full btn btn-link btn-lg px-0" t-attf-href="/odoo/action-pan_field_service.action_my_work/#{order.id}">Open the full order</a>
+            <a t-if="data.connected and !data.login" class="o_pan_full btn btn-link btn-lg px-0" t-attf-href="/odoo/action-pan_field_service.action_my_work_window/#{order.id}">Open the full order</a>
         </t>
     </t>
 </templates>

@@ -124,8 +124,25 @@ export class Pad extends Component {
         const name = this.state.name.trim();
         this.state.missing = !name ? "name" : this.pad.isEmpty() ? "signature" : "";
         if (!this.state.missing) {
-            const picture = this.canvas.el.toDataURL("image/png").split(",")[1];
-            this.props.save({ name, picture });
+            this.props.save({ name, picture: this.picture });
         }
+    }
+
+    /** Only where something is drawn: a phone upright is mostly empty. */
+    get picture() {
+        const margin = 12;
+        const points = this.pad.toData().flatMap((line) => line.points);
+        const all = (name) => points.map((point) => point[name]);
+        const left = Math.max(0, Math.min(...all("x")) - margin);
+        const top = Math.max(0, Math.min(...all("y")) - margin);
+        const { el } = this.canvas;
+        const ratio = el.width / el.offsetWidth;
+        const width = Math.min(el.offsetWidth, Math.max(...all("x")) + margin) - left;
+        const height = Math.min(el.offsetHeight, Math.max(...all("y")) + margin) - top;
+        const cut = document.createElement("canvas");
+        cut.width = Math.max(1, Math.round(width * ratio));
+        cut.height = Math.max(1, Math.round(height * ratio));
+        cut.getContext("2d").drawImage(el, -left * ratio, -top * ratio);
+        return cut.toDataURL("image/png").split(",")[1];
     }
 }

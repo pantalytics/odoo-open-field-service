@@ -16,6 +16,12 @@
     .form-select {
         min-height: 3rem;
     }
+    a.btn-lg,
+    label.btn-lg {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
     .form-control,
     .form-select {
         border: 1px solid $border-color;

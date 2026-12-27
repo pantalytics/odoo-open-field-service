@@ -41,9 +41,18 @@ export class OrderScreen extends Component {
         return this.entries.filter((entry) => entry.refused);
     }
 
+    get phoneLink() {
+        return `tel:${this.order.phone.replace(/[^\d+*#]/g, "")}`;
+    }
+
+    /** Of somebody else by now: only what was done here is left of it. */
+    get isLost() {
+        return this.order.isGone || this.refused.some((entry) => entry.gone);
+    }
+
     get readonly() {
-        const { closed, signed, isGone } = this.order;
-        return Boolean(closed || signed || isGone);
+        const { closed, signed } = this.order;
+        return Boolean(closed || signed);
     }
 
     /** What the technician did, to read back when the server does not take it. */

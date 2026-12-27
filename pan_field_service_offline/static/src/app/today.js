@@ -32,17 +32,21 @@ export class Today extends Component {
         return Number(window.location.hash.slice(1)) || null;
     }
 
-    get order() {
+    get current() {
         return this.data.orders.find(({ id }) => id === this.state.id);
     }
 
     get waiting() {
-        const { length } = this.data.entries;
-        return length === 1 ? _t("1 change waits") : _t("%s changes wait", length);
+        const { length } = this.data.entries.filter((entry) => !entry.refused);
+        return !length ? "" : length === 1 ? _t("1 change waits") : _t("%s changes wait", length);
     }
 
     get refused() {
-        return this.data.entries.filter((entry) => entry.refused).length;
+        return this.data.entries.filter((entry) => entry.refused);
+    }
+
+    toTop() {
+        window.scrollTo(0, 0);
     }
 
     /** Like My work today, with the days after it. */

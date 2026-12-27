@@ -177,7 +177,12 @@ export function sync(owner, { read = true } = {}) {
 /** For the service worker, which cannot read cookies. The server checks who it is. */
 export async function sendInBackground() {
     const owner = await getMeta("owner");
-    const outcome = owner ? await sendAlone(owner) : {};
+    let outcome = owner ? await sendAlone(owner) : {};
+    while (outcome.wait) {
+        // They were still typing when the page closed.
+        await new Promise((resolve) => setTimeout(resolve, outcome.wait));
+        outcome = await sendAlone(owner);
+    }
     if (outcome.offline || outcome.trouble) {
         throw new Error("Later"); // the browser tries again
     }

@@ -23,6 +23,11 @@ export function showDay(moment) {
     return show(moment, { weekday: "long", day: "numeric", month: "long" });
 }
 
+/** A day of no time zone, as the server writes it. */
+export function showDate(date) {
+    return show(`${date}T12:00:00`, { day: "numeric", month: "short", year: "numeric" });
+}
+
 export function showMoment(moment) {
     const options = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" };
     return show(moment, options);

@@ -25,7 +25,9 @@ class IrHttp(models.AbstractModel):
         still the same person."""
         known = request.cookies.get(COOKIE)
         if request.session.uid:
-            user = request.env(user=request.session.uid, su=False).user
+            if request.env.uid != request.session.uid:
+                return  # an address for everybody does not look who it is
+            user = request.env.user
             if user._pan_offline_user():
                 owner = user._pan_offline_owner()
             else:

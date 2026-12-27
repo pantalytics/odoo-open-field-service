@@ -4,15 +4,15 @@
         <header class="o_pan_top sticky-top border-bottom bg-view">
             <div class="container d-flex align-items-center gap-2 py-2">
                 <button t-if="state.id" type="button" class="btn btn-secondary btn-lg" aria-label="Back" title="Back" t-on-click="back"><i class="fa fa-arrow-left" /></button>
-                <h1 class="h4 mb-0 flex-grow-1 text-truncate"><t t-if="state.id and order" t-out="order.name" /><t t-else="">My work today</t></h1>
+                <h1 class="h4 mb-0 flex-grow-1 text-truncate"><t t-if="state.id and current" t-out="current.name" /><t t-else="">My work today</t></h1>
                 <button type="button" class="o_pan_refresh btn btn-secondary btn-lg" aria-label="Refresh" title="Refresh" t-att-disabled="data.busy" t-on-click="() => this.work.refresh()"><i class="fa fa-refresh" t-att-class="{ 'fa-spin': data.busy }" /></button>
             </div>
             <div class="o_pan_state container d-flex flex-wrap align-items-center gap-2 pb-2 small" role="status">
                 <span t-if="data.connected" class="o_pan_connected badge rounded-pill text-bg-success">Connected</span>
                 <span t-else="" class="o_pan_not_connected badge rounded-pill text-bg-secondary">No connection</span>
-                <span t-if="data.entries.length" class="o_pan_waiting badge rounded-pill text-bg-warning" t-out="waiting" />
-                <span t-if="refused" class="o_pan_refused_count badge rounded-pill text-bg-danger"><t t-out="refused" /> not taken over</span>
-                <span t-if="data.list" class="text-muted">Refreshed <t t-out="showMoment(data.list.at)" /></span>
+                <span t-if="waiting" class="o_pan_waiting badge rounded-pill text-bg-warning" t-out="waiting" />
+                <a t-if="refused.length" class="o_pan_refused_count badge rounded-pill text-bg-danger" t-attf-href="##{refused[0].order}" t-on-click="() => this.toTop()"><t t-out="refused.length" /> not taken over</a>
+                <span t-if="data.list" class="o_pan_refreshed text-muted">Refreshed <t t-out="showMoment(data.list.at)" /></span>
             </div>
         </header>
         <main class="container py-3">
@@ -25,7 +25,7 @@
             <div t-if="data.others" class="o_pan_others alert alert-info">Somebody else still has changes to send on this phone.</div>
             <div t-if="!data.list and !data.connected" class="o_pan_nothing alert alert-info">Open this page once with a connection.</div>
 
-            <OrderScreen t-if="state.id and order" t-key="state.id" work="work" id="state.id" back="back" />
+            <OrderScreen t-if="state.id and current" t-key="state.id" work="work" id="state.id" back="back" />
             <t t-else="">
                 <section t-foreach="groups" t-as="group" t-key="group.key" class="mb-4">
                     <h2 class="h5 mb-2" t-out="group.title" />
@@ -48,7 +48,7 @@
                     </a>
                 </section>
                 <p t-if="data.list and !data.orders.length" class="o_pan_empty text-muted">Nothing is planned for you.</p>
-                <a t-if="data.connected and data.owner and !data.login" class="btn btn-link btn-lg px-0" href="/odoo/action-pan_field_service.action_my_work_today">Open Odoo</a>
+                <a t-if="data.connected and data.owner and !data.login" class="btn btn-link btn-lg px-0" href="/odoo">Open Odoo</a>
             </t>
         </main>
         <div t-if="data.message" class="o_pan_message position-fixed bottom-0 start-0 end-0 p-3">

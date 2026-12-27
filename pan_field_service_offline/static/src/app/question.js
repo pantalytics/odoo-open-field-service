@@ -1,5 +1,5 @@
 import { Component, useState } from "@odoo/owl";
-import { bothNumbers, readNumber, showNumber } from "./format";
+import { bothNumbers, readNumber, showDate, showNumber } from "./format";
 import { imageUrl, photoOf } from "./photo";
 import { Pad, TextBox } from "./small";
 import { _t } from "./text";
@@ -43,7 +43,10 @@ export function answerText(answer) {
     if (type === "signature") {
         return answer.signature_name || "";
     }
-    return answer.value_text || answer.value_date || "";
+    if (type === "date") {
+        return answer.value_date ? showDate(answer.value_date) : "";
+    }
+    return answer.value_text || "";
 }
 
 /** A question of a worksheet, as on the screen of the work order. */
