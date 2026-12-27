@@ -84,13 +84,21 @@ Added here:
   dispatcher) and its timesheet line follows. An order with several lines is
   corrected in Timesheets, where you see whose hours they are. So who may
   change a timesheet line changes what is billed.
-- **Materials.** The technician adds products and quantities on the phone. They
-  are on the report and on the invoice, once. With Inventory (`stock`) Done
-  takes them out of the technician's default warehouse, or else the company's;
-  a product with lots or serial numbers waits as a delivery for the office. What
+- **Materials.** The technician adds products from Odoo's product catalog, or
+  a line at a time, on the phone. They are on the report and on the invoice,
+  once. With Inventory (`stock`) Done takes them out of the technician's default
+  warehouse (their van; a field of Odoo on the user), or else the company's.
+  Lots and serial numbers are typed, scanned or picked, and those numbers leave
+  the stock; without a number, or with one the stock does not know, it waits as a
+  delivery for the office. What
   left the stock is read from those deliveries and their returns, so correcting
   a quantity moves only the difference, and a cancelled or deleted order gives
   its materials back. Materials on an invoice stay until that is credited.
+  A material has the price of the customer's pricelist (with Sales) or the
+  sales price of the day it was added, and the office can give another price
+  and a discount. Technicians see no prices. Materials from another system
+  come in with `with_context(pan_material_import=IMPORT)` as superuser
+  (`models/importing.py`): no delivery and no note of today.
 - **Sign.** The customer signs for the time as well, so Sign first stops every
   clock on the order and shows the time worked. A clock that was forgotten asks
   when the work stopped before anybody signs. After the signature no clock
@@ -281,10 +289,9 @@ What Odoo Enterprise's Field Service has and this does not:
 
 - A Gantt chart of who is where, and a route on a map. There is a calendar,
   and OCA has `fieldservice_route` and `fieldservice_timeline`.
-- Serial numbers and barcodes on the phone, and a price of your own per order
-  for materials: the invoice takes the sales price. A sales order line makes a
-  work order with OCA `fieldservice_sale`, a visit that comes back is OCA
-  `fieldservice_recurring`.
+- Scanning with the camera of the phone: a scanner that types works. A sales
+  order line makes a work order with OCA `fieldservice_sale`, a visit that comes
+  back is OCA `fieldservice_recurring`.
 - Working without a connection. An order that is open stays on the screen and its
   worksheets are saved when the connection is back; opening another one needs it.
 - A text message to the customer when the technician is on the way.

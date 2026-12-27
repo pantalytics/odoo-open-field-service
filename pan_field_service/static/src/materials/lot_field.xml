@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service.LotField" t-inherit="web.CharField" t-inherit-mode="primary">
+        <xpath expr="//input" position="attributes">
+            <attribute name="t-att-list">listId</attribute>
+            <attribute name="t-on-focus">onFocus</attribute>
+            <attribute name="t-on-keydown">onKeydown</attribute>
+            <attribute name="autocapitalize">off</attribute>
+            <attribute name="enterkeyhint">done</attribute>
+        </xpath>
+        <xpath expr="//input" position="after">
+            <datalist t-att-id="listId">
+                <option t-foreach="lots.names" t-as="name" t-key="name" t-att-value="name" />
+            </datalist>
+        </xpath>
+    </t>
+</templates>

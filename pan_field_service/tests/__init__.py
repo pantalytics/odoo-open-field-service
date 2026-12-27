@@ -24,3 +24,6 @@ from . import test_tax
 from . import test_menu_icon
 from . import test_menus
 from . import test_bookkeeper
+from . import test_catalog
+from . import test_price
+from . import test_lots

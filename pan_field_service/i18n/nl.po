@@ -1330,3 +1330,123 @@ msgstr "Getekend door de klant"
 #: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
 msgid "The customer signed meanwhile. What you filled in cannot be saved."
 msgstr "De klant heeft intussen getekend. Wat je hebt ingevuld, kan niet worden opgeslagen."
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_has_lots
+msgid "Has Lots"
+msgstr "Met partijen of serienummers"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__discount
+msgid "Disc.%"
+msgstr "Korting %"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__lot_name
+msgid "Lot/Serial Number"
+msgstr "Partij-/serienummer"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__lot_type
+msgid "Lot Type"
+msgstr "Soort nummer"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_auto
+msgid "Automatic Price"
+msgstr "Automatische prijs"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_subtotal
+msgid "Amount"
+msgstr "Bedrag"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__price_unit
+msgid "Unit Price"
+msgstr "Prijs per stuk"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_materials
+msgid "<span class=\"o_stat_text\">Products</span>"
+msgstr "<span class=\"o_stat_text\">Producten</span>"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_materials
+msgid "<span class=\"ms-1\">Products</span>"
+msgstr "<span class=\"ms-1\">Producten</span>"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile_materials
+msgid "Lot/Serial"
+msgstr "Partij/serie"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document_lots
+msgid "Lot/Serial Number:"
+msgstr "Partij-/serienummer:"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "No connection. Not saved."
+msgstr "Geen verbinding. Niet opgeslagen."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "Somebody changed this meanwhile. Look at the number again."
+msgstr "Iemand heeft dit intussen gewijzigd. Kijk nog eens naar het aantal."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.js:0
+msgid "Back to work order"
+msgstr "Terug naar werkbon"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.xml:0
+msgid "No products found."
+msgstr "Geen producten gevonden."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/materials/work_order_catalog.xml:0
+msgid "On Hand"
+msgstr "Voorradig"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_catalog.py:0
+msgid "The customer signed %s."
+msgstr "De klant heeft %s getekend."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_catalog.py:0
+msgid "This product can't be added here any more."
+msgstr "Dit product kun je hier niet meer toevoegen."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_lots.py:0
+msgid "%s is one serial number, so one piece. Add a line for the next."
+msgstr "%s is één serienummer, dus één stuk. Voeg voor het volgende een regel toe."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_lots.py:0
+msgid "Serial number %s is on this work order already."
+msgstr "Serienummer %s staat al op deze werkbon."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_invoice_materials
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_materials
+msgid "Total"
+msgstr "Totaal"

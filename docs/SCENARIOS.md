@@ -2,7 +2,7 @@
 
 What people do with Field Service, what should happen, and what checks it.
 `unit` is a test in `pan_field_service/tests/` or that of another module here (the name
-after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P planner, W and X worksheets, L load; one command:
+after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P planner, W and X worksheets, 46x materials, L load; one command:
 `tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
 
 ## Planning (planner at a desk)
@@ -253,13 +253,26 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 79 | technician | Adds a product on the phone | Quantity 1, no price asked | browser E02, unit test_whose |
 | 80 | technician | Finishes, with Inventory | The stock goes down once, delivered to the customer | browser E02, unit test_out_of_stock_when_done |
 | 81 | planner | Corrects the quantity after Done, also after a return or a change in Inventory | Only the difference leaves the stock or comes back; a delivery that still waits is lowered first | unit test_out_of_stock_when_done, test_returned_in_inventory, test_a_waiting_delivery_is_lowered, test_a_part_of_it_was_delivered |
-| 82 | technician | Uses a product with serial numbers | A delivery waits for the office, a note says so | unit test_serial_numbers_wait_for_the_office |
+| 82 | technician | Uses a product with serial numbers, and fills in none | A delivery waits for the office, a note says so | unit test_serial_numbers_wait_for_the_office |
 | 83 | planner | Cancels or deletes an order with materials | What left the stock comes back, to where it came from | unit test_cancelled_takes_nothing, test_cancelled_or_deleted_it_comes_back, test_back_to_where_it_came_from |
 | 84 | technician | Quantity zero, or less | Zero is taken along and not used: not on the report or the invoice. Less is refused | unit test_no_or_less_material |
 | 85 | planner | Deletes material that left the stock | It comes back into stock first; refused when it is on an invoice | unit test_cancelled_or_deleted_it_comes_back, test_invoiced_it_stays |
 | 86 | manager | Archives a product that was used | Still on the report and the invoice | unit test_an_archived_product_stays_on_the_order |
 | 87 | technician | Without Inventory | Materials work, no delivery | unit test_out_of_stock_when_done (database alone) |
 | 118 | technician | Uses a product with lots and one without | Only the one with lots waits | unit test_a_lot_does_not_hold_up_the_rest |
+| 460 | technician | Products on the work order: searches, presses +, goes straight back | The catalog of what is sold, with what is in the van and no prices; the last press is on the order | browser 461, unit test_opens, test_add_and_take_off, test_no_prices_for_the_technician |
+| 461 | technician | Presses + without a connection | Told it is not saved, the card shows what the order has, and pressing again counts | browser 462 |
+| 462 | technician | The answer gets lost, presses again | Counted once | browser 463, unit test_sent_twice |
+| 463 | technician | Presses in a screen of before, the office added some meanwhile | Nothing changes, the card shows the number of now and says so | browser 464, unit test_an_old_screen |
+| 464 | technician | A catalog that was open when the customer signed, or on a closed order | Refused, and no button on the order | browser 467, unit test_not_under_a_signature, test_not_on_a_closed_order |
+| 465 | technician | Scans serial numbers one after the other | Each on the next line, one piece each; those numbers leave the stock | browser 465, unit test_what_was_chosen_leaves, test_one_piece_per_serial |
+| 466 | technician | A number the stock does not know, or none | Kept as typed; that one waits as a delivery for the office, the rest leaves | unit test_a_number_nobody_knows_waits |
+| 467 | planner | Corrects a number or a quantity of a lot after Done | The wrong one comes back, the right one leaves | unit test_the_wrong_number, test_a_lot, test_filled_in_by_the_office |
+| 468 | technician | Has a van (default warehouse of the user) | Numbers and stock of the van; what is only in another warehouse leaves there | unit test_from_the_van |
+| 469 | office | Another price or a discount on a material | On the order and the invoice, also when the quantity changes later | browser 466, unit test_the_price_of_the_office |
+| 470 | office | A customer with a pricelist, with Sales | Their price, also per quantity; without Sales the sales price | unit test_the_pricelist |
+| 471 | office | A price with the tax in it, a customer who pays another tax | The price without that tax | unit test_with_the_tax_in_it |
+| 472 | manager | Updates with materials on orders | Each has the price of its invoice, or else the sales price; no invoice changes | unit test_the_update |
 
 ## Hours to the timesheet and the invoice
 
