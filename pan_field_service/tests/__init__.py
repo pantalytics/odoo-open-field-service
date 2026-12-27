@@ -35,3 +35,5 @@ from . import test_price
 from . import test_lots
 from . import test_quotation
 from . import test_report
+from . import test_geo
+from . import test_map

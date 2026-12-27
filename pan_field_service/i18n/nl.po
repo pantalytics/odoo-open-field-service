@@ -1417,6 +1417,44 @@ msgstr "Bezoeken annuleren"
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_repeat_update
 msgid "Change"
 msgstr "Wijzig"
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_map_view.py:0
+msgid "A map view has the attributes string, class, js_class and route, which is person or day."
+msgstr "Een kaartweergave heeft de attributen string, class, js_class en route, en route is person of day."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_map_view.py:0
+msgid "A map view holds fields, not %s"
+msgstr "In een kaartweergave staan velden, geen %s"
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_actions_act_window
+msgid "Action Window"
+msgstr "Vensteractie"
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_actions_act_window_view
+msgid "Action Window View"
+msgstr "Weergave van vensteractie"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_location_search_map
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_map
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Address not found"
+msgstr "Adres niet gevonden"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_map_tile_url
+msgid "Address of the server"
+msgstr "Adres van de server"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_map_tiles__own
+msgid "Another server"
+msgstr "Een andere server"
 
 #. module: pan_field_service
 #: model:ir.model,name:pan_field_service.model_res_config_settings
@@ -2158,6 +2196,188 @@ msgstr "Laten staan"
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__made_until
 msgid "Made Until"
 msgstr "Gemaakt tot"
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_map_tile_credit
+msgid "Credit on the map"
+msgstr "Bronvermelding op de kaart"
+
+#. module: pan_field_service
+#: model:ir.actions.server,name:pan_field_service.cron_geo_look_up_ir_actions_server
+msgid "Field Service: look up addresses"
+msgstr "Buitendienst: adressen opzoeken"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Fold"
+msgstr "Inklappen"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_partner__pan_geo_state__found
+msgid "Found"
+msgstr "Gevonden"
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_base_geocoder
+msgid "Geo Coder"
+msgstr "Geocoder"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_geo_when
+msgid "Look up addresses"
+msgstr "Adressen opzoeken"
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_map
+#: model:ir.model.fields.selection,name:pan_field_service.selection__ir_actions_act_window_view__view_mode__pan_map
+#: model:ir.model.fields.selection,name:pan_field_service.selection__ir_ui_view__type__pan_map
+#: model:ir.ui.menu,name:pan_field_service.menu_map
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_map
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_map_mine
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_map
+msgid "Map"
+msgstr "Kaart"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_map_tiles
+msgid "Map background"
+msgstr "Achtergrond van de kaart"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "More or less list"
+msgstr "Meer of minder lijst"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Move pin"
+msgstr "Verplaats pin"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Navigate"
+msgstr "Navigeren"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_geo_when__off
+msgid "Never"
+msgstr "Nooit"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_routes.js:0
+msgid "No"
+msgstr "Nee"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "No complete address"
+msgstr "Geen volledig adres"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "No map background"
+msgstr "Geen achtergrond"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_map
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "No work orders here."
+msgstr "Geen werkbonnen hier."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_map_tiles__none
+#: code:addons/pan_field_service/static/src/map/map_routes.js:0
+msgid "None"
+msgstr "Geen"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_partner__pan_geo_state__not_found
+msgid "Not found"
+msgstr "Niet gevonden"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Not on the map yet"
+msgstr "Nog niet op de kaart"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_map_view.py:0
+msgid "Only work orders have a map view."
+msgstr "Alleen werkbonnen hebben een kaartweergave."
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Open"
+msgstr "Openen"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_map_tiles__osm
+msgid "OpenStreetMap"
+msgstr "OpenStreetMap"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Pin saved"
+msgstr "Pin opgeslagen"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_location__pan_geo_state
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_person__pan_geo_state
+#: model:ir.model.fields,field_description:pan_field_service.field_res_partner__pan_geo_state
+#: model:ir.model.fields,field_description:pan_field_service.field_res_users__pan_geo_state
+msgid "Place on the map"
+msgstr "Plek op de kaart"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Route in Google Maps"
+msgstr "Route in Google Maps"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Save"
+msgstr "Opslaan"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_map
+msgid "Sends the address, without a name, to the geolocation service"
+msgstr "Stuurt het adres, zonder naam, naar de geolocatiedienst"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_partner__pan_geo_state__hand
+msgid "Set by hand"
+msgstr "Met de hand gezet"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Set pin"
+msgstr "Zet pin"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Show on the map"
+msgstr "Toon op de kaart"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/res_partner_geo.py:0
+msgid "The address of %s was not found on the map."
+msgstr "Het adres van %s is niet gevonden op de kaart."
 
 #. module: pan_field_service
 #. odoo-python
@@ -2507,3 +2727,99 @@ msgstr "Op tijd"
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Open"
 msgstr "Open"
+msgid "The address of a map server has {z}, {x} and {y} in it, like https://tiles.example.com/{z}/{x}/{y}.png"
+msgstr "In het adres van een kaartserver staan {z}, {x} en {y}, zoals https://tiles.example.com/{z}/{x}/{y}.png"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_location_form_map
+msgid "The address was not found on the map."
+msgstr "Het adres is niet gevonden op de kaart."
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_map
+msgid "The browser gets the pictures from this server"
+msgstr "De browser haalt de plaatjes bij deze server"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_map.py:0
+msgid "The order is at another location now. Load the map again."
+msgstr "De werkbon is nu op een andere locatie. Laad de kaart opnieuw."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_map.py:0
+msgid "This is not a place on the map."
+msgstr "Dit is geen plek op de kaart."
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_partner__pan_geo_state__wanted
+msgid "To look up"
+msgstr "Op te zoeken"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_map
+msgid "Today"
+msgstr "Vandaag"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_routes.js:0
+msgid "Unassigned"
+msgstr "Niet toegewezen"
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_ui_view
+msgid "View"
+msgstr "Weergave"
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_actions_act_window_view__view_mode
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_ui_view__type
+msgid "View Type"
+msgstr "Soort weergave"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_geo_when__map
+msgid "When somebody opens the map"
+msgstr "Als iemand de kaart opent"
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_geo_when__all
+msgid "With every work order"
+msgstr "Bij elke werkbon"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_routes.js:0
+msgid "Yes"
+msgstr "Ja"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Zoom in"
+msgstr "Inzoomen"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Zoom out"
+msgstr "Uitzoomen"
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_map
+msgid "https://tiles.example.com/{z}/{x}/{y}.png"
+msgstr "https://tiles.example.com/{z}/{x}/{y}.png"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "of"
+msgstr "van"
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "shown"
+msgstr "getoond"

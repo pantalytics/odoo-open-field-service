@@ -37,12 +37,16 @@
         "views/res_config_settings_views.xml",
         "views/portal_templates.xml",
         "views/pan_fsm_repeat_views.xml",
+        "data/pan_map_data.xml",
+        "views/fsm_order_map_views.xml",
     ],
     "assets": {
         "web.assets_backend": [
             "pan_field_service/static/src/**/*",
             ("remove", "pan_field_service/static/src/portal/**/*"),
+            ("remove", "pan_field_service/static/src/map/**/*"),
         ],
+        "web.assets_backend_lazy": ["pan_field_service/static/src/map/**/*"],
         "web.assets_frontend": ["pan_field_service/static/src/portal/**/*"],
     },
     "pre_init_hook": "pre_init_hook",

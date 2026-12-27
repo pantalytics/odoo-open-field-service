@@ -123,18 +123,22 @@ class TestSetup(FieldServiceCase):
         with self.assertRaisesRegex(ValidationError, "needs an open stage"):
             self.order()
 
-    def test_one_cron_of_our_own(self):
-        """It makes the recurring visits, and mails nobody about old orders."""
+    def test_the_crons_of_our_own(self):
+        """One makes the recurring visits, one looks up addresses, and neither mails
+        anybody about old orders."""
         jobs = self.env["ir.model.data"].search(
             [("module", "=", "pan_field_service"), ("model", "=", "ir.cron")]
         )
-        self.assertEqual(jobs.mapped("name"), ["cron_make_visits"])
+        self.assertEqual(
+            set(jobs.mapped("name")), {"cron_make_visits", "cron_geo_look_up"}
+        )
         self.order(person=self.tech, start="2020-01-01 08:00:00")
         mails = self.env["mail.mail"].search_count([])
         messages = self.env["mail.message"].search_count([])
         orders = self.env["fsm.order"].search_count([])
         with self.enter_registry_test_mode():
-            self.env.ref(jobs.complete_name).method_direct_trigger()
+            for job in jobs:
+                self.env.ref(job.complete_name).method_direct_trigger()
         self.assertEqual(self.env["mail.mail"].search_count([]), mails)
         self.assertEqual(self.env["mail.message"].search_count([]), messages)
         self.assertEqual(self.env["fsm.order"].search_count([]), orders)

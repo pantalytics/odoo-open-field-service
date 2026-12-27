@@ -86,6 +86,15 @@ Added here:
   asks which, and Operations, Recurring visits lists every series, with Stop. A visit on a
   holiday is made, and who set it up gets an activity to plan another day (filter On a
   holiday). A worker gets one message for a series, not one for every visit.
+- **A map.** Work orders on a map, under Operations and as a view of the orders:
+  a colour per worker, numbered by time, with a line from stop to stop. A
+  technician has it in My work today, with the list below it. Route in Google
+  Maps opens all stops in order, Navigate goes to one. The straight line is no
+  road: Google Maps knows the roads.
+- **Addresses are looked up.** Odoo's geolocation looks up where a location is
+  when somebody opens the map, in the background. An address that is not found
+  is said on the order and the location and has a filter. Correct the address, or move the pin.
+  A place somebody typed or moved stays until the address changes.
 - **Start and Stop.** One order at a time, and a clock per person: two people
   on one order each have their own. Start sets the actual start and moves the order to In
   progress; Stop records the end and adds the time to Time worked, so a
@@ -260,6 +269,24 @@ notes before you invoice.
 - Hours corrected down after they were invoiced need a credit note, which you
   make.
 
+## What the map sends to others
+
+Nothing before somebody opens a map, unless Settings, Field Service, Map says With
+every work order.
+
+- The address of a location, without a name, goes from your Odoo server to the
+  geolocation service of Odoo's settings: OpenStreetMap's Nominatim unless you chose Google. One
+  address per second at most, and each address once.
+- The browser gets the pictures of the map from OpenStreetMap, which then sees
+  the IP address of who looks, the address of your Odoo and which part of the map it
+  is. Settings has another server, or None.
+- Google gets the addresses of the stops when somebody presses Navigate or Route
+  in Google Maps.
+
+OpenStreetMap's servers are for modest use. A large company takes a map server
+of its own in Settings, and a Nominatim of its own with the system parameter
+`pan_field_service.geocoder_url`.
+
 ## Layout
 
 | Path | What |
@@ -273,6 +300,9 @@ notes before you invoice.
 | `pan_field_service/models/ir_attachment.py` | The files of a signed order |
 | `pan_field_service/models/fsm_order_plan.py` | Planning: dates, warnings, messages to workers |
 | `pan_field_service/models/fsm_order_repeat.py`, `fsm_order_repeat_holiday.py`, `pan_fsm_repeat.py`, `repeat_dates.py`, `wizard/pan_fsm_repeat_stop.py` | Visits that come back: on the order, on a holiday, the series and its daily job, the days, cancel or stop |
+| `pan_field_service/models/fsm_order_map.py`, `pan_map_view.py`, `static/src/map/` | The map view, its orders and places |
+| `pan_field_service/models/res_partner_geo.py`, `res_config_settings.py` | Looking up addresses, and the settings of the map |
+| `pan_field_service/static/lib/leaflet/` | Leaflet 1.9.4, unchanged, BSD-2-Clause |
 | `pan_field_service/models/fsm_order_material.py`, `pan_fsm_material.py` | Materials and their delivery |
 | `pan_field_service/wizard/pan_fsm_finish.py` | When did you stop, and why nobody signed |
 | `pan_field_service/models/account_analytic_line.py` | A corrected timesheet line, and hours that are invoiced already |
@@ -344,7 +374,6 @@ For who uses `pan_field_service` alone:
 
 What Odoo Enterprise's Field Service has and this does not:
 
-- A route on a map. OCA has `fieldservice_route`.
 - Scanning with the camera of the phone: a scanner that types works. A sales
   order line makes a work order with OCA `fieldservice_sale`.
 - A next visit that is made only when the last one is done. Visits are made ahead.
@@ -371,7 +400,8 @@ What Odoo Enterprise's Field Service has and this does not:
 ## Licence
 
 LGPL-3.0 (see LICENSE). OCA's field service modules are AGPL-3.0 and are
-used as dependencies, never copied. Nothing here is taken from Odoo
+used as dependencies, never copied. Leaflet in
+`pan_field_service/static/lib/leaflet` is BSD-2-Clause. Nothing here is taken from Odoo
 Enterprise.
 
 Written by Rutger's AI agent (Pantalytics), not reviewed by a human.

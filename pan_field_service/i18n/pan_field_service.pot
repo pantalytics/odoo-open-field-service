@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 07:12+0000\n"
-"PO-Revision-Date: 2026-12-27 07:12+0000\n"
+"POT-Creation-Date: 2026-12-27 07:13+0000\n"
+"PO-Revision-Date: 2026-12-27 07:13+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -289,6 +289,20 @@ msgid "<span>Quotations</span>"
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_map_view.py:0
+msgid ""
+"A map view has the attributes string, class, js_class and route, which is "
+"person or day."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/pan_map_view.py:0
+msgid "A map view holds fields, not %s"
+msgstr ""
+
+#. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
 msgid "A part is missing"
 msgstr ""
@@ -314,6 +328,16 @@ msgid "A worker keeps their user. Archive %s instead."
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_actions_act_window
+msgid "Action Window"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_actions_act_window_view
+msgid "Action Window View"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__active
 msgid "Active"
 msgstr ""
@@ -331,6 +355,19 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_address
 msgid "Address"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_location_search_map
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_map
+msgid "Address not found"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_map_tile_url
+msgid "Address of the server"
 msgstr ""
 
 #. module: pan_field_service
@@ -355,6 +392,11 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model,name:pan_field_service.model_account_analytic_line
 msgid "Analytic Line"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_map_tiles__own
+msgid "Another server"
 msgstr ""
 
 #. module: pan_field_service
@@ -604,6 +646,11 @@ msgid "Created on"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_map_tile_credit
+msgid "Credit on the map"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__currency_id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__currency_id
 msgid "Currency"
@@ -649,6 +696,8 @@ msgid "Disc.%"
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_finish_form
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_no_tax_form
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_stop_form
@@ -664,12 +713,16 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_base_geocoder__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_location__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_person__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_actions_act_window__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_actions_act_window_view__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__display_name
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_ui_view__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__display_name
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__display_name
@@ -814,6 +867,11 @@ msgid "Field Service technicians"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.actions.server,name:pan_field_service.cron_geo_look_up_ir_actions_server
+msgid "Field Service: look up addresses"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_invoice.py:0
 #: model:product.template,name:pan_field_service.product_field_service_hour_product_template
@@ -916,14 +974,30 @@ msgid "First visit"
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Fold"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_type__forever
 msgid "Forever"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_partner__pan_geo_state__found
+msgid "Found"
 msgstr ""
 
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_fri
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__fri
 msgid "Fri"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_base_geocoder
+msgid "Geo Coder"
 msgstr ""
 
 #. module: pan_field_service
@@ -976,13 +1050,17 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:pan_field_service.field_account_move_line__id
+#: model:ir.model.fields,field_description:pan_field_service.field_base_geocoder__id
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_location__id
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__id
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order_sign_wizard__id
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_person__id
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_stage__id
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_actions_act_window__id
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_actions_act_window_view__id
 #: model:ir.model.fields,field_description:pan_field_service.field_ir_attachment__id
 #: model:ir.model.fields,field_description:pan_field_service.field_ir_ui_menu__id
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_ui_view__id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_clock__id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__id
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__id
@@ -1142,6 +1220,11 @@ msgid "Locations of the customer"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_geo_when
+msgid "Look up addresses"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_material__lot_type
 msgid "Lot Type"
 msgstr ""
@@ -1182,6 +1265,22 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_field_service/models/res_config_settings.py:0
 msgid "Make recurring visits 1 to 24 months ahead."
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.actions.act_window,name:pan_field_service.action_map
+#: model:ir.model.fields.selection,name:pan_field_service.selection__ir_actions_act_window_view__view_mode__pan_map
+#: model:ir.model.fields.selection,name:pan_field_service.selection__ir_ui_view__type__pan_map
+#: model:ir.ui.menu,name:pan_field_service.menu_map
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_map
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_map_mine
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_map
+msgid "Map"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_res_config_settings__pan_map_tiles
+msgid "Map background"
 msgstr ""
 
 #. module: pan_field_service
@@ -1238,6 +1337,18 @@ msgid "Months ahead that work orders are made"
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "More or less list"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Move pin"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.actions.act_window,name:pan_field_service.action_my_work_today_window
 #: model:ir.actions.server,name:pan_field_service.action_my_work_today
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_my_work_today
@@ -1248,6 +1359,17 @@ msgstr ""
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
 msgid "Name"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Navigate"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_geo_when__off
+msgid "Never"
 msgstr ""
 
 #. module: pan_field_service
@@ -1278,6 +1400,18 @@ msgstr ""
 
 #. module: pan_field_service
 #. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_routes.js:0
+msgid "No"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "No complete address"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
 #: code:addons/pan_field_service/static/src/my_work/work_order_form.js:0
 msgid "No connection. Not saved yet."
 msgstr ""
@@ -1298,6 +1432,12 @@ msgstr ""
 #. module: pan_field_service
 #: model_terms:ir.actions.act_window,help:pan_field_service.action_pan_fsm_report
 msgid "No data yet!"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "No map background"
 msgstr ""
 
 #. module: pan_field_service
@@ -1351,6 +1491,13 @@ msgid ""
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+#: model_terms:ir.actions.act_window,help:pan_field_service.action_map
+msgid "No work orders here."
+msgstr ""
+
+#. module: pan_field_service
 #: model_terms:ir.actions.act_window,help:pan_field_service.action_work_orders_invoice
 msgid "No work orders to invoice."
 msgstr ""
@@ -1361,12 +1508,31 @@ msgid "Nobody was there"
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_routes.js:0
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_map_tiles__none
+msgid "None"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_partner__pan_geo_state__not_found
+msgid "Not found"
+msgstr ""
+
+#. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_repeat_search
 msgid "Not made"
 msgstr ""
 
 #. module: pan_field_service
 #. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Not on the map yet"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
 #: code:addons/pan_field_service/static/src/my_work/my_work.xml:0
 msgid "Not planned"
 msgstr ""
@@ -1452,7 +1618,15 @@ msgstr ""
 
 #. module: pan_field_service
 #. odoo-python
+#: code:addons/pan_field_service/models/pan_map_view.py:0
+msgid "Only work orders have a map view."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#. odoo-python
 #: code:addons/pan_field_service/controllers/portal.py:0
+#: code:addons/pan_field_service/static/src/map/map.xml:0
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Open"
 msgstr ""
@@ -1460,6 +1634,11 @@ msgstr ""
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
 msgid "Open the route"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_map_tiles__osm
+msgid "OpenStreetMap"
 msgstr ""
 
 #. module: pan_field_service
@@ -1585,6 +1764,20 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_form_mobile
 #: model_terms:ir.ui.view,arch_db:pan_field_service.report_work_order_document
 msgid "Photos"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Pin saved"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_location__pan_geo_state
+#: model:ir.model.fields,field_description:pan_field_service.field_fsm_person__pan_geo_state
+#: model:ir.model.fields,field_description:pan_field_service.field_res_partner__pan_geo_state
+#: model:ir.model.fields,field_description:pan_field_service.field_res_users__pan_geo_state
+msgid "Place on the map"
 msgstr ""
 
 #. module: pan_field_service
@@ -1743,8 +1936,16 @@ msgid "Resolution"
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_maps_url
 msgid "Route"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Route in Google Maps"
 msgstr ""
 
 #. module: pan_field_service
@@ -1756,6 +1957,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service.field_fsm_order__pan_sat
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__sat
 msgid "Sat"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Save"
 msgstr ""
 
 #. module: pan_field_service
@@ -1818,6 +2025,11 @@ msgid "Send cancellation"
 msgstr ""
 
 #. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_map
+msgid "Sends the address, without a name, to the geolocation service"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_message.py:0
 msgid "Sent to %s."
@@ -1841,6 +2053,17 @@ msgid "Set Recurring on the work order to repeat it."
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_partner__pan_geo_state__hand
+msgid "Set by hand"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Set pin"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_helpdesk.py:0
 msgid "Set the customer on ticket %s first."
@@ -1855,6 +2078,12 @@ msgstr ""
 #. module: pan_field_service
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_no_tax_form
 msgid "Set the tax"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "Show on the map"
 msgstr ""
 
 #. module: pan_field_service
@@ -2005,6 +2234,30 @@ msgstr ""
 
 #. module: pan_field_service
 #. odoo-python
+#: code:addons/pan_field_service/models/res_partner_geo.py:0
+msgid "The address of %s was not found on the map."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/res_config_settings.py:0
+msgid ""
+"The address of a map server has {z}, {x} and {y} in it, like "
+"https://tiles.example.com/{z}/{x}/{y}.png"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_location_form_map
+msgid "The address was not found on the map."
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_map
+msgid "The browser gets the pictures from this server"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
 #: code:addons/pan_field_service/migrations/19.0.1.5.0/end-migrate.py:0
 msgid ""
 "The clock on this order was still running when the next order was started. "
@@ -2105,6 +2358,12 @@ msgstr ""
 
 #. module: pan_field_service
 #. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_map.py:0
+msgid "The order is at another location now. Load the map again."
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0
 msgid ""
 "The report could not be made, so nothing was mailed to the customer. Print "
@@ -2186,6 +2445,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_repeat_update__later
 #: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat_stop__visits__later
 msgid "This and later visits"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_map.py:0
+msgid "This is not a place on the map."
 msgstr ""
 
 #. module: pan_field_service
@@ -2307,10 +2572,20 @@ msgid "To invoice"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_partner__pan_geo_state__wanted
+msgid "To look up"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pan_field_service.selection__fsm_order__pan_portal_status__to_sign
 msgid "To sign"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.fsm_order_search_map
+msgid "Today"
 msgstr ""
 
 #. module: pan_field_service
@@ -2335,6 +2610,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_report__type_id
 #: model_terms:ir.ui.view,arch_db:pan_field_service.pan_fsm_report_search
 msgid "Type"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_routes.js:0
+msgid "Unassigned"
 msgstr ""
 
 #. module: pan_field_service
@@ -2370,6 +2651,17 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_repeat__values
 msgid "Values"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model,name:pan_field_service.model_ir_ui_view
+msgid "View"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_actions_act_window_view__view_mode
+#: model:ir.model.fields,field_description:pan_field_service.field_ir_ui_view__type
+msgid "View Type"
 msgstr ""
 
 #. module: pan_field_service
@@ -2443,6 +2735,11 @@ msgid "When did you stop?"
 msgstr ""
 
 #. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_geo_when__map
+msgid "When somebody opens the map"
+msgstr ""
+
+#. module: pan_field_service
 #: model:ir.model.fields,help:pan_field_service.field_fsm_person__pan_user_id
 msgid "Who signs in to see this worker's orders."
 msgstr ""
@@ -2460,6 +2757,11 @@ msgstr ""
 #. module: pan_field_service
 #: model:ir.model.fields,field_description:pan_field_service.field_pan_fsm_finish__reason
 msgid "Why?"
+msgstr ""
+
+#. module: pan_field_service
+#: model:ir.model.fields.selection,name:pan_field_service.selection__res_config_settings__pan_geo_when__all
+msgid "With every work order"
 msgstr ""
 
 #. module: pan_field_service
@@ -2609,6 +2911,12 @@ msgid "Years"
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_routes.js:0
+msgid "Yes"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_finish.py:0
 msgid "You are not on %s."
@@ -2663,9 +2971,38 @@ msgid ""
 msgstr ""
 
 #. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Zoom in"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map_renderer.js:0
+msgid "Zoom out"
+msgstr ""
+
+#. module: pan_field_service
+#: model_terms:ir.ui.view,arch_db:pan_field_service.res_config_settings_map
+msgid "https://tiles.example.com/{z}/{x}/{y}.png"
+msgstr ""
+
+#. module: pan_field_service
 #. odoo-python
 #: code:addons/pan_field_service/models/fsm_order_signed.py:0
 msgid "nothing"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "of"
+msgstr ""
+
+#. module: pan_field_service
+#. odoo-javascript
+#: code:addons/pan_field_service/static/src/map/map.xml:0
+msgid "shown"
 msgstr ""
 
 #. module: pan_field_service

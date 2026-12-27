@@ -35,3 +35,6 @@ from . import res_users
 from . import ir_ui_menu
 from . import fsm_order_portal
 from . import fsm_order_message  # the plan and the stage are written by then
+from . import res_partner_geo
+from . import fsm_order_map
+from . import pan_map_view

@@ -13,7 +13,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | From an online appointment, with its details | missing | To build, with Open Appointments |
 | Planning by worker on a timeline | there | `pan_field_service_timeline`, comes with the Gantt view of Open Planning |
 | Visits that come back | there | Made ahead. Not: the next one only when the last is done |
-| Map of the day, itinerary, Google Maps | missing | Being built |
+| Map of the day, itinerary, Google Maps | there | Straight lines between the stops; Google Maps gives the roads |
 | Timer on the job, timesheets | there | |
 | Position of the worker when the timer runs | not doing | It follows people; in most of Europe that needs a reason per company and the works council |
 | Worksheets of your own, required fields, on the report | there | `pan_field_service_worksheet`, without Studio |
@@ -48,3 +48,6 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Late, in the analysis | Started more than 15 minutes after the plan, or not started by then |
 | A material without its serial number | Can be used: the office fills it in at the delivery |
 | Prices on a material | The office sets them; a technician does not see them |
+| Addresses on the map | Looked up by Odoo's geolocation when somebody opens the map, one a second, without a name. A company can turn it off or use its own server |
+| An address found only as a town | Counts as not found: a pin in the middle of a town sends a technician to the wrong door |
+| Moving a pin | The office only |

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service.MapController">
+        <div t-att-class="props.className" t-ref="root">
+            <Layout className="'o_pan_map_content'" display="props.display">
+                <t t-set-slot="control-panel-additional-actions">
+                    <CogMenu />
+                </t>
+                <t t-set-slot="layout-actions">
+                    <SearchBar toggler="searchBarToggler" />
+                </t>
+                <t t-set-slot="control-panel-navigation-additional">
+                    <t t-component="searchBarToggler.component" t-props="searchBarToggler.props" />
+                </t>
+                <t t-component="props.Renderer" t-props="rendererProps" />
+            </Layout>
+        </div>
+    </t>
+
+    <t t-name="pan_field_service.MapRenderer">
+        <div class="o_pan_map bg-view" t-ref="root" t-att-style="listStyle">
+            <div class="o_pan_map_list border-end">
+                <button type="button" class="o_pan_map_bar btn w-100 rounded-0 border-bottom" title="More or less list" aria-label="More or less list" t-on-pointerdown="pull" t-on-click="tapBar"><span /></button>
+                <div class="o_pan_map_stops">
+                    <div t-if="props.model.data.count > props.model.data.records.length" class="alert alert-warning mb-0 py-2 rounded-0" role="status">
+                        <t t-esc="props.model.data.records.length" /> of <t t-esc="props.model.data.count" /> shown
+                    </div>
+                    <div t-if="!sections.length" class="p-4 text-center text-muted">
+                        <t t-if="props.noContentHelp" t-out="props.noContentHelp" />
+                        <t t-else="">No work orders here.</t>
+                    </div>
+                    <section t-foreach="sections" t-as="section" t-key="section.key" class="o_pan_map_section">
+                        <header class="d-flex align-items-center gap-1 px-2 py-1 bg-100 border-bottom">
+                            <button type="button" class="o_pan_map_fold btn btn-link px-2 py-1" t-att-aria-expanded="state.folded.has(section.key) ? 'false' : 'true'" aria-label="Fold" t-on-click="() => this.fold(section)">
+                                <i class="fa" t-att-class="state.folded.has(section.key) ? 'fa-caret-right' : 'fa-caret-down'" />
+                            </button>
+                            <span class="o_pan_map_color rounded-circle flex-shrink-0" t-attf-style="background-color: {{section.color}}" />
+                            <button type="button" class="btn btn-link text-reset text-start fw-bold text-truncate flex-grow-1 px-1 py-1" title="Show on the map" t-on-click="() => this.zoomTo(section)" t-esc="title(section)" />
+                            <span class="badge text-bg-light" t-esc="section.stops.length" />
+                        </header>
+                        <t t-if="!state.folded.has(section.key)">
+                            <t t-set="routes" t-value="links(section)" />
+                            <div t-if="routes.length" class="o_pan_map_routes d-flex flex-wrap gap-2 px-3 py-2 border-bottom">
+                                <a t-foreach="routes" t-as="link" t-key="link_index" class="btn btn-sm btn-secondary" t-att-href="link.url" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa fa-map-o me-1" /><t t-if="routes.length === 1">Route in Google Maps</t><t t-else="">Route <t t-esc="link.from" /> - <t t-esc="link.to" /></t>
+                                </a>
+                            </div>
+                            <div t-foreach="section.stops" t-as="stop" t-key="stop.id" class="o_pan_map_stop border-bottom" t-att-class="{ o_pan_map_open: state.selected === stop.id, 'opacity-75': stop.record.is_closed }" t-att-data-id="stop.record.id">
+                                <button type="button" class="o_pan_map_row btn w-100 d-flex gap-2 text-start rounded-0 px-3 py-2" t-att-aria-expanded="state.selected === stop.id ? 'true' : 'false'" t-on-click="() => this.select(stop)">
+                                    <span class="o_pan_map_number rounded-circle flex-shrink-0" t-attf-style="background-color: {{stop.color}}" t-esc="stop.number || ''" />
+                                    <span class="flex-grow-1 min-w-0">
+                                        <span class="d-flex justify-content-between gap-2">
+                                            <span class="fw-bold text-truncate" t-esc="stop.record.display_name" />
+                                            <span class="text-nowrap" t-esc="time(stop.record)" />
+                                        </span>
+                                        <span class="d-block text-truncate" t-esc="customer(stop.record)" />
+                                        <span class="d-block text-muted small" t-att-class="{ 'text-truncate': state.selected !== stop.id }" t-esc="stop.record.pan_address || ''" />
+                                        <span t-if="problem(stop.record)" class="o_pan_map_problem d-block small text-warning-emphasis"><i class="fa fa-warning me-1" /><t t-esc="problem(stop.record)" /></span>
+                                    </span>
+                                </button>
+                                <div t-if="state.selected === stop.id" class="o_pan_map_details px-3 pb-3">
+                                    <div t-foreach="details(stop.record)" t-as="detail" t-key="detail.name" class="small">
+                                        <span class="text-muted me-1" t-esc="detail.string" /><t t-esc="detail.text" />
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
+                                        <button type="button" class="o_pan_map_go btn btn-primary" t-on-click="() => props.open(stop.record)">Open</button>
+                                        <a t-if="navigateUrl(stop.record)" class="o_pan_map_navigate btn btn-secondary" t-att-href="navigateUrl(stop.record)" target="_blank" rel="noopener noreferrer">Navigate</a>
+                                        <button t-if="stop.record.pan_place.move" type="button" class="o_pan_map_move btn btn-link" t-on-click="() => this.startMove(stop)"><t t-if="problem(stop.record)">Set pin</t><t t-else="">Move pin</t></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </section>
+                </div>
+            </div>
+            <div class="o_pan_map_place">
+                <div class="o_pan_map_canvas" t-ref="map" />
+                <div t-if="!state.hasTiles" class="o_pan_map_note badge text-bg-light border" role="status">No map background</div>
+                <div t-if="state.moving" class="o_pan_map_moving d-flex align-items-center gap-2 p-2 bg-view border rounded shadow">
+                    <span class="text-truncate fw-bold" t-esc="customer(state.moving.record) || state.moving.record.display_name" />
+                    <button type="button" class="btn btn-primary" t-att-disabled="state.saving" t-on-click="saveMove">Save</button>
+                    <button type="button" class="btn btn-secondary" t-att-disabled="state.saving" t-on-click="stopMove">Discard</button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
