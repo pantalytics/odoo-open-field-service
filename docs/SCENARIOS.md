@@ -2,7 +2,7 @@
 
 What people do with Field Service, what should happen, and what checks it.
 `unit` is a test in `pan_field_service/tests/` or that of another module here (the name
-after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P planner, W and X worksheets, T timeline, L load; one command:
+after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C customer, P planner, W and X worksheets, T timeline, L load; one command:
 `tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
 
 ## Planning (planner at a desk)
@@ -173,7 +173,7 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 74 | technician | A photo of 100 MB | Refused | ✗ Odoo's own upload limit (128 MB), not run |
 | 75 | technician | Emoji, right to left text and HTML in name, note and subject | Shown as typed | browser E12, unit test_odd_names |
 | 76 | technician | A form per kind of work | Worksheet templates | with `pan_field_service_worksheet`: Worksheets, below |
-| 77 | customer | Sees or signs the order on the portal | A page | ✗ not there; OCA `fieldservice_portal` shows orders |
+| 77 | customer | Sees or signs the order on the portal | Their own page, and a link by mail | The customer, below |
 | 78 | manager | Looks at the PDF | Fits the page | ✗ tests render HTML; seen by hand here without its styles, the lab cannot fetch them |
 | 113 | technician | Changes notes, photos, materials or the name after the signature, before Finish | Refused, for the office too, until the signature is removed | unit test_nobody_changes_it_under_the_signature |
 | 114 | technician | Remove signature | One click, a note says who and when; then the customer signs again | browser E20, unit test_remove_the_signature_and_sign_again |
@@ -189,6 +189,38 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 162 | technician | Taps the button of Finish without signature twice, with a reason of 4000 characters | One report | by hand in the browser |
 | 166 | technician | Finishes while the mail server is down | Done; the mail shows as failed on the order | by hand in the shell |
 | 167 | technician | Says Can't do, the answer gets lost; says it again | ✗ the order is back with the planner, and the second time Odoo's own access error shows | by hand in the shell |
+
+## The customer: portal, link and messages
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 430 | customer | Opens Work Orders on the portal | The planned, running, Done and cancelled orders of their company, with search, sort, filter and pages; in their own language, on a phone too | browser C1, unit test_who_sees_an_order, test_search_sort_and_pages, test_the_home_page |
+| 431 | customer | Looks for an order without a worker or a time | Not there until it is planned | unit test_not_what_is_still_being_planned |
+| 432 | customer | Opens an order before the work is done | When, who, where and the request; no notes, no internal instructions, no prices | browser C1, unit test_what_is_not_for_the_customer |
+| 433 | customer | Opens an order that is Done | What is on the report, and the PDF | browser C2, unit test_what_is_not_for_the_customer |
+| 434 | other customer | Opens, downloads or signs the order of somebody else by its number | Their own portal, nothing of the order | unit test_another_customer, test_another_company |
+| 435 | visitor | Opens an order or its PDF without a link | Asked to sign in | unit test_a_visitor_without_a_link |
+| 436 | portal user | Reads orders, photos or materials over RPC | Refused; the page needs no right on a model | unit test_no_right_on_the_models |
+| 437 | colleague | Opens Work Orders on the portal | No more than they see in Odoo | unit test_a_colleague_sees_no_more_than_in_odoo |
+| 438 | manager | Has OCA `fieldservice_portal` too | One entry on the portal, ours; theirs for who has no order in ours | unit test_ocas_portal_next_to_it, with their module installed by hand |
+| 439 | technician | Finishes while nobody is home, and asks the customer to sign | Done, one mail with a link, sent to the address they saw | browser C2, unit test_finish_and_ask, test_finish_and_ask_without_an_address |
+| 440 | planner | Asks to sign on the form of a Done order, twice | One mail; after a minute again, with the same link | browser C3, unit test_ask_once, test_when_not_to_ask |
+| 441 | customer | Signs with the link | Signed as on the phone, and the signed report comes by mail | browser C2, unit test_sign_with_the_link, test_sign_when_signed_in |
+| 442 | mail scanner | Opens the link | Nothing changes | unit test_opening_the_link_changes_nothing |
+| 443 | customer | The office changes the report while they read it | Not signed: they read it again first | browser C3, unit test_changed_while_they_read |
+| 444 | two customers | Sign at the same time | The first one counts, one report; the other reads that there is nothing to sign | unit test_signed_twice; six at once by hand |
+| 445 | somebody | Has a wrong link, or one of a cancelled, deleted or moved order, or of a former customer | This link does not work any more | browser C4, unit test_a_wrong_token, test_the_link_ends |
+| 446 | customer | Signs without a name, with a broken picture or a file that is none | Refused | unit test_what_is_no_signature, test_a_name_is_text |
+| 447 | technician | Goes on with the work after asking | The link shows no report and signs nothing until it is Done | unit test_opened_again |
+| 448 | anybody | Looks for the link in Odoo | Only the mail to who was asked has it | unit test_the_token_is_nobodys, test_the_link_is_in_the_mail_alone, test_a_copy_is_not_asked |
+| 449 | technician | Presses On my way, twice | One message to the customer with name and time: a text message with Odoo's SMS installed, else a mail | browser C5, unit test_on_my_way, test_on_my_way_in_a_text |
+| 450 | technician | On my way on a closed order, one of somebody else, or to a customer without phone and email | Says so, nothing is sent | unit test_not_on_my_way, test_nobody_to_tell |
+| 451 | planner | Sends the appointment, moves it, cancels it | A mail each time the planner presses, with a calendar file of the same appointment | browser C6, unit test_the_office_sends_the_appointment, test_cancelled_a_moment_after_it_was_sent |
+| 452 | manager | Turns on Mail appointments | Planned, moved and cancelled are mailed by themselves; another subject or worker is not | browser C7, unit test_by_itself, test_several_at_once |
+| 453 | manager | Imports orders, or plans in the past | No mail | unit test_not_from_the_system_and_not_for_the_past |
+| 454 | planner | Plans for a customer without email, or somebody deleted the template | Planned; the order says nothing was sent | unit test_the_plan_stands_without_a_mail |
+| 455 | customer | Gets a message in summer or winter time, in Dutch | The time on the clock at the location, in their language | unit test_summer_time, test_the_contact_in_their_language |
+| 456 | customer | A real text message or mail arrives | It arrives | ✗ the lab sends nothing; the queue is checked |
 
 ## Worksheets (`pan_field_service_worksheet`)
 

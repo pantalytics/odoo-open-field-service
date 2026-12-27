@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- What the customer is sent: the technician on the phone, the office on its form. -->
+    <record id="fsm_order_form_mobile_customer" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.mobile.customer</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="fsm_order_form_mobile" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='pan_actions']" position="inside">
+                <button
+                    name="pan_action_on_my_way"
+                    type="object"
+                    string="On my way"
+                    icon="fa-car"
+                    class="btn btn-secondary btn-lg py-3"
+                    invisible="is_closed or pan_my_clock or pan_signed or not pan_on_order"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fsm_order_form_customer" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.customer</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="fsm_order_form_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@id='action_cancel']" position="before">
+                <field name="pan_can_ask_signature" invisible="1" />
+                <field name="pan_appointment_news" invisible="1" />
+                <button
+                    name="pan_action_ask_signature"
+                    type="object"
+                    string="Ask to sign"
+                    groups="fieldservice.group_fsm_user_own"
+                    invisible="not pan_can_ask_signature"
+                />
+                <button
+                    name="pan_action_send_appointment"
+                    type="object"
+                    string="Send appointment"
+                    groups="fieldservice.group_fsm_user_own"
+                    invisible="pan_appointment_news not in ('confirmed', 'changed')"
+                />
+                <button
+                    name="pan_action_send_appointment"
+                    type="object"
+                    string="Send cancellation"
+                    groups="fieldservice.group_fsm_user_own"
+                    invisible="pan_appointment_news != 'cancelled'"
+                />
+            </xpath>
+            <xpath expr="//field[@name='scheduled_date_end']" position="after">
+                <field name="pan_told_start" invisible="not pan_told_start" />
+            </xpath>
+            <xpath expr="//field[@name='pan_unsigned_reason']" position="after">
+                <field name="pan_sign_asked_on" invisible="not pan_sign_asked_on" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

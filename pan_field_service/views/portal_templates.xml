@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="portal_my_home" name="Work Orders" inherit_id="portal.portal_my_home" customize_show="True" priority="45">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_service_category_enable" t-value="True" />
+        </xpath>
+        <div id="portal_service_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/pan_field_service/static/src/img/work_orders.svg'" />
+                <t t-set="title">Work Orders</t>
+                <t t-set="url" t-value="'/my/work_orders'" />
+                <t t-set="text">See your appointments and reports</t>
+                <t t-set="placeholder_count" t-value="'pan_work_order_count'" />
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_breadcrumbs" name="Work Orders in the breadcrumbs" inherit_id="portal.portal_breadcrumbs" priority="45">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'pan_work_order'" t-attf-class="breadcrumb-item #{'' if work_order else 'active'}">
+                <a t-if="work_order" href="/my/work_orders">Work Orders</a>
+                <t t-else="">Work Orders</t>
+            </li>
+            <li t-if="page_name == 'pan_work_order' and work_order" class="breadcrumb-item active" t-out="work_order.name" />
+        </xpath>
+    </template>
+
+    <template id="portal_work_order_status">
+        <t t-set="colors" t-value="{'planned': 'info', 'in_progress': 'info', 'to_sign': 'warning', 'done': 'success'}" />
+        <span t-attf-class="badge rounded-pill text-bg-#{colors.get(order.pan_portal_status, 'secondary')}" t-field="order.pan_portal_status" />
+    </template>
+
+    <template id="portal_my_work_orders" name="My Work Orders">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True" />
+            <t t-call="portal.portal_searchbar" />
+            <div t-if="not work_orders" class="alert alert-warning" role="alert">There are no work orders.</div>
+            <t t-else="" t-call="portal.portal_table">
+                <thead>
+                    <tr class="active">
+                        <th>Number</th>
+                        <th class="w-25">Subject</th>
+                        <th>Planned</th>
+                        <th class="d-none d-md-table-cell">Location</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="work_orders" t-as="order">
+                        <td><a t-attf-href="/my/work_orders/#{order.id}" t-out="order.name" /></td>
+                        <td class="text-wrap" t-out="order.pan_title or ''" />
+                        <td t-out="order._pan_when_short()" />
+                        <td class="d-none d-md-table-cell" t-out="order.pan_address or order.location_id.display_name" />
+                        <td class="text-end"><t t-call="pan_field_service.portal_work_order_status" /></td>
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_work_order" name="My Work Order">
+        <t t-call="portal.portal_layout">
+            <!-- Without website nothing says the language, and the pad of Odoo is English. -->
+            <t t-set="html_data" t-value="{'lang': (request.env.lang or 'en_US').replace('_', '-')}" />
+            <t t-set="order" t-value="work_order" />
+            <div class="o_pan_portal_work_order mx-auto" style="max-width: 900px;">
+                <div t-if="message == 'signed' and order.pan_signed" class="alert alert-success" role="status">Thank you. Your signature is saved.</div>
+                <div t-if="message == 'already'" class="alert alert-info" role="status">There is nothing to sign any more.</div>
+                <div t-if="message == 'changed' and to_sign" class="alert alert-warning" role="alert">The report was changed while you were reading it. Read it again, then sign.</div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h2 class="mb-0">Work order <span t-out="order.name" /></h2>
+                    <t t-call="pan_field_service.portal_work_order_status" />
+                </div>
+                <div t-if="report" class="d-flex flex-wrap gap-2 mb-4 d-print-none">
+                    <a t-if="to_sign" href="#sign" class="btn btn-primary"><i class="fa fa-pencil me-1" />Sign</a>
+                    <a t-att-href="pdf_url" t-attf-class="btn #{'btn-light' if to_sign else 'btn-primary'}"><i class="fa fa-download me-1" />Download</a>
+                </div>
+                <div t-if="report" class="o_pan_portal_report text-break" t-out="report" />
+                <t t-else="">
+                    <table class="table table-sm">
+                        <tr t-if="order.scheduled_date_start">
+                            <th class="w-25">When</th>
+                            <td t-out="order._pan_when(order.scheduled_date_start, order.scheduled_date_end)" />
+                        </tr>
+                        <tr t-if="order.person_id or order.person_ids">
+                            <th>Technician</th>
+                            <td t-out="', '.join((order.person_id | order.person_ids).mapped('name'))" />
+                        </tr>
+                        <tr>
+                            <th class="w-25">Location</th>
+                            <td><span t-out="order.location_id.display_name" /><br /><span t-out="order.pan_address" /></td>
+                        </tr>
+                    </table>
+                    <div t-if="order.pan_title or not is_html_empty(order.description)" class="text-break mt-4">
+                        <h4>The request</h4>
+                        <strong t-if="order.pan_title" t-out="order.pan_title" />
+                        <div t-if="order.description" t-out="order.description" />
+                    </div>
+                </t>
+                <div t-if="to_sign" id="sign" class="card mt-4 d-print-none">
+                    <div class="card-body">
+                        <h4>Sign</h4>
+                        <t t-call="portal.signature_form">
+                            <t t-set="call_url" t-value="sign_url" />
+                            <t t-set="default_name" t-value="''" />
+                            <t t-set="send_label">Sign</t>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_work_order_gone" name="Work order link that ended">
+        <t t-call="portal.portal_layout">
+            <div class="alert alert-warning text-center mt-5" role="alert">This link does not work any more.</div>
+        </t>
+    </template>
+</odoo>

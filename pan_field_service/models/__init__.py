@@ -22,5 +22,8 @@ from . import pan_fsm_material
 from . import res_partner
 from . import product_product
 from . import res_company
+from . import res_config_settings
 from . import res_users
 from . import ir_ui_menu
+from . import fsm_order_portal
+from . import fsm_order_message  # the plan and the stage are written by then

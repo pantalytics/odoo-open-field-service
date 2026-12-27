@@ -160,6 +160,14 @@ Added here:
   an order at that contact's address. OCA needs a service location for it;
   it is made the first time, and the contact stays what it was. An order has
   a Subject next to its number.
+- **The customer.** Work Orders on the portal: the planned and done orders of the
+  customer and of who is the contact at the location, with the report and its PDF. When
+  nobody is home the technician finishes with Ask the customer to sign, or the office
+  presses Ask to sign: the customer gets a link by mail and signs online, under the same
+  rules as on the phone. On my way sends the technician's name and time, by text message
+  when Odoo's SMS is installed and else by mail. Send appointment mails the time with a
+  calendar file; Settings, Field Service, Mail appointments (off) does it on every plan,
+  move and cancellation.
 - **Dutch.** All words of this app, and those of OCA's `fieldservice`,
   `fieldservice_account` and `base_territory`, which have no Dutch of their own. The
   report, the mail with it and the invoice line of the hours are in the language of the
@@ -231,6 +239,8 @@ notes before you invoice.
 | `pan_field_service/models/res_company.py`, `product_product.py`, `wizard/pan_fsm_no_tax.py` | Sales tax on the hours, and the question when it is missing |
 | `pan_field_service/models/account_move_line.py` | Credit notes belong to the order too; what counts as hours |
 | `pan_field_service/models/fsm_order_finish.py` | Finish and the report mail |
+| `pan_field_service/controllers/portal.py`, `models/fsm_order_portal.py` | The portal, the link and signing online |
+| `pan_field_service/models/fsm_order_message.py`, `wizard/pan_fsm_finish_customer.py` | On my way, appointments, asking to sign |
 | `pan_field_service/models/fsm_person.py` | The User of a worker |
 | `pan_field_service/i18n/`, `i18n_extra/`, `own_texts.py`, `hooks.py` | Our Dutch, that for OCA's screens, and keeping the names somebody gave |
 | `pan_field_service/models/languages.py`, `oca_words.py` | Which language a reader gets, and what OCA's code says in Dutch |
@@ -299,8 +309,6 @@ What Odoo Enterprise's Field Service has and this does not:
   `fieldservice_recurring`.
 - Working without a connection. An order that is open stays on the screen and its
   worksheets are saved when the connection is back; opening another one needs it.
-- A text message to the customer when the technician is on the way.
-- A signature asked by mail when nobody is home.
 - Other languages than English and Dutch.
 
 ## Known in OCA fieldservice
