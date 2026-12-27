@@ -367,6 +367,19 @@ odoo-open-appointments, `OPEN_APPOINTMENTS=/path`; without it, and without a bra
 script says that it was not run. Last run against OCA/field-service
 `a24a071f`.
 
+## What changed in 19.0.1.9.0
+
+- Visits that come back, a map of the day with its route, a page for the customer to follow and sign an
+  order, products from a catalog with lots, prices and a quotation for extra work, and an analysis.
+- New modules beside it: working without a network (`pan_field_service_offline`), all technicians on a
+  timeline (`pan_field_service_timeline`) and orders from online appointments
+  (`pan_field_service_appointment`). They install themselves in a new database. After an update of an
+  existing one, install them once in Apps.
+- Worksheet questions can depend on an earlier answer.
+- The form on the phone waits for the order itself and no longer shows what the browser kept from last
+  time: what somebody typed in that moment got lost. Without a connection the form does not open; the page
+  for work without a network does.
+
 ## What changed in 19.0.1.8.5
 
 For who uses `pan_field_service` alone:

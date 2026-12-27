@@ -17,7 +17,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Timer on the job, timesheets | there | |
 | Position of the worker when the timer runs | not doing | It follows people; in most of Europe that needs a reason per company and the works council |
 | Worksheets of your own, required fields, on the report | there | `pan_field_service_worksheet`, without Studio |
-| Worksheet questions that show depending on an answer | missing | To build |
+| Worksheet questions that show depending on an answer | there | On a phone, without a network, on the report and in the signature: a hidden question is not asked and not printed |
 | Products from a catalog | there | Lots and serial numbers by a scanner that types, not the camera |
 | Default warehouse per worker (the van) | there | |
 | Time and material invoicing | there | |

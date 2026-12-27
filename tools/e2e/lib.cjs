@@ -21,22 +21,8 @@ async function login(user, { phone = false } = {}) {
     page.errors = [];
     page.on("pageerror", (e) => page.errors.push(["JS", e.stack || e, e.cause && `Cause: ${e.cause.stack || e.cause}`].filter(Boolean).join(" ")));
     // Odoo catches an error of a screen and shows "Oops!".
-    page.on("console", async (m) => {
-        if (m.type() !== "error" || !/OwlError|Uncaught/.test(m.text())) return;
-        const at = page.errors.push(m.text()) - 1;
-        const why = await m.args()[0]?.evaluate((e) => e?.cause && String(e.cause.stack || e.cause)).catch(() => "");
-        if (why) page.errors[at] += ` ${why}`;
-    });
+    page.on("console", (m) => m.type() === "error" && /OwlError|Uncaught/.test(m.text()) && page.errors.push(m.text()));
     page.on("response", (r) => r.status() >= 500 && page.errors.push(`${r.status()} ${r.url()}`));
-    // The page that is left may have been reading something: that is no error of the screen.
-    const goto = page.goto.bind(page);
-    page.goto = async (...args) => {
-        const before = page.errors.length;
-        const answer = await goto(...args);
-        const others = page.errors.splice(before).filter((text) => !/Caused by: ConnectionLostError/.test(text));
-        page.errors.push(...others);
-        return answer;
-    };
     await page.goto(U + "/web/login");
     await page.fill("#login", user);
     await page.fill("#password", user);

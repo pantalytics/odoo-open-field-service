@@ -59,6 +59,9 @@ did not run in the database that should have run it.
   `pan_started_at` and `pan_started_by_id` on the order follow it.
 - What a signature covers is `SIGNED` in `fsm_order_signed.py`. A model that
   hangs on an order, its files too (`ir_attachment.py`), calls `_pan_check_not_signed_off()` before and after its write.
+- A visit that comes back is a `pan.fsm.repeat`; its orders carry `pan_repeat_id`.
+- A screen somebody types in while it opens has a model with `withCache = false`: Odoo shows what the
+  browser kept first, and what is typed in that moment is lost.
 - A line somebody adds on the phone inherits `pan.fsm.resend` and has `pan_key` in its view, or
   a save sent twice makes it twice. A button pressed too late answers with `_pan_say()`, not
   with an error: after an error the screen stays as it was.

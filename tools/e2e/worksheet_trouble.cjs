@@ -31,7 +31,11 @@ const leave = async (page, accept) => {
 // Only the calls: the page itself loads.
 const cut = async (page, on) => {
     if (on) await page.route("**/*", (route) => (route.request().method() === "POST" ? route.abort("internetdisconnected") : route.continue()));
-    else await page.unroute("**/*");
+    else {
+        await page.unroute("**/*");
+        // A screen that opened in between could not read: that is what was asked for here.
+        page.errors = page.errors.filter((text) => !/Caused by: ConnectionLostError/.test(text));
+    }
 };
 const sizes = (locator) => locator.evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.top, r.width, r.height].map(Math.round)));
 
