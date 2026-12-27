@@ -15,6 +15,8 @@
 #   timeline: with the Gantt view of odoo-open-planning, where pan_field_service_timeline
 #          installs itself. Its tests with and without hr, those of pan_field_service next to it, then it
 #          is uninstalled in use, comes back, and goes along with pan_web_gantt.
+#   appointment: next to Open Appointments, where pan_field_service_appointment installs itself. Its
+#          tests, those of pan_field_service and of pan_appointments next to it, then it is uninstalled in use.
 #
 # Default: the official Odoo image, Docker only (CI and laptops).
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead,
@@ -24,8 +26,9 @@
 # OCA_REF: the branch to clone (default the series).
 # OPEN_PLANNING: a checkout of pantalytics/odoo-open-planning. Without it the branch of the series is
 #   cloned; while there is none the mode timeline is NOT RUN, which fails when MODES asks for it.
+# OPEN_APPOINTMENTS: the same for pantalytics/odoo-open-appointments and the mode appointment.
 # ODOO_IMAGE / PG_IMAGE override the images (e.g. a registry mirror).
-# MODES: which databases to run (default "alone with update worksheets timeline").
+# MODES: which databases to run (default "alone with update worksheets timeline appointment").
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 series="$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('$here/pan_field_service/__manifest__.py').read())['version'].split('.')[:2]))")"
@@ -50,8 +53,8 @@ hd="${OCA_HELPDESK:-}"
 echo "OCA/field-service at $(git -C "$fsm" rev-parse HEAD 2>/dev/null || echo unknown)"
 echo "OCA/helpdesk at $(git -C "$hd" rev-parse HEAD 2>/dev/null || echo unknown)"
 
-planning=""  # The Gantt view: only on the addons path of the mode timeline.
-notrun=""
+planning=""  # The Gantt view, or Open Appointments: only on the addons path of the mode that needs it.
+notrun=()
 
 if [[ -z "${ODOO_SRC:-}" ]]; then
   docker network create "$net" >/dev/null
@@ -144,24 +147,28 @@ worksheets() {  # its tests, two people at once, and uninstalled in use
   echo "worksheets: two people and uninstall ok" >> "$work/summaries"
 }
 
-timeline() {  # its tests with and without hr, and uninstalled in use
-  local db="fsm_ci_timeline_$$" steps=timeline_steps mode
-  planning="${OPEN_PLANNING:-}"
+other() {  # other <mode> <repository> <variable>: a checkout of ours next to this one, or say loudly there is none
+  local repo="https://github.com/pantalytics/$2"
+  planning="${!3:-}"
   if [[ -z "$planning" ]]; then
-    local repo=https://github.com/pantalytics/odoo-open-planning
     if ! GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --heads "$repo" "$series" >/dev/null 2>&1; then
-      notrun="timeline NOT RUN: $repo has no branch $series that can be read. Give a checkout with OPEN_PLANNING=/path."
-      echo "!!! $notrun"
-      [[ -z "${GITHUB_ACTIONS:-}" ]] || echo "::warning title=Not tested::$notrun"
+      notrun+=("$1 NOT RUN: $repo has no branch $series that can be read. Give a checkout with $3=/path.")
+      echo "!!! ${notrun[-1]}"
+      [[ -z "${GITHUB_ACTIONS:-}" ]] || echo "::warning title=Not tested::${notrun[-1]}"
       [[ -z "${MODES:-}" ]] || exit 1
-      return 0
+      return 1
     fi
-    planning="$work/open-planning"
+    planning="$work/$2"
     GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --branch "$series" "$repo" "$planning"
   fi
-  [[ -f "$planning/pan_web_gantt/__manifest__.py" ]] || { echo "No pan_web_gantt in $planning."; exit 1; }
   planning="$(cd "$planning" && pwd)"
-  echo "odoo-open-planning at $(git -C "$planning" rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "$2 at $(git -C "$planning" rev-parse HEAD 2>/dev/null || echo unknown)"
+}
+
+timeline() {  # its tests with and without hr, and uninstalled in use
+  local db="fsm_ci_timeline_$$" steps=timeline_steps mode
+  other timeline odoo-open-planning OPEN_PLANNING || return 0
+  [[ -f "$planning/pan_web_gantt/__manifest__.py" ]] || { echo "No pan_web_gantt in $planning."; exit 1; }
   # Nobody names pan_field_service_timeline: it has to come by itself.
   run timeline pan_field_service,pan_web_gantt_resource "/pan_field_service_timeline,/pan_field_service" none
   run timeline_hr pan_field_service,pan_web_gantt_resource,hr_timesheet /pan_field_service_timeline none
@@ -178,16 +185,34 @@ timeline() {  # its tests with and without hr, and uninstalled in use
   planning=""
 }
 
-for mode in ${MODES:-alone with update worksheets timeline}; do
+appointment() {  # next to Open Appointments, and uninstalled in use
+  local db="fsm_ci_appointment_$$" steps=appointment_steps
+  other appointment odoo-open-appointments OPEN_APPOINTMENTS || return 0
+  [[ -f "$planning/pan_appointments/__manifest__.py" ]] || { echo "No pan_appointments in $planning."; exit 1; }
+  # Nobody names pan_field_service_appointment: it has to come by itself.
+  run appointment pan_field_service,pan_appointments "/pan_field_service_appointment,/pan_field_service,/pan_appointments" none
+  grep -q "pan_field_service_appointment.tests" "$work/appointment.log" || { echo "The tests of the appointments did not run."; exit 1; }
+  echo "=== appointment: uninstall"
+  step "$db" -i pan_field_service,pan_appointments --stop-after-init </dev/null
+  step "$db" shell < "$here/tools/appointment_uninstall.py"
+  [[ -z "${ODOO_SRC:-}" ]] || PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
+  grep -q "^CI appointment uninstall: ok" "$work/appointment_steps.log" || { echo "appointment: uninstall failed"; exit 1; }
+  ! grep -E " (ERROR|CRITICAL) " "$work/appointment_steps.log" || { echo "appointment: errors in the log"; exit 1; }
+  echo "appointment: uninstall ok" >> "$work/summaries"
+  planning=""
+}
+
+for mode in ${MODES:-alone with update worksheets timeline appointment}; do
   case "$mode" in
     alone) run alone pan_field_service "/pan_field_service,/pan_field_service_offline,/fieldservice" off ;;
     with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet,sale_stock,helpdesk_mgmt_fieldservice,fieldservice_sale,pan_field_service_worksheet "/pan_field_service,/pan_field_service_helpdesk,/pan_field_service_offline,/pan_field_service_worksheet" on ;;
     update) update ;;
     worksheets) worksheets ;;
     timeline) timeline ;;
+    appointment) appointment ;;
     *) echo "Unknown mode $mode"; exit 1 ;;
   esac
 done
-if [[ -n "$notrun" ]]; then echo "=== what ran is green, not everything ran"; else echo "=== all green"; fi
-cat "$work/summaries"
-[[ -z "$notrun" ]] || echo "!!! $notrun"
+if [[ ${#notrun[@]} -gt 0 ]]; then echo "=== what ran is green, not everything ran"; else echo "=== all green"; fi
+[[ ! -f "$work/summaries" ]] || cat "$work/summaries"
+for missing in "${notrun[@]}"; do echo "!!! $missing"; done

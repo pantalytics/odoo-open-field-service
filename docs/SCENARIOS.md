@@ -2,7 +2,7 @@
 
 What people do with Field Service, what should happen, and what checks it.
 `unit` is a test in `pan_field_service/tests/` or that of another module here (the name
-after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C customer, P planner, W and X worksheets, T timeline, O offline, 46x materials, L load; one command:
+after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C customer, P planner, W and X worksheets, T timeline, A appointments, O offline, 46x materials, L load; one command:
 `tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
 
 ## Planning (planner at a desk)
@@ -279,6 +279,31 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C cust
 | 454 | planner | Plans for a customer without email, or somebody deleted the template | Planned; the order says nothing was sent | unit test_the_plan_stands_without_a_mail |
 | 455 | customer | Gets a message in summer or winter time, in Dutch | The time on the clock at the location, in their language | unit test_summer_time, test_the_contact_in_their_language |
 | 456 | customer | A real text message or mail arrives | It arrives | ✗ the lab sends nothing; the queue is checked |
+
+## From an online appointment (`pan_field_service_appointment`, with odoo-open-appointments)
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 480 | manager | Turns on Create Work Orders on an appointment type, with an order type, team or template | Every booking of that type from now on makes a work order with them; without the switch nothing | browser A01, unit test_type_team_and_template, test_only_with_the_switch |
+| 481 | customer | Books online and answers the questions | One work order: subject, customer, location, planned start and end, the colleague as worker, the answers in the description | browser A02, unit test_a_booking_makes_one_order, test_answers_in_the_description |
+| 482 | customer | Books without an address | The order is there, with a location without a street and the warning that there is no address | browser A02, unit test_a_customer_without_an_address |
+| 483 | customer | Books somebody who is no worker | An order without a worker, for the planner | unit test_a_colleague_who_is_no_worker |
+| 484 | office | Confirms a request, two at once | No order until then, one after it | unit test_a_request_waits, test_confirmed_twice |
+| 485 | customer | Moves or cancels with the link | The order moves or is cancelled with it; one mail | browser A06, unit test_moved_by_the_customer, test_cancelled |
+| 486 | office | Gives the appointment to a colleague, or to another customer | The order follows; a worker the planner chose stays | unit test_moved_to_a_colleague, test_a_worker_the_office_chose_stays, test_another_customer |
+| 487 | customer | Moves or cancels when the order was started, signed or closed | The order stays, the planner gets an activity | unit test_started_is_for_the_office, test_signed_is_for_the_office |
+| 488 | office | Books a cancelled appointment again | The same order comes back | unit test_booked_again |
+| 489 | planner | Moves the order, or gives it to another worker | The appointment moves too, and the customer gets its mail, once, also with Mail appointments on | browser A05, unit test_moved, test_moved_on_the_form, test_to_another_worker, test_the_customer_hears_it_once |
+| 490 | planner | Moves the order over another appointment of that worker | Refused, nothing changes | unit test_on_another_appointment |
+| 491 | planner | Takes the time off | The appointment stays, the order says that the customer still has one | unit test_without_a_time |
+| 492 | planner | Cancels the order | The appointment is cancelled, one mail | unit test_cancelled |
+| 493 | technician | Finishes before the time of the appointment | It is Attended: no reminder goes out | unit test_done_before_its_time |
+| 494 | customer | Looks for a time when the worker is on a work order | Not free, also as one of several workers; the order of the appointment itself is not in the way | unit test_an_order_takes_its_time, test_as_one_of_the_workers, test_its_own_order_is_not_in_the_way |
+| 495 | customer | Books while the planner plans the same worker | Never both unseen: who is second sees the other | unit test_the_office_plans_while_a_customer_books |
+| 496 | planner, technician | Goes from the appointment to the order and back, also on a phone | A button on both, only for what they may see | browser A03, A04, unit test_who_may_what |
+| 497 | planner | Makes the order of an appointment from before the switch, or when it could not be made | Create Work Order on the appointment, one also when two press | unit test_an_import_makes_nothing, test_made_by_hand_twice, test_a_booking_goes_on_when_the_order_cannot_be_made |
+| 498 | manager | Imports appointments | No orders, no mails | unit test_an_import_makes_nothing, test_the_import_of_a_change |
+| 499 | manager | Installs Field Service without Open Appointments, adds it later, uninstalls the module | Nothing, then it comes by itself; the orders and appointments stay | `tools/ci_test.sh` alone, appointment |
 
 ## Worksheets (`pan_field_service_worksheet`)
 
