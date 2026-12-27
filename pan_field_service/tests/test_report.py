@@ -247,6 +247,7 @@ class TestReportAnyOrderOfEvents(billing.TestAnyOrderOfEvents):
     """The same random events: after each, the report has the hours that Create
     invoice has."""
 
+    allow_inherited_tests_method = True
     ROUNDS = 5
 
     def setUp(self):
