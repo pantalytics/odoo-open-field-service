@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The same for everybody: it stays on the phone. No session, no token, no name. -->
+    <template id="today" name="Work without a connection">
+        <html>
+            <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+                <meta name="theme-color" content="#714B67" />
+                <meta name="robots" content="noindex" />
+                <title>My work today</title>
+                <link rel="manifest" href="/field-service/manifest.webmanifest" crossorigin="use-credentials" />
+                <link rel="icon" type="image/png" href="/pan_field_service_offline/static/img/icon-192.png" />
+                <link rel="apple-touch-icon" href="/pan_field_service_offline/static/img/icon-192.png" />
+                <t t-call-assets="pan_field_service_offline.assets_today" t-js="false" />
+                <t t-call-assets="pan_field_service_offline.assets_today" t-css="false" defer_load="True" />
+            </head>
+            <body class="o_pan_today_body">
+                <div id="o_pan_today" />
+            </body>
+        </html>
+    </template>
+</odoo>

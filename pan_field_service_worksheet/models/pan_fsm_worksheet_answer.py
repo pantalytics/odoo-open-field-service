@@ -153,7 +153,8 @@ class PanFsmWorksheetAnswer(models.Model):
             if not vals["number_filled"]:
                 vals["value_number"] = 0.0
         # Saved already, and sent again by a phone that did not hear it.
-        vals = self.env["fsm.order"]._pan_changed(self, vals)
+        order_model = self.env["fsm.order"]
+        vals = order_model._pan_changed(self, vals)
         if not vals:
             return True
         if seen is not None and self._pan_is_newer(seen):
@@ -168,7 +169,7 @@ class PanFsmWorksheetAnswer(models.Model):
         imported = is_import(self.env)
         if "signature" in vals and not imported:
             # The moment they sign, not one that somebody sends.
-            vals["signature_on"] = vals["signature"] and fields.Datetime.now()
+            vals["signature_on"] = vals["signature"] and order_model._pan_moment()
         order = self.sudo().order_id.with_env(self.env)
         order._pan_wait_for_who_signs()
         order._pan_check_not_signed_off()
@@ -181,7 +182,7 @@ class PanFsmWorksheetAnswer(models.Model):
             vals |= {
                 "version": self.version + 1,
                 "filled_by_id": self.env.uid,
-                "filled_on": fields.Datetime.now(),
+                "filled_on": order_model._pan_moment(),
             }
         # Its size was read just now, and a write leaves that as it was.
         self.invalidate_recordset(["photo", "signature"])

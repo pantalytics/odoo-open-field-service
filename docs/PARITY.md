@@ -26,7 +26,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Prices on or off the report | there | The report has no prices |
 | Customer portal: orders, report, sign online | there | |
 | A text message to the customer | there | On my way by text or mail; the appointment itself by mail, off until a company turns it on |
-| Working without a network | missing | Being built |
+| Working without a network | there | `pan_field_service_offline`. Not tried on a real phone |
 | Analysis of work orders | missing | Being built |
 | Planning of shifts next to it | there | Open Planning |
 
@@ -43,3 +43,5 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | What a customer hears of a series | The visit that was planned. A later one when the office sends it, and its changes from then on |
 | The portal | Our own, not OCA `fieldservice_portal`: that one gives customers read rights on the model and has no report or signing. For the owner or contact of the location and their company |
 | Signing online | Only for a finished order that was sent to be signed, and only on the report that was read. The link ends when the order is cancelled or the customer changes |
+| Without a network | A page of its own, as Odoo's web client cannot start without one. What was pressed goes through the normal buttons later, once, at the moment it was pressed |
+| The office changed the same thing meanwhile | Nothing is overwritten: the technician chooses. When it is something the customer signed for, the customer signs again |

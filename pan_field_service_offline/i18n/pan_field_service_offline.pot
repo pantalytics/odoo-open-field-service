@@ -1,0 +1,849 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_field_service_offline
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 07:00+0000\n"
+"PO-Revision-Date: 2026-12-27 07:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid ""
+"%(name)s signed on the phone on %(signed)s, without a connection. It came in"
+" on %(received)s."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_moment.py:0
+msgid "%(user)s started on %(order)s after that and is still working."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.js:0
+msgid "%s changes wait"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.js:0
+msgid "1 change waits"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Add"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Add a product"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "Answer these questions first"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Back"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Can't do"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Cancel"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Clear"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Connected"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "Copied"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Copy"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__create_uid
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__create_date
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_data.py:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Customer"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Customer signature"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__device
+msgid "Device"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Discard"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Discard all"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_ir_http__display_name
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__display_name
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__display_name
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Download"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model,name:pan_field_service_offline.model_fsm_order
+msgid "Field Service Order"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Fill in the customer's name."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "Fill in when you stopped."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "Fill in why there is no signature."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "Fill in why."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Finish"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Finish without signature"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model,name:pan_field_service_offline.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_fsm_order__id
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_ir_http__id
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__id
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__id
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/question.js:0
+msgid "Is this %(one)s or %(other)s?"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Keep this one"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__key
+msgid "Key"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__kind
+msgid "Kind"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__known
+msgid "Known"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__write_uid
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__write_date
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Less"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "Let the customer sign and fill in the name before you finish."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Let the customer sign here."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Log in"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_data.py:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Materials"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "More"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/controllers/today.py:0
+#: code:addons/pan_field_service_offline/static/src/app/today.js:0
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "My work today"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Name"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "Name missing"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/question.js:0
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "No"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "No connection"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "No product found."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Not all photos are on this phone."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Not all products are on this phone."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.js:0
+msgid "Not planned"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Not taken over"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Nothing is planned for you."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "On the order now:"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "One of the numbers is not a number."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Open Odoo"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Open the full order"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Open the route"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Open this page once with a connection."
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_fsm_order__display_name
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__order_id
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__order_id
+msgid "Order"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "Out of range"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/question.js:0
+msgid "Photo"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_data.py:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Photos"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Planned"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__pressed_at
+msgid "Pressed At"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Refresh"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Refreshed"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Remove"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "Remove photo"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "Remove signature"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "Replace Photo"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "Required"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Save"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Search a product"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Sign"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Signed"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid "Somebody else changed What was done."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid "Somebody else changed how many there are."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid ""
+"Somebody else changed this work order: %s. The customer did not see that. "
+"Let them sign again."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Somebody else still has changes to send on this phone."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid "Somebody else took this material away."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Start"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__started_at
+msgid "Started At"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Started on"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Stop"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__stopped_at
+msgid "Stopped At"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Stopped on"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "Take photo"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model,name:pan_field_service_offline.model_pan_fsm_offline_action
+msgid "Taken over from a phone"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "The customer reads this on the report"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "The customer's name"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_worksheet.py:0
+msgid "The office changed or removed this worksheet."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_data.py:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "The request"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid "The server cannot read this."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "The server had a problem with this."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid ""
+"This is more than 30 days old, or the clock of the phone was changed. Ask "
+"the office."
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model.constraint,message:pan_field_service_offline.constraint_pan_fsm_offline_action_once
+msgid "This is taken over already."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "This is too large to send."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_data.py:0
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "This page is for who works on work orders."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/work.js:0
+msgid "This phone is full. It was not kept."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/question.js:0
+msgid "This photo cannot be used."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid "This product is not sold any more."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_take.py:0
+msgid "This work order is not yours any more. Ask the office."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_data.py:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Time"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model,name:pan_field_service_offline.model_pan_fsm_offline_stretch
+msgid "Time from Start to Stop"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Time worked"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Time worked:"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.js:0
+msgid "To send"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.js:0
+msgid "Today"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Try again"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Use mine"
+msgstr ""
+
+#. module: pan_field_service_offline
+#: model:ir.model,name:pan_field_service_offline.model_res_users
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_action__user_id
+#: model:ir.model.fields,field_description:pan_field_service_offline.field_pan_fsm_offline_stretch__user_id
+msgid "User"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Waits"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "Waits for this"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_data.py:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+msgid "What was done"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "When did you stop?"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "Why?"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/my_work/offline_button.xml:0
+msgid "Work offline"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.xml:0
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "Working on it now"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_worksheet.py:0
+msgid "Worksheets"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/question.js:0
+#: code:addons/pan_field_service_offline/static/src/app/question.xml:0
+msgid "Yes"
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "You are logged out."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/order_screen.js:0
+msgid "You are still working on %s. Stop that first."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_moment.py:0
+msgid "You stopped after you started, and not in the future."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_moment.py:0
+msgid "You worked on %(order)s from %(start)s to %(stop)s already."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_moment.py:0
+msgid "Your clock on %(order)s runs since %(start)s already."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-python
+#: code:addons/pan_field_service_offline/models/fsm_order_moment.py:0
+msgid "Your clock on %(order)s started later, at %(start)s."
+msgstr ""
+
+#. module: pan_field_service_offline
+#. odoo-javascript
+#: code:addons/pan_field_service_offline/static/src/app/today.xml:0
+msgid "not taken over"
+msgstr ""

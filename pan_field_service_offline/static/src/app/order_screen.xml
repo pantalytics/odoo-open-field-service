@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service_offline.OrderScreen">
+        <h2 t-if="order.title" class="h4" t-out="order.title" />
+        <span t-if="order.stage" class="badge text-bg-light border" t-out="order.stage" />
+
+        <section t-if="refused.length" class="o_pan_refused alert alert-danger mt-3">
+            <h3 class="h5">Not taken over</h3>
+            <div t-foreach="refused" t-as="entry" t-key="entry.key" class="mb-3" t-att-data-kind="entry.kind">
+                <div class="fw-bold" t-out="label(entry)" />
+                <div t-if="words(entry)" class="o_pan_lines" t-out="words(entry)" />
+                <div class="o_pan_reason mt-1" t-out="reason(entry)" />
+                <div t-if="entry.theirs" class="o_pan_theirs mt-1">On the order now: <span class="o_pan_lines fw-bold" t-out="entry.theirs.text or '-'" /></div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <t t-if="entry.theirs">
+                        <button type="button" class="o_pan_use_mine btn btn-primary btn-lg flex-grow-1" t-on-click="() => this.useMine(entry)">Use mine</button>
+                        <button type="button" class="o_pan_keep btn btn-secondary btn-lg flex-grow-1" t-on-click="() => this.discard([entry], false)">Keep this one</button>
+                    </t>
+                    <button t-else="" type="button" class="o_pan_again btn btn-primary btn-lg flex-grow-1" t-on-click="() => this.work.again(entry)">Try again</button>
+                    <button type="button" class="btn btn-secondary btn-lg flex-grow-1" t-on-click="() => this.copy(entry)">Copy</button>
+                    <button t-if="entry.file" type="button" class="btn btn-secondary btn-lg flex-grow-1" t-on-click="() => this.download(entry)">Download</button>
+                    <button t-if="!entry.theirs" type="button" class="o_pan_discard btn btn-secondary btn-lg flex-grow-1" t-on-click="() => this.discard([entry])">Discard</button>
+                </div>
+            </div>
+            <t t-if="entries.length > refused.length">
+                <div class="fw-bold">Waits for this</div>
+                <div t-foreach="entries.filter((e) => !e.refused)" t-as="entry" t-key="entry.key" t-out="label(entry)" />
+            </t>
+            <button t-if="entries.length > 1" type="button" class="o_pan_discard_all btn btn-link btn-lg px-0" t-on-click="() => this.discard(entries)">Discard all</button>
+        </section>
+
+        <t t-if="!isLost">
+            <div class="d-grid my-3">
+                <button t-if="order.clock" type="button" class="o_pan_stop btn btn-warning btn-lg py-3" t-on-click="stop"><i class="fa fa-pause me-2" />Stop</button>
+                <button t-elif="!order.closed and !order.signed" type="button" class="o_pan_start btn btn-primary btn-lg py-3" t-on-click="start"><i class="fa fa-play me-2" />Start</button>
+            </div>
+
+            <section class="mb-4">
+                <h3 class="h5 border-bottom pb-1">Customer</h3>
+                <div class="fw-bold" t-out="order.customer or order.location" />
+                <div t-if="order.customer and order.location !== order.customer" t-out="order.location" />
+                <div class="o_pan_lines" t-out="order.address" />
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <a t-if="order.phone" class="o_pan_phone btn btn-secondary btn-lg flex-grow-1" t-att-href="phoneLink"><i class="fa fa-phone me-2" /><t t-out="order.phone" /></a>
+                    <a t-if="order.route" class="o_pan_route btn btn-secondary btn-lg flex-grow-1" target="_blank" rel="noopener noreferrer" t-att-href="order.route"><i class="fa fa-map-marker me-2" />Open the route</a>
+                </div>
+            </section>
+
+            <section class="mb-4">
+                <h3 class="h5 border-bottom pb-1">Time</h3>
+                <dl class="o_pan_time row mb-0">
+                    <t t-if="order.others.length"><dt class="col-5">Working on it now</dt><dd class="col-7" t-out="order.others.join(', ')" /></t>
+                    <t t-if="order.planned"><dt class="col-5">Planned</dt><dd class="col-7" t-out="showMoment(order.planned)" /></t>
+                    <t t-if="order.started"><dt class="col-5">Started on</dt><dd class="col-7" t-out="showMoment(order.started)" /></t>
+                    <t t-if="order.stopped and !order.clock"><dt class="col-5">Stopped on</dt><dd class="col-7" t-out="showMoment(order.stopped)" /></t>
+                    <dt class="col-5">Time worked</dt><dd class="o_pan_hours col-7" t-out="showHours(order.hours)" />
+                </dl>
+            </section>
+
+            <section t-if="order.request or order.instructions" class="mb-4">
+                <h3 class="h5 border-bottom pb-1">The request</h3>
+                <p t-if="order.request" class="o_pan_lines" t-out="order.request" />
+                <p t-if="order.instructions" class="o_pan_lines" t-out="order.instructions" />
+            </section>
+
+            <section t-foreach="order.worksheets" t-as="sheet" t-key="sheet.id" class="o_pan_worksheet mb-4">
+                <h3 class="h5 border-bottom pb-1 mb-3"><t t-out="sheet.name" /> <span class="text-muted" t-out="done(sheet)" /></h3>
+                <Question t-foreach="sheet.answers" t-as="answer" t-key="answer.id" answer="answer" readonly="readonly" isMarked="state.marked.includes(answer.id)" update="(values, options) => this.onAnswer(answer, values, options)" wrong="(isWrong) => this.setWrong(answer.id, isWrong)" say="(text) => this.work.say(text)" />
+            </section>
+
+            <section class="mb-4">
+                <h3 class="h5 border-bottom pb-1">What was done</h3>
+                <t t-if="readonly or order.notes_rich">
+                    <p class="o_pan_lines" t-out="order.notes or '-'" />
+                </t>
+                <TextBox t-else="" id="'notes'" rows="4" value="order.notes" placeholder.translate="The customer reads this on the report" onInput.bind="onNotes" />
+                <t t-if="order.notes_rich and !readonly">
+                    <TextBox rows="3" value="state.extra" placeholder.translate="The customer reads this on the report" onInput="(text) => { this.state.extra = text; }" />
+                    <button type="button" class="btn btn-secondary btn-lg w-100 mt-2" t-on-click="addNotes">Add</button>
+                </t>
+            </section>
+
+            <section class="o_pan_materials mb-4">
+                <h3 class="h5 border-bottom pb-1">Materials</h3>
+                <div t-foreach="order.materials" t-as="line" t-key="line.key" class="o_pan_line border-bottom py-2">
+                    <div class="d-flex justify-content-between gap-2"><span t-out="line.product" /><span t-if="readonly" class="fw-bold text-nowrap"><t t-out="showNumber(line.quantity)" /> <t t-out="line.uom" /></span></div>
+                    <div t-if="!readonly" class="d-flex align-items-center gap-2 mt-2">
+                        <button type="button" class="btn btn-secondary btn-lg" aria-label="Less" title="Less" t-on-click="() => this.step(line, -1)"><i class="fa fa-minus" /></button>
+                        <TextBox value="showNumber(line.quantity)" inputmode="'decimal'" isWrong="!!state.wrong['line-' + line.key]" onInput="(text) => this.onQuantity(line, text)" />
+                        <button type="button" class="btn btn-secondary btn-lg" aria-label="More" title="More" t-on-click="() => this.step(line, 1)"><i class="fa fa-plus" /></button>
+                        <span class="text-muted" t-out="line.uom" />
+                        <button type="button" class="o_pan_remove btn btn-link btn-lg ms-auto" aria-label="Remove" title="Remove" t-on-click="() => this.removeLine(line)"><i class="fa fa-trash" /></button>
+                    </div>
+                </div>
+                <t t-if="!readonly">
+                    <div t-if="state.isAdding" class="mt-2">
+                        <input type="search" class="o_pan_search form-control form-control-lg" autocomplete="off" placeholder="Search a product" t-model="state.search" />
+                        <div class="o_pan_products list-group mt-2">
+                            <button t-foreach="found" t-as="product" t-key="product.id" type="button" class="list-group-item list-group-item-action py-3" t-on-click="() => this.pick(product)" t-out="product.name" />
+                        </div>
+                        <p t-if="!found.length" class="text-muted mt-2">No product found.</p>
+                        <p t-if="isPartOfProducts" class="text-muted small mt-2">Not all products are on this phone.</p>
+                    </div>
+                    <button t-else="" type="button" class="o_pan_add_material btn btn-secondary btn-lg w-100 mt-2" t-on-click="() => this.state.isAdding = true"><i class="fa fa-plus me-2" />Add a product</button>
+                </t>
+            </section>
+
+            <section class="o_pan_photos mb-4">
+                <h3 class="h5 border-bottom pb-1">Photos</h3>
+                <p t-if="order.photos_in_all > order.photos.length" class="text-muted small">Not all photos are on this phone.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <figure t-foreach="order.photos" t-as="photo" t-key="photo.key" class="position-relative mb-0">
+                        <img class="o_pan_thumb rounded" alt="Photo" t-att-src="imageUrl(photo.image)" />
+                        <figcaption class="small" t-out="photo.name" />
+                        <button t-if="!readonly and isNewPhoto(photo)" type="button" class="btn btn-secondary position-absolute top-0 end-0" aria-label="Remove photo" title="Remove photo" t-on-click="() => this.removePhoto(photo)"><i class="fa fa-trash" /></button>
+                    </figure>
+                </div>
+                <label t-if="!readonly" class="btn btn-secondary btn-lg w-100 mt-2"><i class="fa fa-camera me-2" />Take photo<input type="file" accept="image/*" multiple="1" class="o_pan_take_photo visually-hidden" t-on-change="onPhotos" /></label>
+            </section>
+
+            <section class="o_pan_signature mb-4">
+                <h3 class="h5 border-bottom pb-1">Customer signature</h3>
+                <t t-if="order.signed">
+                    <img t-if="order.signature" class="o_pan_photo d-block bg-white" alt="Customer signature" t-att-src="imageUrl(order.signature)" />
+                    <div><i class="fa fa-check text-success me-1" /><t t-out="order.signer" />, <t t-out="showMoment(order.signed_on)" /></div>
+                    <button t-if="!order.closed" type="button" class="o_pan_unsign btn btn-link btn-lg px-0" t-on-click="unsign">Remove signature</button>
+                </t>
+                <button t-elif="!order.closed" type="button" class="o_pan_sign btn btn-primary btn-lg py-3 w-100" t-on-click="sign"><i class="fa fa-pencil me-2" />Sign</button>
+                <Pad t-if="state.isSigning" name="order.signer" hours="order.hours" close="() => { this.state.isSigning = false; }" save.bind="onSigned" />
+            </section>
+
+            <div t-if="!order.closed" class="d-grid my-3">
+                <button type="button" class="o_pan_finish btn btn-success btn-lg py-3" t-on-click="finish"><i class="fa fa-check me-2" />Finish</button>
+                <t t-if="!order.signed">
+                    <button type="button" class="o_pan_unsigned btn btn-link btn-lg mt-2" t-on-click="finishUnsigned">Finish without signature</button>
+                    <button type="button" class="o_pan_cant_do btn btn-link btn-lg" t-on-click="cantDo">Can't do</button>
+                </t>
+            </div>
+            <a t-if="data.connected and !data.login" class="o_pan_full btn btn-link btn-lg px-0" t-attf-href="/odoo/action-pan_field_service.action_my_work_window/#{order.id}">Open the full order</a>
+        </t>
+    </t>
+</templates>

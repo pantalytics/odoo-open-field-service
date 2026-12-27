@@ -91,6 +91,9 @@ run() {  # run <mode> <modules> <tags> <branch>: the branch the tests must repor
   # The module between Field Service and Helpdesk comes by itself, or stays away.
   local bridge=off; ! grep -q "Loading module pan_field_service_helpdesk" "$log" || bridge=on
   [[ "$bridge" == "$branch" ]] || { echo "pan_field_service_helpdesk is $bridge in $mode."; exit 1; }
+  # "with" has the worksheets next to the page for work without a network.
+  local sheets="$branch"
+  grep -q "pan_field_service branch: offline_worksheet $sheets" "$log" || { echo "The offline tests did not run with the worksheets $sheets."; exit 1; }
   for b in timesheets helpdesk sales stock tickets sold; do
     grep -q "pan_field_service branch: $b $branch" "$log" || { echo "The $b tests did not run with $b $branch."; exit 1; }
   done
@@ -177,8 +180,8 @@ timeline() {  # its tests with and without hr, and uninstalled in use
 
 for mode in ${MODES:-alone with update worksheets timeline}; do
   case "$mode" in
-    alone) run alone pan_field_service "/pan_field_service,/fieldservice" off ;;
-    with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet,sale_stock,helpdesk_mgmt_fieldservice,fieldservice_sale,pan_field_service_worksheet "/pan_field_service,/pan_field_service_helpdesk,/pan_field_service_worksheet" on ;;
+    alone) run alone pan_field_service "/pan_field_service,/pan_field_service_offline,/fieldservice" off ;;
+    with) run with pan_field_service,hr_timesheet,helpdesk_mgmt,fieldservice_project,sale_timesheet,sale_stock,helpdesk_mgmt_fieldservice,fieldservice_sale,pan_field_service_worksheet "/pan_field_service,/pan_field_service_helpdesk,/pan_field_service_offline,/pan_field_service_worksheet" on ;;
     update) update ;;
     worksheets) worksheets ;;
     timeline) timeline ;;

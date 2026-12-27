@@ -42,6 +42,9 @@ did not run in the database that should have run it.
 - All technicians next to each other is `pan_field_service_timeline`, `auto_install` with the
   Gantt view of `odoo-open-planning`; nothing here needs it. A drag comes in at `pan_gantt_write`
   and goes through the normal `write`; `pan_worker_ids` is `person_id` and `person_ids` in one.
+- `pan_field_service_offline` does what a phone did without a connection through the normal
+  buttons. Code that says when a button was pressed uses `_pan_moment()`, not `now()`. What a
+  signature covers is also in `_pan_offline_parts`.
 - Timesheets, the helpdesk and stock are seams, never dependencies: check the
   model or field (`env.get(...)`, `"project_id" in ..._fields`).
 - Time worked (`pan_duration`) and the timesheet lines of the clock

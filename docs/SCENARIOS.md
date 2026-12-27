@@ -2,7 +2,7 @@
 
 What people do with Field Service, what should happen, and what checks it.
 `unit` is a test in `pan_field_service/tests/` or that of another module here (the name
-after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C customer, P planner, W and X worksheets, T timeline, L load; one command:
+after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C customer, P planner, W and X worksheets, T timeline, O offline, L load; one command:
 `tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
 
 ## Planning (planner at a desk)
@@ -123,7 +123,7 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C cust
 | 33 | technician | Taps Start twice quickly | One start, no error | browser E03 |
 | 34 | technician | Taps Finish four times on a slow network | One report | browser E07 |
 | 35 | technician | Presses Stop without a network | Told that the connection is lost; Stop works after it is back | browser E06 |
-| 36 | technician | Works a whole job without a network | Everything is kept until it is back | ✗ not there: Odoo Community has no offline mode |
+| 36 | technician | Works a whole job without a network | Everything is kept until it is back | 390 and after, on the page Work offline |
 | 37 | technician | Refreshes with a half typed note | The note is kept | browser E13 |
 | 38 | technician | Finishes in one tab and again in another | A message that it is closed, one report | browser E04, unit test_cannot_finish_twice |
 | 39 | technician | Types a note in an old tab after the customer signed and the order is Done | Refused, what was signed stays | browser E05, unit test_what_is_signed_stays, test_every_field_of_a_done_order |
@@ -143,10 +143,37 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C cust
 | 154 | technician | Finish arrives and the answer gets lost; presses again | Told it is closed, back on the list, one report | browser E27, unit test_cannot_finish_twice |
 | 155 | technician | Types a note, then opens the camera, and the phone closes the browser | The note was saved before the camera opened; the photo itself is taken again | browser E28 |
 | 156 | technician | Types a note without a network and saves when it is back | The note waited on the screen | browser E28; half a minute without a network by hand |
-| 157 | technician | Adds a photo without a network | The dialog does not open, the rest waits on the screen | browser E28; ✗ a photo waits for the network |
+| 157 | technician | Adds a photo without a network | The dialog does not open, the rest waits on the screen | browser E28; on the page Work offline the photo waits too: 390 |
 | 158 | technician | Is signed out halfway and presses Stop | Told that the session expired; the note is kept | by hand in the browser |
 | 149 | planner, manager | Opens Field Service, also with the Technician right | The overview; My work today under Operations | browser P16, unit test_the_office_comes_to_its_overview |
 | 47 | technician | 1000 orders behind them | My work today within 8 seconds from the sign in page | browser L05 |
+
+## Without a network (`pan_field_service_offline`)
+
+| # | Who | Does | Expected | Checked by |
+|---|---|---|---|---|
+| 390 | technician | Closes the browser, opens it again without a network and does a whole job: clock, notes, materials, photo, worksheet, two signatures, Finish; the browser is closed halfway once more | All of it is there, and on the order once when the network is back; nothing of it is left on the phone | browser O390, unit test_a_whole_job |
+| 391 | technician | Every answer of the server gets lost once | Exactly once on the order | browser O391, unit test_all_of_it_twice_is_once |
+| 392 | technician | The planner gave the order to somebody else meanwhile | Not taken over: they read it, copy it, and discard it after a question; other orders go on | browser O392, unit test_taken_from_me_meanwhile |
+| 393 | technician | The office wrote What was done meanwhile | Both are shown: Use mine or Keep this one; nothing is overwritten before that | browser O393, unit test_notes_of_somebody_else, test_changed_again_after_they_chose |
+| 394 | technician | The customer signed, and the office changed the request, materials, photos or worksheets before that came in | The signature is not taken over and it says what changed; the customer signs again | browser O394, unit test_a_signature_covers_what_they_saw |
+| 395 | two technicians | One logs out with changes that wait, the other logs in on the same phone | Never see or send each other's work; it is sent when the first logs in again | browser O395, unit test_of_another_user, test_whose_phone_it_is |
+| 396 | technician | The session expired while they were without a network | The work stays on the screen, it asks to log in, and is sent after that | browser O396 |
+| 397 | technician | Has the page open in two tabs | Both show the same, one of them sends | browser O397 |
+| 398 | technician | Starts on two phones without a network | One clock; the second hears of it | browser O398, unit test_two_phones_of_one_person |
+| 399 | technician | Finishes without a signature, signs with an open question or a number that is none, Can't do without a reason | The same questions as with a network | browser O399, unit test_without_a_signature_and_not_done |
+| 400 | manager | Updates the module while a phone has changes that wait | The new page comes, what waits stays and is sent | browser O400 |
+| 401 | technician | Only opened My work today, and then has no network | The page and the work were taken along; Open the full order goes back | browser O401 |
+| 402 | technician | Dutch, and a laptop | Dutch also at the first visit and without a network; 1.500 asks which number | browser O402 |
+| 403 | technician | Forgot the clock and presses Stop a day later without a network | Asks when they stopped, not before the start | browser O403, unit test_forgotten, test_when_somebody_stopped_cannot_be_anything |
+| 404 | technician | Puts the phone away before the network is back | Sent in the background where the browser can (Chrome on Android) | browser O404, the sync event given by hand |
+| 405 | technician | The server has a problem with one thing | After three times that order waits, the others go on; Try again | browser O405 |
+| 406 | technician | Presses come in late, or the clock of the phone is wrong | The hours are of when it was pressed; not in the future, not before Start, not over hours on another order, not older than 30 days | unit test_moment.py |
+| 407 | technician | Start on the phone without a network at 8, a colleague from 10 to 11, the first comes in at 12 | The start is 8, the end 11, the hours are added up | unit test_the_first_start_and_the_last_stop |
+| 408 | somebody who tries | Sends another order, another user, another moment, a wrong type, a script as photo, 13 MB, a form from another site | Refused, nothing changed, and no word about orders of others | unit test_no_sense, test_somebody_elses_order, test_no_photo, test_too_large, test_not_from_another_site, test_nobody_chooses_a_moment_from_outside |
+| 409 | employee without orders, portal | Opens the page | No data | unit test_who_does_not_work_on_orders, test_an_employee_who_does_not_work_on_orders |
+| 410 | technician | Uses it on a real iPhone or Android phone, from the home screen | Opens cold and sends | ✗ not run: no phone here |
+| 411 | manager | Updates, and uninstalls with things taken over | The orders and hours stay | by hand |
 
 ## Clocks
 
