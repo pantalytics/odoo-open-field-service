@@ -2232,3 +2232,21 @@ msgstr "Monteur"
 #: model:ir.model.fields.selection,name:pan_field_service.selection__pan_fsm_repeat__repeat_unit__year
 msgid "Years"
 msgstr "Jaren"
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid ""
+"The hours of %(day)s are on %(other)s: that day was approved already."
+msgstr ""
+"De uren van %(day)s staan op %(other)s: die dag was al goedgekeurd."
+
+#. module: pan_field_service
+#. odoo-python
+#: code:addons/pan_field_service/models/fsm_order_timer.py:0
+msgid ""
+"No timesheet line was made: the hours of %(name)s are approved up to "
+"%(day)s."
+msgstr ""
+"Er is geen urenregel gemaakt: de uren van %(name)s zijn goedgekeurd tot en "
+"met %(day)s."

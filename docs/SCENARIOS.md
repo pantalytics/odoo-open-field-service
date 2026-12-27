@@ -180,6 +180,7 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C cust
 | # | Who | What | Expected | Checked by |
 |---|---|---|---|---|
 | 48 | technician | Forgot Stop, presses it the next morning | Asked when they stopped; only that time counts | browser E09, unit test_it_asks_when_the_work_ended, test_twelve_hours_of_one_day |
+| 170 | technician | Presses Stop on a day that was approved meanwhile in Open Timesheets | It stops; the hours go to the nearest open day, or only on the order, and a note says so | by hand with both installed: unit test_the_hours_go_to_the_nearest_open_day, test_everything_is_approved |
 | 49 | technician | Same, with an empty time, one before the start or in the future | Refused | browser E09, unit test_it_asks_when_the_work_ended |
 | 50 | technician | Same, and Esc | The clock still runs | browser E09 |
 | 51 | technician | Forgot Stop, and the customer wants to sign, or presses Finish without signature | Asked first when they stopped, then signed or finished | browser E22, unit test_finish_asks_too |
