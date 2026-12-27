@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo noupdate="1">
     <!-- Posted on the order in the language of who reads it (fsm_order_message.py). -->
-    <record id="mail_template_ask_signature" model="mail.template" forcecreate="False">
+    <record id="mail_template_ask_signature" model="mail.template">
         <field name="name">Work order: ask to sign</field>
         <field name="model_id" ref="fieldservice.model_fsm_order" />
         <field name="subject">Please sign work order {{ object.name }}</field>
         <field name="body_html" type="html"><p>Hello,</p><p>The work of order <t t-out="object.name" /> is done. You can read the report and sign it online.</p></field>
     </record>
-    <record id="mail_template_on_my_way" model="mail.template" forcecreate="False">
+    <record id="mail_template_on_my_way" model="mail.template">
         <field name="name">Work order: technician on the way</field>
         <field name="model_id" ref="fieldservice.model_fsm_order" />
         <field name="subject">{{ ctx.get('pan_technician', '') }} is on the way</field>
         <field name="body_html" type="html"><p>Hello,</p><p><t t-out="ctx.get('pan_technician', '')" /> is on the way for work order <t t-out="object.name" /> and expects to be there at <t t-out="ctx.get('pan_time', '')" />.</p></field>
     </record>
-    <record id="mail_template_appointment_confirmed" model="mail.template" forcecreate="False">
+    <record id="mail_template_appointment_confirmed" model="mail.template">
         <field name="name">Work order: appointment confirmed</field>
         <field name="model_id" ref="fieldservice.model_fsm_order" />
         <field name="subject">Your appointment for work order {{ object.name }}</field>
         <field name="body_html" type="html"><p>Hello,</p><p>Your appointment is on <strong t-out="ctx.get('pan_when', '')" />.</p><p t-if="ctx.get('pan_technician')">Technician: <t t-out="ctx.get('pan_technician', '')" /></p><p t-out="object.pan_address or ''" /></field>
     </record>
-    <record id="mail_template_appointment_changed" model="mail.template" forcecreate="False">
+    <record id="mail_template_appointment_changed" model="mail.template">
         <field name="name">Work order: appointment changed</field>
         <field name="model_id" ref="fieldservice.model_fsm_order" />
         <field name="subject">New time for work order {{ object.name }}</field>
         <field name="body_html" type="html"><p>Hello,</p><p>Your appointment was moved. It is now on <strong t-out="ctx.get('pan_when', '')" />.</p><p t-if="ctx.get('pan_technician')">Technician: <t t-out="ctx.get('pan_technician', '')" /></p><p t-out="object.pan_address or ''" /></field>
     </record>
-    <record id="mail_template_appointment_cancelled" model="mail.template" forcecreate="False">
+    <record id="mail_template_appointment_cancelled" model="mail.template">
         <field name="name">Work order: appointment cancelled</field>
         <field name="model_id" ref="fieldservice.model_fsm_order" />
         <field name="subject">Appointment cancelled, work order {{ object.name }}</field>
