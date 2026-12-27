@@ -220,6 +220,19 @@ class TestGeo(GeoCase):
         self.assertEqual(len(self.look_up()), 1)
         self.assertEqual(twin.pan_geo_state, "found")
 
+    def test_the_job_mails_nobody_about_old_orders(self):
+        """It is the only job of this module, and an update starts no look-up."""
+        data = self.env["ir.model.data"].search(
+            [("module", "=", "pan_field_service"), ("model", "=", "ir.cron")]
+        )
+        self.assertEqual(data.mapped("name"), ["cron_geo_look_up"])
+        self.order(person=self.tech, start="2020-01-06 08:00:00")
+        self.env.flush_all()
+        before = self.env["mail.message"].search_count([])
+        self.look_up()
+        self.assertFalse(self.asked)
+        self.assertEqual(self.env["mail.message"].search_count([]), before)
+
     def test_done_work_is_not_looked_up(self):
         order = self.order(person=self.tech)
         order.action_complete()

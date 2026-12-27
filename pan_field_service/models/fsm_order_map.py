@@ -54,10 +54,10 @@ class FSMOrder(models.Model):
 
     def _pan_map_places(self):
         """``{order id: ...}``: the coordinates, or why there are none."""
+        # OCA's fieldservice_project lets everybody read orders, and not where they are.
+        self.env["fsm.location"].check_access("read")
         locations = self.location_id
-        mine = locations.browse()
-        if locations.has_access("read"):
-            mine = locations._filtered_access("write")
+        mine = locations._filtered_access("write")
         places = {}
         for order in self:
             location = order.location_id
@@ -88,6 +88,7 @@ class FSMOrder(models.Model):
     def pan_map_look_up(self, order_ids):
         """Somebody has these on a map: look up where they are, the days around now
         first. Not for work that is done."""
+        self.env["fsm.location"].check_access("read")
         orders = self.search(
             Domain("id", "in", order_ids) & Domain("is_closed", "=", False)
         )

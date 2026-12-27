@@ -128,9 +128,9 @@
                     <setting id="pan_map_tiles" help="The browser gets the pictures from this server">
                         <field name="pan_map_tiles" widget="radio" />
                         <div class="content-group" invisible="pan_map_tiles != 'own'">
-                            <label for="pan_map_tile_url" />
+                            <label for="pan_map_tile_url" class="me-2" />
                             <field name="pan_map_tile_url" placeholder="https://tiles.example.com/{z}/{x}/{y}.png" />
-                            <label for="pan_map_tile_credit" />
+                            <label for="pan_map_tile_credit" class="me-2" />
                             <field name="pan_map_tile_credit" />
                         </div>
                     </setting>

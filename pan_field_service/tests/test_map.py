@@ -61,11 +61,19 @@ class TestMap(FieldServiceCase):
             self.as_tech(other).pan_map_move(self.location.id, 52, 5)
 
     def test_who_has_no_field_service(self):
+        """Also where OCA's fieldservice_project lets everybody read the orders."""
         user = new_test_user(self.env, login="nobody", groups="base.group_user")
+        order = self.order(person=self.tech)
+        self.location.partner_id.pan_geo_state = "hand"
+        orders = self.env["fsm.order"].with_user(user)
         with self.assertRaises(AccessError):
-            self.load(user)
+            orders.pan_map_load([], ["display_name"])
         with self.assertRaises(AccessError):
-            self.env["fsm.order"].with_user(user).pan_map_look_up([1])
+            orders.pan_map_places(order.ids)
+        with self.assertRaises(AccessError):
+            orders.pan_map_look_up(order.ids)
+        with self.assertRaises(AccessError):
+            orders.browse(order.id).pan_map_move(self.location.id, 52, 5)
 
     def test_another_company(self):
         order = self.order(person=self.tech)

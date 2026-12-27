@@ -245,6 +245,9 @@ L.run([
         const all500 = await until(async () => (await pins(pia)) >= 500, 20000);
         const took = Date.now() - start;
         await shot(pia, "map-desk-500");
+        // Off today, or the scenarios that run after these find a full day.
+        const many = await admin.rpc("fsm.order", "search", [[["pan_title", "=like", "Many %"], ["scheduled_date_start", ">=", at(0)]]]);
+        for (let part = 0; part < many.length; part += 100) await admin.rpc("fsm.order", "write", [many.slice(part, part + 100), { person_id: false, scheduled_date_start: "2020-01-01 08:00:00" }]);
         ok(all500 && took < 8000 && !pia.errors.length, `${took} ms ${pia.errors.join()}`);
     }],
 ]);

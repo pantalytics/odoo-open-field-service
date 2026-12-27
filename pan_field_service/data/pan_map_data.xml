@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo noupdate="1">
     <!-- Runs at once when a map asks for an address; each hour for what failed. -->
-    <record id="cron_geo_look_up" model="ir.cron" forcecreate="False">
+    <record id="cron_geo_look_up" model="ir.cron">
         <field name="name">Field Service: look up addresses</field>
         <field name="model_id" ref="base.model_res_partner" />
         <field name="state">code</field>

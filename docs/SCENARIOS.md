@@ -2,7 +2,7 @@
 
 What people do with Field Service, what should happen, and what checks it.
 `unit` is a test in `pan_field_service/tests/` or that of another module here (the name
-after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P planner, W and X worksheets, L load; one command:
+after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P planner, W and X worksheets, M map, L load; one command:
 `tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
 
 ## Planning (planner at a desk)
@@ -28,7 +28,7 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 17 | planner | Looks for late orders, or who is working now | The filters Late and Working now | unit test_the_filters_late_and_working_now |
 | 18 | planner | Opens an order of a worker who was archived | It opens | browser P11 |
 | 19 | planner | Plans a visit that comes back every month | Orders are made ahead | ✗ OCA `fieldservice_recurring`, not part of this app |
-| 20 | planner | Sees all technicians next to each other, or the day on a map | A Gantt chart, a route | ✗ not there; OCA `fieldservice_timeline`, `fieldservice_route` |
+| 20 | planner | Sees all technicians next to each other, or the day on a map | A Gantt chart, a route | The map: 360 to 379. ✗ next to each other is not there; OCA `fieldservice_timeline` |
 | 21 | planner | Opens the calendar and the board with 2000 orders | Within 8 seconds | browser L01, L02, L03 |
 | 22 | planner | Two planners change one order at the same time | The last one wins, the log shows both | ✗ standard Odoo, not run |
 | 122 | planner | Gives an order to somebody else after a holiday was entered on its day | It can, with a warning; another date on a holiday is refused | unit test_planned_before_the_holiday_was_known |
@@ -49,7 +49,7 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 176 | planner | Gives a location that is the customer itself another name | The location gets a contact of its own with that name; the customer keeps its name | unit test_another_name_for_a_location_that_is_the_customer, test_an_import_renames_a_location_that_is_the_customer |
 | 177 | planner | Changes only the address of such a location | The customer's address: it is one place | unit test_the_same_name_or_another_address |
 | 26 | technician | Opens an order without address or phone | No dead links | browser E17 |
-| 27 | planner | A wrong address | Nobody checks it; the route opens where the map puts it | ✗ no address check |
+| 27 | planner | A wrong address | Looked up when somebody opens the map; what is not found is said on the order, the location and the map, and has a filter | browser M09, unit test_not_found_is_said_and_not_asked_again; more in 368 to 376 |
 | 28 | planner | Create work order on a helpdesk ticket | Title and description come along, the order names the ticket and the ticket gets a message with the order | browser P10, unit test_seam |
 | 145 | planner | Presses Create work order on a ticket | The order at the ticket's customer, with its subject and description; Work orders on the ticket and From ticket on the order | browser P10, unit test_from_the_ticket_and_back |
 | 146 | helpdesk agent | Without a right in Field Service, opens a ticket | No button and no orders | unit test_who_sees_the_buttons |
@@ -61,6 +61,34 @@ after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, P plan
 | 184 | helpdesk agent, AI | Without a right in Field Service, reads a ticket with all its fields | The ticket, without its orders; no access error | unit test_who_has_no_field_service |
 | 29 | planner | The order belongs to a project | Hours go on that project | unit test_time_goes_to_the_project_of_the_order |
 | 30 | seller | Sells a product that makes a work order | OCA `fieldservice_sale` makes it. The sales order bills the work, Create invoice here only the materials | unit test_sold_at_a_fixed_price; ✗ confirming the sale is OCA's, not run |
+
+## The map
+
+The browser scenarios give the pictures of the map and the answers of the service themselves:
+nothing goes to OpenStreetMap or Google. ✗ The real services were not asked.
+
+| # | Who | What | Expected | Checked by |
+|---|---|---|---|---|
+| 360 | technician | Opens the map in My work today on a phone | Their stops numbered by time, a line between them, the list below; a stop without a place is in the list | browser M01, unit test_by_time_with_place_and_workers |
+| 361 | technician | Taps a pin, Navigate, Open, and the back button of the phone | The stop opens in the list; back on the same map with the same stop | browser M02 |
+| 362 | technician | Pulls the list up; has more stops than Google Maps takes on a phone | The list is higher; a second route that starts where the first ends | browser M03 |
+| 363 | planner | Opens Map, folds a worker, groups by stage | A colour and numbers per worker, today only; folded pins are gone; grouped by stage there are no lines | browser M04 |
+| 364 | planner | Two orders at one address | Two pins side by side, each opens its own order | browser M05 |
+| 365 | planner | Moves a pin, or presses Discard | The place is saved, Navigate goes there; Discard changes nothing | browser M06, unit test_move_a_pin |
+| 366 | technician | Tries to move a pin | No button, and the server refuses | browser M02, unit test_move_a_pin |
+| 367 | planner | A customer whose name is HTML | Shown as text | browser M07 |
+| 368 | anyone | The server with the pictures cannot be reached, or is switched off | No map background; pins, lines and list are there | browser M08 |
+| 369 | planner | An address that was never looked up | On the map without a reload, one address each second | browser M09 |
+| 370 | manager | Nobody opens a map | No address and no picture is asked | browser M01, unit test_nothing_goes_out_before_somebody_opens_a_map |
+| 371 | manager | Sets Never, or With every work order | No address leaves; or it is looked up before anybody opens the map | unit test_never, test_with_every_work_order |
+| 372 | planner | Corrects an address that was not found | Looked up again, once | browser M09, unit test_not_found_is_said_and_not_asked_again |
+| 373 | planner | Typed or moved the place, then changes another field or the address | It stays; with another address it is looked up again | unit test_what_somebody_typed_stays, test_coordinates_that_were_there_stay |
+| 374 | manager | The service is down, or answers with nonsense | Saving goes on, nothing is called not found, tried again in an hour | unit test_the_service_is_down, test_trouble_is_not_an_address_that_is_not_there |
+| 375 | planner | Changes an address while it is looked up | The answer for the old one is thrown away | unit test_changed_while_the_service_was_thinking |
+| 376 | manager | Uses a Nominatim or a map server of their own | Asked there; an address without {z}, {x} and {y} is refused | unit test_a_server_of_your_own, test_settings |
+| 377 | technician | Opens a map with orders of others or of another company | Only their own | unit test_a_technician_has_their_own_work_only, test_another_company, test_who_has_no_field_service |
+| 378 | planner | 500 orders on one day | On the screen within 8 seconds; above 1000 the map says how many it shows | browser M10, unit test_many_orders_take_few_queries, test_not_more_than_it_can_show |
+| 379 | manager | Updates from 1.8.5 with places typed in; uninstalls while an own action uses the map | The places stay and nothing is looked up; the action goes on without the map | by hand |
 
 ## The technician's day (phone, 390 px)
 
