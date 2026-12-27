@@ -10,7 +10,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Work orders by hand, with customer and address | there | |
 | From a helpdesk ticket | there | `pan_field_service_helpdesk` |
 | From a sales order | there | OCA `fieldservice_sale`. The seller picks the location and needs Field Service / User |
-| From an online appointment, with its details | missing | To build, with Open Appointments |
+| From an online appointment, with its details | there | `pan_field_service_appointment`, next to Open Appointments. The booking tells the customer about every change; what was begun stays and the planner gets an activity |
 | Planning by worker on a timeline | there | `pan_field_service_timeline`, comes with the Gantt view of Open Planning |
 | Visits that come back | there | Made ahead. Not: the next one only when the last is done |
 | Map of the day, itinerary, Google Maps | there | Straight lines between the stops; Google Maps gives the roads |

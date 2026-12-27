@@ -200,10 +200,14 @@ class FSMOrder(models.Model):
     def _pan_is_only_planned(self):
         """Nobody began, signed or closed it: it may still change with its series."""
         self.ensure_one()
+        return not (self.sudo().is_closed or self._pan_was_begun())
+
+    def _pan_was_begun(self):
+        """Somebody worked on it, or the customer signed."""
+        self.ensure_one()
         order = self.sudo()
-        return not (
-            order.is_closed
-            or order._pan_is_signed()
+        return bool(
+            order._pan_is_signed()
             or order.pan_started_at
             or order.date_start
             or order.pan_duration

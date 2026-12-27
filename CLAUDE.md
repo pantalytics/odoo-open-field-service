@@ -17,7 +17,8 @@ BASE_REF=origin/main tools/ci_version_bump.sh
 ruff check . && ruff format --check .
 ```
 
-The mode `timeline` needs `OPEN_PLANNING=/path/to/odoo-open-planning`, or it says it was not run.
+The mode `timeline` needs `OPEN_PLANNING=/path/to/odoo-open-planning`, the mode `appointment`
+`OPEN_APPOINTMENTS=/path/to/odoo-open-appointments`, or it says it was not run.
 
 `tools/ci_test.sh` installs twice: `alone` (the module and its
 dependencies, plus OCA fieldservice's own tests) and `with` (plus
@@ -42,6 +43,9 @@ did not run in the database that should have run it.
 - All technicians next to each other is `pan_field_service_timeline`, `auto_install` with the
   Gantt view of `odoo-open-planning`; nothing here needs it. A drag comes in at `pan_gantt_write`
   and goes through the normal `write`; `pan_worker_ids` is `person_id` and `person_ids` in one.
+- A work order from an online appointment is `pan_field_service_appointment`, `auto_install` with
+  `pan_appointments`. The booking tells the customer, also when the order is moved: an order with a
+  live booking (`_pan_live_booking`) mails nothing itself. What superuser writes on an order does not go to the booking.
 - `pan_field_service_offline` does what a phone did without a connection through the normal
   buttons. Code that says when a button was pressed uses `_pan_moment()`, not `now()`. What a
   signature covers is also in `_pan_offline_parts`.

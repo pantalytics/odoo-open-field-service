@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="fsm_order_form" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.appointment</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="pan_field_service.fsm_order_form_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_pan_booking"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-calendar-check-o"
+                    invisible="not pan_booking_count"
+                >
+                    <field name="pan_booking_count" invisible="1" />
+                    <span class="o_stat_text">Appointment</span>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

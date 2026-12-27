@@ -74,6 +74,15 @@ Added here:
   off in grey, planned hours next to the hours there are. Drag an order to another
   time or worker, pull its start or end, or click an empty spot for a new or an
   unplanned one. What was started, signed or closed stays where it is.
+- **From an online appointment**, with
+  [odoo-open-appointments](https://github.com/pantalytics/odoo-open-appointments).
+  `pan_field_service_appointment` then installs itself: Create Work Orders on an
+  appointment type, with an order type, team and template. Every booking is one work
+  order, with the customer, the location, the time, the colleague as worker and the answers.
+  Moved or cancelled on one side it is on the other, and the customer gets the mail of the
+  appointment, once. What was started, signed or closed stays, and the planner gets an
+  activity. Work orders take the time of their workers online, whether they came from an
+  appointment or not.
 - **Visits that come back.** Recurring on the work order: every so many days, weeks
   (on which days), months or years, forever, until a date or a number of times. The work
   orders are made ahead, three months unless Settings, Field Service says otherwise, by a
@@ -320,6 +329,7 @@ of its own in Settings, and a Nominatim of its own with the system parameter
 | `pan_field_service_helpdesk/` | The buttons and links between a ticket and its work orders, installs itself |
 | `pan_field_service_worksheet/` | Worksheets, [docs/WORKSHEETS.md](docs/WORKSHEETS.md) |
 | `pan_field_service_timeline/` | The timeline of all technicians, installs itself next to `pan_web_gantt` |
+| `pan_field_service_appointment/` | Work orders from online appointments, installs itself next to `pan_appointments` |
 | `pan_field_service_offline/` | Work offline, installs itself: `models/fsm_order_take.py` what a phone sends, `fsm_order_moment.py` when it was pressed, `static/src/shared/` the queue, `static/src/app/` the page |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
 | `pan_field_service/views/fsm_order_views.xml` | The phone kanban and form, the office form additions |
@@ -350,9 +360,10 @@ added, so the timesheet line, stock, hours on a sales order and the helpdesk are
 both ways, one where the module comes in over a Field Service in use, a
 manager deletes everything the setup made, and an update follows: it does not
 stop, brings nothing back and mails nobody, one with only the worksheets, for two
-people or two daily jobs at the same moment and an uninstall with worksheets in use, and those of the timeline.
-The timeline needs a checkout of odoo-open-planning, `OPEN_PLANNING=/path`; without it, and
-without a branch 19.0 to clone, the script says that it was not run. Last run against OCA/field-service
+people or two daily jobs at the same moment and an uninstall with worksheets in use, and those of the timeline and of the appointments.
+The timeline needs a checkout of odoo-open-planning, `OPEN_PLANNING=/path`, the appointments one of
+odoo-open-appointments, `OPEN_APPOINTMENTS=/path`; without it, and without a branch 19.0 to clone, the
+script says that it was not run. Last run against OCA/field-service
 `a24a071f`.
 
 ## What changed in 19.0.1.8.5
