@@ -61,14 +61,17 @@ class TestConcurrentOrders(test_concurrent.TestConcurrent):
             self.assertEqual(self.orders(env).ids, [first])
 
     def test_the_office_plans_while_a_customer_books(self):
-        """Never both: who comes second sees the other."""
+        """Never both: who comes second sees the other. Another customer, or their contact
+        would be what keeps the two apart."""
+        with self.transaction() as env:
+            other = env["res.partner"].create({"name": f"{self.name} other"})
+            location_id = env["fsm.location"]._pan_for_partner(other).id
 
         def plan(env):
             worker = env["pan.appointment.type"].browse(self.person).user_ids
-            partner = env["res.partner"].browse(self.partner_id)
             order = env["fsm.order"].create(
                 {
-                    "location_id": env["fsm.location"]._pan_for_partner(partner).id,
+                    "location_id": location_id,
                     "person_id": env["fsm.person"]
                     .search([("partner_id", "=", worker.partner_id.id)])
                     .id,
@@ -76,9 +79,11 @@ class TestConcurrentOrders(test_concurrent.TestConcurrent):
                     "scheduled_date_end": self.start + timedelta(hours=1),
                 }
             )
-            if order.pan_double_booked:
+            if order._pan_double_booked():
                 raise UserError("The office sees it")
             return order.id
 
         results = self.together(self.book(self.person), plan)
         self.assertEqual(sum(isinstance(r, int) for r in results), 1, results)
+        refused = [r for r in results if not isinstance(r, int)]
+        self.assertIsInstance(refused[0], UserError, "Refused, not broken")

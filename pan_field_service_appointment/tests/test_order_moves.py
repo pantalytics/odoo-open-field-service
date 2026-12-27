@@ -100,9 +100,10 @@ class TestOrderMoves(WorkOrderCase):
     def test_a_technician(self):
         """Their own appointment, not that of a colleague."""
         mine = self.order.with_user(self.ann)
-        if not mine.has_access("write"):
-            return
-        self.booking.sudo().user_id = self.bob
-        self.order.sudo().person_id = self.ann_worker
+        self.assertTrue(mine.has_access("write"))
+        mine.write({"scheduled_date_start": at(3, 9)})
+        self.assertEqual(self.booking.start, at(3, 9))
+        self.booking.with_context(pan_appointment_import=True).user_id = self.bob
         with self.assertRaises(AccessError), self.cr.savepoint():
-            mine.write({"scheduled_date_start": at(3, 9)})
+            mine.write({"scheduled_date_start": at(4, 9)})
+        self.assertEqual(self.booking.start, at(3, 9))
