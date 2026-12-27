@@ -1,0 +1,14 @@
+// Somebody is at work on it now.
+.o_pan_fsm_running {
+    --o-pan-gantt-hue: #{$success};
+    font-weight: $font-weight-bold;
+
+    .o_pan_gantt_text::before {
+        content: "\f04b";
+        font-family: FontAwesome;
+        font-weight: normal;
+        font-size: 10px;
+        margin-inline-end: 4px;
+        color: $success;
+    }
+}
