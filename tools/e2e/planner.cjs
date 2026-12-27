@@ -168,7 +168,7 @@ L.run([
         ok(o && o.description.includes("Water") && m.body.includes(`data-oe-id="${o.id}"`) , m?.body);
     }],
     ["P17", "one ticket in two tabs: one order, and a second on purpose", async (ok) => {
-        const [t] = await admin.rpc("helpdesk.ticket", "create", [[{ name: `Tabs ${L.RUN}`, partner_id: s.customer }]]);
+        const [t] = await admin.rpc("helpdesk.ticket", "create", [[{ name: `Tabs ${L.RUN}`, partner_id: s.customer, description: "Two tabs" }]]);
         const press = async (page) => {
             await page.click("button[name=pan_action_create_work_order]");
             await page.waitForSelector("div[name=pan_ticket_id]");

@@ -9,7 +9,7 @@ const until = async (fn, ms = 15000) => {
     return false;
 };
 const openOrder = async (id) => {
-    await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work/${id}`);
+    await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_window/${id}`);
     await tess.waitForSelector(".o_form_view h1");
 };
 const fresh = async (title, vals = {}) => {

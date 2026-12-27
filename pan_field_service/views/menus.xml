@@ -5,7 +5,7 @@
         id="menu_fsm_my_work_today"
         name="My work today"
         parent="fieldservice.operations"
-        action="action_my_work_today"
+        action="action_my_work_today_window"
         groups="group_technician,fieldservice.group_fsm_user_own"
         sequence="10"
     />
@@ -13,7 +13,7 @@
         id="menu_my_work"
         name="All my work"
         parent="fieldservice.operations"
-        action="action_my_work"
+        action="action_my_work_window"
         groups="group_technician,fieldservice.group_fsm_user_own"
         sequence="20"
     />

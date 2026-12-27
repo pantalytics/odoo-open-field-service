@@ -40,6 +40,14 @@ def printable(value):
     return base64.b64encode(result.getvalue())
 
 
+def is_picture(value):
+    """Whether this is a whole JPEG or PNG, in base64."""
+    try:
+        return printable(value) == value
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return False
+
+
 class PrintableImage(fields.Image):
     """A picture that goes on a report. Converted here and not in ``write``, so that a
     photo sent twice is still seen as the same one."""

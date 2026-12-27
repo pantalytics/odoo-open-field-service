@@ -11,7 +11,7 @@ const shot = async (page, name, options = {}) => {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, ...options });
 };
 const openOrder = async (page, id) => {
-    await page.goto(`${L.U}/odoo/action-pan_field_service.action_my_work/${id}`);
+    await page.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_window/${id}`);
     await page.waitForSelector(".o_form_view h1");
 };
 const fresh = async (vals = {}) => {

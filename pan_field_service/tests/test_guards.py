@@ -155,3 +155,44 @@ class TestPhotosStayInTheirCompany(FieldServiceCase):
             photo_b.with_user(user_a).unlink()
         with self.assertRaises(AccessError):
             photo_b.with_user(user_a).read(["name"])
+
+
+class TestTheOfficePlans(FieldServiceCase):
+    """What a technician cannot do to an order over RPC, also not to their own."""
+
+    def test_nothing_goes_to_an_order_of_somebody_else(self):
+        mine = self.order(person=self.tech)
+        other = self.order(person=self.other)
+        pump = self.env["product.product"].create({"name": "Pump", "type": "consu"})
+        lines = [
+            self.env["pan.fsm.material"]
+            .with_user(self.tech_user)
+            .create({"order_id": mine.id, "product_id": pump.id}),
+            self.env["pan.fsm.photo"]
+            .with_user(self.tech_user)
+            .create({"order_id": mine.id, "image_1920": PNG}),
+        ]
+        for line in lines:
+            with self.assertRaises(AccessError), self.env.cr.savepoint():
+                line.write({"order_id": other.id})
+            self.assertEqual(line.order_id, mine)
+        self.assertFalse(other.pan_material_ids or other.pan_photo_ids)
+
+    def test_who_pays_when_and_who(self):
+        order = self.as_tech(self.order(person=self.tech))
+        for name, value in {
+            "location_id": self.location.copy().id,
+            "scheduled_date_start": "2026-12-20 08:00:00",
+            "scheduled_date_end": "2026-12-20 09:00:00",
+            "scheduled_duration": 5,
+            "request_early": "2026-12-20 08:00:00",
+            "person_id": self.other.id,
+            "person_ids": [(4, self.other.id)],
+            "team_id": order.team_id.id,
+        }.items():
+            with self.subTest(name), self.assertRaises(AccessError):
+                order.write({name: value})
+        planner = new_test_user(
+            self.env, "planner", groups="fieldservice.group_fsm_dispatcher"
+        )
+        order.with_user(planner).scheduled_date_start = "2026-12-20 08:00:00"

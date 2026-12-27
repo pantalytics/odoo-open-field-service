@@ -70,6 +70,7 @@
                     <group string="Materials" name="pan_materials">
                         <field
                             name="pan_material_ids"
+                            widget="pan_materials"
                             mode="list"
                             nolabel="1"
                             colspan="2"
@@ -202,6 +203,7 @@
     <record id="action_my_work_today_window" model="ir.actions.act_window">
         <field name="name">My work today</field>
         <field name="res_model">fsm.order</field>
+        <field name="domain">[('pan_my_work_today', '=', True)]</field>
         <field name="view_mode">kanban,form</field>
         <field
             name="view_ids"
@@ -217,6 +219,7 @@
     <record id="action_my_work_window" model="ir.actions.act_window">
         <field name="name">All my work</field>
         <field name="res_model">fsm.order</field>
+        <field name="domain">[('pan_my_work', '=', True)]</field>
         <field name="view_mode">kanban,form</field>
         <field
             name="view_ids"
@@ -229,6 +232,8 @@
         </field>
     </record>
 
+    <!-- Not on a menu nor a first screen: Odoo asks "Are you sure you want to run" for
+         a server action that a page starts with. Kept for who has a link to them. -->
     <record id="action_my_work" model="ir.actions.server">
         <field name="name">All my work</field>
         <field name="model_id" ref="fieldservice.model_fsm_order" />
@@ -269,10 +274,12 @@
             <xpath expr="//header/button[@id='action_sign_1']" position="attributes">
                 <attribute name="name">pan_action_sign_office</attribute>
                 <attribute name="type">object</attribute>
+                <attribute name="invisible">not require_signature or pan_signed or signature</attribute>
             </xpath>
             <xpath expr="//header/button[@id='action_sign_2']" position="attributes">
                 <attribute name="name">pan_action_sign_office</attribute>
                 <attribute name="type">object</attribute>
+                <attribute name="invisible">not require_signature or pan_signed or not signature</attribute>
             </xpath>
             <xpath expr="//header/button[@name='action_cancel']" position="attributes">
                 <attribute name="groups">fieldservice.group_fsm_user_own</attribute>
@@ -338,7 +345,7 @@
             </xpath>
             <xpath expr="//page[@name='execution_page']" position="after">
                 <page string="Materials" name="pan_materials">
-                    <field name="pan_material_ids" readonly="pan_signed and not is_closed">
+                    <field name="pan_material_ids" widget="pan_materials" readonly="pan_signed and not is_closed">
                         <list editable="bottom">
                             <field name="company_id" column_invisible="1" />
                             <field name="pan_key" column_invisible="1" />

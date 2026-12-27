@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="booking_form" model="ir.ui.view">
+        <field name="name">pan.appointment.booking.form.field.service</field>
+        <field name="model">pan.appointment.booking</field>
+        <field name="inherit_id" ref="pan_appointments.booking_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button
+                    name="action_create_work_order"
+                    type="object"
+                    string="Create Work Order"
+                    groups="fieldservice.group_fsm_dispatcher"
+                    invisible="not id or not create_work_order or work_order_id or state not in ('booked', 'attended')"
+                />
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_work_order"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-wrench"
+                    groups="fieldservice.group_fsm_user_own,pan_field_service.group_technician"
+                    invisible="not work_order_id"
+                >
+                    <span class="o_stat_text">Work Order</span>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <template id="work_order_notes">
+        <p t-foreach="lines" t-as="line"><b t-out="line[0]" /><br /><span style="white-space: pre-line;" t-out="line[1]" /></p>
+    </template>
+    <template id="office_note">
+        <p t-foreach="lines" t-as="line" style="white-space: pre-line;" t-out="line" />
+    </template>
+</odoo>

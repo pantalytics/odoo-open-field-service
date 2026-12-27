@@ -29,12 +29,31 @@ class FSMOrder(models.Model):
     pan_maps_url = fields.Char(string="Route", compute="_compute_pan_address")
     pan_photo_ids = fields.One2many("pan.fsm.photo", "order_id", string="Photos")
     pan_photo_count = fields.Integer(compute="_compute_pan_photo_count")
+    pan_my_work = fields.Boolean(
+        string="All my work",
+        compute="_compute_pan_my_work",
+        search="_search_pan_my_work",
+    )
+    pan_my_work_today = fields.Boolean(
+        string="My work today",
+        compute="_compute_pan_my_work",
+        search="_search_pan_my_work_today",
+    )
 
     @api.depends("name", "pan_title")
     def _compute_display_name(self):
         for order in self:
             parts = (order.name, order.pan_title)
             order.display_name = " ".join(p for p in parts if p)
+
+    pan_is_cancelled = fields.Boolean(
+        string="Cancelled", compute="_compute_pan_is_cancelled"
+    )
+
+    @api.depends("stage_id")
+    def _compute_pan_is_cancelled(self):
+        for order in self:
+            order.pan_is_cancelled = order.is_closed and not order._pan_is_done()
 
     @api.depends("location_id.contact_id.phone", "location_id.owner_id.phone")
     def _compute_pan_customer_phone(self):
@@ -209,21 +228,46 @@ class FSMOrder(models.Model):
         )
         return list(self._pan_my_work_domain() & today)
 
+    @api.depends_context("uid", "tz")
+    @api.depends(
+        "is_closed",
+        "pan_started_at",
+        "person_id",
+        "person_ids",
+        "scheduled_date_end",
+        "scheduled_date_start",
+    )
+    def _compute_pan_my_work(self):
+        open_work, today = (
+            self._pan_my_work_open_domain(),
+            self._pan_my_work_today_domain(),
+        )
+        for order in self:
+            known = order.sudo()
+            order.pan_my_work = bool(known.filtered_domain(open_work))
+            order.pan_my_work_today = bool(known.filtered_domain(today))
+
+    @api.model
+    def _pan_my_work_open_domain(self):
+        """Every order of the technician that is still open."""
+        return list(self._pan_my_work_domain() & Domain("is_closed", "=", False))
+
+    @api.model
+    def _search_pan_my_work(self, operator, value):
+        return self._pan_my_work_open_domain() if operator == "in" else NotImplemented
+
+    @api.model
+    def _search_pan_my_work_today(self, operator, value):
+        return self._pan_my_work_today_domain() if operator == "in" else NotImplemented
+
     @api.model
     def pan_action_my_work_today(self):
-        action = self.env["ir.actions.act_window"]._for_xml_id(
+        return self.env["ir.actions.act_window"]._for_xml_id(
             "pan_field_service.action_my_work_today_window"
         )
-        action["domain"] = self._pan_my_work_today_domain()
-        return action
 
     @api.model
     def pan_action_my_work(self):
-        """Every order of the technician that is still open."""
-        action = self.env["ir.actions.act_window"]._for_xml_id(
+        return self.env["ir.actions.act_window"]._for_xml_id(
             "pan_field_service.action_my_work_window"
         )
-        action["domain"] = list(
-            self._pan_my_work_domain() & Domain("is_closed", "=", False)
-        )
-        return action

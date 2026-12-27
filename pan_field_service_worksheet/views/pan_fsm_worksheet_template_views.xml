@@ -47,10 +47,14 @@
                     </div>
                     <field name="option_ids" invisible="question_type != 'choice'">
                         <list editable="bottom">
+                            <field name="key" column_invisible="1" />
                             <field name="sequence" widget="handle" />
                             <field name="name" />
                         </list>
                     </field>
+                    <field name="condition_key" widget="pan_worksheet_condition" />
+                    <field name="condition_values" invisible="1" />
+                    <field name="key" invisible="1" />
                 </group>
             </form>
         </field>
@@ -83,12 +87,16 @@
                     <notebook>
                         <page string="Questions" name="questions">
                             <field name="question_ids" mode="list">
-                                <list decoration-bf="question_type == 'heading'">
+                                <list decoration-bf="question_type == 'heading'" limit="1000">
                                     <field name="sequence" widget="handle" />
                                     <field name="name" />
                                     <field name="question_type" />
                                     <field name="details" />
                                     <field name="required" />
+                                    <field name="condition_key" widget="pan_worksheet_condition" />
+                                    <field name="condition_values" column_invisible="1" />
+                                    <field name="key" column_invisible="1" />
+                                    <field name="options" column_invisible="1" />
                                 </list>
                             </field>
                         </page>

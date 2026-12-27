@@ -15,6 +15,8 @@ customer's signature, and the report in the customer's mailbox.
 
 ![My work today on a desktop](docs/screenshots/desktop-my-work-today.png)
 
+![All technicians next to each other](docs/screenshots/desktop-timeline.png)
+
 ## What you get
 
 From OCA, as is:
@@ -64,6 +66,44 @@ Added here:
   plan. Who gets an order, or is taken off one while their clock runs, gets a
   message. The filters Late, Working now, To invoice and Done without time say
   what is left.
+- **All technicians next to each other**, with the Gantt view of
+  [odoo-open-planning](https://github.com/pantalytics/odoo-open-planning)
+  (`pan_web_gantt_resource`). `pan_field_service_timeline` then installs itself:
+  Planning under Operations, and a timeline after the calendar. A day, a week or a
+  month with a row per worker and one for what is Unassigned, working hours and days
+  off in grey, planned hours next to the hours there are. Drag an order to another
+  time or worker, pull its start or end, or click an empty spot for a new or an
+  unplanned one. What was started, signed or closed stays where it is.
+- **From an online appointment**, with
+  [odoo-open-appointments](https://github.com/pantalytics/odoo-open-appointments).
+  `pan_field_service_appointment` then installs itself: Create Work Orders on an
+  appointment type, with an order type, team and template. Every booking is one work
+  order, with the customer, the location, the time, the colleague as worker and the answers.
+  Moved or cancelled on one side it is on the other, and the customer gets the mail of the
+  appointment, once. What was started, signed or closed stays, and the planner gets an
+  activity. Work orders take the time of their workers online, whether they came from an
+  appointment or not.
+- **Visits that come back.** Recurring on the work order: every so many days, weeks
+  (on which days), months or years, forever, until a date or a number of times. The work
+  orders are made ahead, three months unless Settings, Field Service says otherwise, by a
+  daily job. The days are counted from the first visit, at the same time on the clock in
+  summer and winter; the 31st is the last day of a shorter month. Each visit is made once,
+  whatever happened to it. They get what the order says (customer, workers, duration, type
+  and its worksheets, equipment, tags, project), not its times, photos, materials or
+  signature. A change is for this visit, or for this and the later ones; another rhythm is
+  always from this visit on. What was started, signed or closed never changes. Cancel Order
+  asks which, and Operations, Recurring visits lists every series, with Stop. A visit on a
+  holiday is made, and who set it up gets an activity to plan another day (filter On a
+  holiday). A worker gets one message for a series, not one for every visit.
+- **A map.** Work orders on a map, under Operations and as a view of the orders:
+  a colour per worker, numbered by time, with a line from stop to stop. A
+  technician has it in My work today, with the list below it. Route in Google
+  Maps opens all stops in order, Navigate goes to one. The straight line is no
+  road: Google Maps knows the roads.
+- **Addresses are looked up.** Odoo's geolocation looks up where a location is
+  when somebody opens the map, in the background. An address that is not found
+  is said on the order and the location and has a filter. Correct the address, or move the pin.
+  A place somebody typed or moved stays until the address changes.
 - **Start and Stop.** One order at a time, and a clock per person: two people
   on one order each have their own. Start sets the actual start and moves the order to In
   progress; Stop records the end and adds the time to Time worked, so a
@@ -84,13 +124,31 @@ Added here:
   dispatcher) and its timesheet line follows. An order with several lines is
   corrected in Timesheets, where you see whose hours they are. So who may
   change a timesheet line changes what is billed.
-- **Materials.** The technician adds products and quantities on the phone. They
-  are on the report and on the invoice, once. With Inventory (`stock`) Done
-  takes them out of the technician's default warehouse, or else the company's;
-  a product with lots or serial numbers waits as a delivery for the office. What
+- **Materials.** The technician adds products from Odoo's product catalog, or
+  a line at a time, on the phone. They are on the report and on the invoice,
+  once. With Inventory (`stock`) Done takes them out of the technician's default
+  warehouse (their van; a field of Odoo on the user), or else the company's.
+  Lots and serial numbers are typed, scanned or picked, and those numbers leave
+  the stock; without a number, or with one the stock does not know, it waits as a
+  delivery for the office. What
   left the stock is read from those deliveries and their returns, so correcting
   a quantity moves only the difference, and a cancelled or deleted order gives
   its materials back. Materials on an invoice stay until that is credited.
+  A material has the price of the customer's pricelist (with Sales) or the
+  sales price of the day it was added, and the office can give another price
+  and a discount. Technicians see no prices. Materials from another system
+  come in with `with_context(pan_material_import=IMPORT)` as superuser
+  (`models/importing.py`): no delivery and no note of today.
+- **Quotation for extra work.** With Sales, New Quotation on a work order makes
+  one for the same customer and address; the order counts them, and Work Order in
+  the Actions menu of the quotation goes back. The other way round OCA
+  `fieldservice_sale` makes a work order of a product that is sold; it gets the
+  product as its subject. OCA needs a Service Location on that quotation and a
+  seller with Field Service / User.
+- **Analysis.** Reporting > Work Orders Analysis for the manager: number, planned
+  and worked hours, on time or late (started more than 15 minutes after the
+  planned time), hours and materials invoiced or still to invoice, by worker,
+  type, customer, stage and month.
 - **Sign.** The customer signs for the time as well, so Sign first stops every
   clock on the order and shows the time worked. A clock that was forgotten asks
   when the work stopped before anybody signs. After the signature no clock
@@ -99,6 +157,16 @@ Added here:
   done again: materials, photos, hours, the signature and the report are there once,
   and the screen shows how it is now. Notes are saved before the camera opens. Without a
   connection what you typed waits on the screen.
+- **Without a connection.** Work offline on My work today opens a page of its own,
+  `/field-service/today`, that also opens cold: the orders of last week, the coming week and
+  those without a time, with address, notes, materials, photos and worksheets. Start, Stop,
+  notes, materials, photos, answers, the signature, Finish and Can't do wait on the phone and
+  are sent in order when the connection is back, each once, through the same checks as the
+  normal screen. What the server refuses stays on the phone until the technician discards it.
+  It needs **https** (or localhost): without it browsers keep no page. Add it to the home
+  screen; on an iPhone that is an app of its own, so log in there once, with a connection.
+  Safari has no sending in the background: open the page to send. Another worksheet, a photo
+  the office added in full size and products beyond the first 500 need a connection.
 - **Finish.** Needs the customer's signature and name, or Finish without
   signature with the reason, which the report shows. What is signed stays.
   Before Finish nobody changes the notes, materials, photos or time under a
@@ -150,6 +218,14 @@ Added here:
   an order at that contact's address. OCA needs a service location for it;
   it is made the first time, and the contact stays what it was. An order has
   a Subject next to its number.
+- **The customer.** Work Orders on the portal: the planned and done orders of the
+  customer and of who is the contact at the location, with the report and its PDF. When
+  nobody is home the technician finishes with Ask the customer to sign, or the office
+  presses Ask to sign: the customer gets a link by mail and signs online, under the same
+  rules as on the phone. On my way sends the technician's name and time, by text message
+  when Odoo's SMS is installed and else by mail. Send appointment mails the time with a
+  calendar file; Settings, Field Service, Mail appointments (off) does it on every plan,
+  move and cancellation, and for recurring visits on the first: the others from the order.
 - **Dutch.** All words of this app, and those of OCA's `fieldservice`,
   `fieldservice_account` and `base_territory`, which have no Dutch of their own. The
   report, the mail with it and the invoice line of the hours are in the language of the
@@ -157,7 +233,8 @@ Added here:
   language. A stage or team you named yourself keeps its name when the Dutch comes in.
 - **Worksheets.** With `pan_field_service_worksheet`, which a new install brings along, a company makes its own questions
   per kind of work: yes or no, text, numbers with limits, dates, choices, photos and
-  signatures. An order gets the worksheets of its type. The technician fills them in on the
+  signatures. A question can wait for the answer to an earlier one: Leak found? Yes, then where,
+  and a photo. An order gets the worksheets of its type. The technician fills them in on the
   phone, required ones before the customer signs, and they are on the report in the
   customer's language. What was signed stays, and what was typed without a connection waits
   in the browser. See [docs/WORKSHEETS.md](docs/WORKSHEETS.md).
@@ -202,6 +279,24 @@ notes before you invoice.
 - Hours corrected down after they were invoiced need a credit note, which you
   make.
 
+## What the map sends to others
+
+Nothing before somebody opens a map, unless Settings, Field Service, Map says With
+every work order.
+
+- The address of a location, without a name, goes from your Odoo server to the
+  geolocation service of Odoo's settings: OpenStreetMap's Nominatim unless you chose Google. One
+  address per second at most, and each address once.
+- The browser gets the pictures of the map from OpenStreetMap, which then sees
+  the IP address of who looks, the address of your Odoo and which part of the map it
+  is. Settings has another server, or None.
+- Google gets the addresses of the stops when somebody presses Navigate or Route
+  in Google Maps.
+
+OpenStreetMap's servers are for modest use. A large company takes a map server
+of its own in Settings, and a Nominatim of its own with the system parameter
+`pan_field_service.geocoder_url`.
+
 ## Layout
 
 | Path | What |
@@ -214,6 +309,10 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order_resend.py`, `pan_fsm_resend.py`, `static/src/my_work/photos.js` | What a phone sends twice on a bad connection, and saving before the camera |
 | `pan_field_service/models/ir_attachment.py` | The files of a signed order |
 | `pan_field_service/models/fsm_order_plan.py` | Planning: dates, warnings, messages to workers |
+| `pan_field_service/models/fsm_order_repeat.py`, `fsm_order_repeat_holiday.py`, `pan_fsm_repeat.py`, `repeat_dates.py`, `wizard/pan_fsm_repeat_stop.py` | Visits that come back: on the order, on a holiday, the series and its daily job, the days, cancel or stop |
+| `pan_field_service/models/fsm_order_map.py`, `pan_map_view.py`, `static/src/map/` | The map view, its orders and places |
+| `pan_field_service/models/res_partner_geo.py`, `res_config_settings.py` | Looking up addresses, and the settings of the map |
+| `pan_field_service/static/lib/leaflet/` | Leaflet 1.9.4, unchanged, BSD-2-Clause |
 | `pan_field_service/models/fsm_order_material.py`, `pan_fsm_material.py` | Materials and their delivery |
 | `pan_field_service/wizard/pan_fsm_finish.py` | When did you stop, and why nobody signed |
 | `pan_field_service/models/account_analytic_line.py` | A corrected timesheet line, and hours that are invoiced already |
@@ -221,6 +320,8 @@ notes before you invoice.
 | `pan_field_service/models/res_company.py`, `product_product.py`, `wizard/pan_fsm_no_tax.py` | Sales tax on the hours, and the question when it is missing |
 | `pan_field_service/models/account_move_line.py` | Credit notes belong to the order too; what counts as hours |
 | `pan_field_service/models/fsm_order_finish.py` | Finish and the report mail |
+| `pan_field_service/controllers/portal.py`, `models/fsm_order_portal.py` | The portal, the link and signing online |
+| `pan_field_service/models/fsm_order_message.py`, `wizard/pan_fsm_finish_customer.py` | On my way, appointments, asking to sign |
 | `pan_field_service/models/fsm_person.py` | The User of a worker |
 | `pan_field_service/i18n/`, `i18n_extra/`, `own_texts.py`, `hooks.py` | Our Dutch, that for OCA's screens, and keeping the names somebody gave |
 | `pan_field_service/models/languages.py`, `oca_words.py` | Which language a reader gets, and what OCA's code says in Dutch |
@@ -228,6 +329,9 @@ notes before you invoice.
 | `pan_field_service/models/fsm_order_helpdesk.py` | The helpdesk seam |
 | `pan_field_service_helpdesk/` | The buttons and links between a ticket and its work orders, installs itself |
 | `pan_field_service_worksheet/` | Worksheets, [docs/WORKSHEETS.md](docs/WORKSHEETS.md) |
+| `pan_field_service_timeline/` | The timeline of all technicians, installs itself next to `pan_web_gantt` |
+| `pan_field_service_appointment/` | Work orders from online appointments, installs itself next to `pan_appointments` |
+| `pan_field_service_offline/` | Work offline, installs itself: `models/fsm_order_take.py` what a phone sends, `fsm_order_moment.py` when it was pressed, `static/src/shared/` the queue, `static/src/app/` the page |
 | `pan_field_service/models/pan_fsm_photo.py` | Photos |
 | `pan_field_service/views/fsm_order_views.xml` | The phone kanban and form, the office form additions |
 | `pan_field_service/views/fsm_order_invoice_views.xml` | Work orders in Invoicing, for the bookkeeper |
@@ -249,16 +353,32 @@ browser run against a throwaway database:
 ODOO_URL=http://127.0.0.1:8069 ODOO_PSQL="psql -U odoo mydb -c" tools/e2e/run.sh
 ```
 
-Four databases: one with only this module and its dependencies (with
+Several databases: one with only this module and its dependencies (with
 OCA fieldservice's own tests), one with `hr_timesheet`,
 `sale_timesheet`, `sale_stock` and OCA `helpdesk_mgmt`,
 `helpdesk_mgmt_fieldservice`, `fieldservice_project` and `fieldservice_sale`
 added, so the timesheet line, stock, hours on a sales order and the helpdesk are tested
 both ways, one where the module comes in over a Field Service in use, a
 manager deletes everything the setup made, and an update follows: it does not
-stop, brings nothing back and mails nobody, and one with only the worksheets, for two
-people at the same moment and an uninstall with worksheets in use. Last run against OCA/field-service
+stop, brings nothing back and mails nobody, one with only the worksheets, for two
+people or two daily jobs at the same moment and an uninstall with worksheets in use, and those of the timeline and of the appointments.
+The timeline needs a checkout of odoo-open-planning, `OPEN_PLANNING=/path`, the appointments one of
+odoo-open-appointments, `OPEN_APPOINTMENTS=/path`; without it, and without a branch 19.0 to clone, the
+script says that it was not run. Last run against OCA/field-service
 `a24a071f`.
+
+## What changed in 19.0.1.9.0
+
+- Visits that come back, a map of the day with its route, a page for the customer to follow and sign an
+  order, products from a catalog with lots, prices and a quotation for extra work, and an analysis.
+- New modules beside it: working without a network (`pan_field_service_offline`), all technicians on a
+  timeline (`pan_field_service_timeline`) and orders from online appointments
+  (`pan_field_service_appointment`). They install themselves in a new database. After an update of an
+  existing one, install them once in Apps.
+- Worksheet questions can depend on an earlier answer.
+- The form on the phone waits for the order itself and no longer shows what the browser kept from last
+  time: what somebody typed in that moment got lost. Without a connection the form does not open; the page
+  for work without a network does.
 
 ## What changed in 19.0.1.8.5
 
@@ -279,16 +399,9 @@ For who uses `pan_field_service` alone:
 
 What Odoo Enterprise's Field Service has and this does not:
 
-- A Gantt chart of who is where, and a route on a map. There is a calendar,
-  and OCA has `fieldservice_route` and `fieldservice_timeline`.
-- Serial numbers and barcodes on the phone, and a price of your own per order
-  for materials: the invoice takes the sales price. A sales order line makes a
-  work order with OCA `fieldservice_sale`, a visit that comes back is OCA
-  `fieldservice_recurring`.
-- Working without a connection. An order that is open stays on the screen and its
-  worksheets are saved when the connection is back; opening another one needs it.
-- A text message to the customer when the technician is on the way.
-- A signature asked by mail when nobody is home.
+- Scanning with the camera of the phone: a scanner that types works. A sales
+  order line makes a work order with OCA `fieldservice_sale`.
+- A next visit that is made only when the last one is done. Visits are made ahead.
 - Other languages than English and Dutch.
 
 ## Known in OCA fieldservice
@@ -312,7 +425,8 @@ What Odoo Enterprise's Field Service has and this does not:
 ## Licence
 
 LGPL-3.0 (see LICENSE). OCA's field service modules are AGPL-3.0 and are
-used as dependencies, never copied. Nothing here is taken from Odoo
+used as dependencies, never copied. Leaflet in
+`pan_field_service/static/lib/leaflet` is BSD-2-Clause. Nothing here is taken from Odoo
 Enterprise.
 
 Written by Rutger's AI agent (Pantalytics), not reviewed by a human.

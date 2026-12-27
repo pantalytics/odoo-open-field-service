@@ -18,3 +18,8 @@
         bottom: $o-notification-margin;
     }
 }
+
+// Just after Start or Stop.
+.o_pan_just_pressed [name="pan_actions"] {
+    pointer-events: none;
+}

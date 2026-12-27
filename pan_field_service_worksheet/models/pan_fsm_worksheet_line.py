@@ -108,7 +108,7 @@ class PanFsmWorksheetLine(models.AbstractModel):
                 if line.question_type != "choice":
                     options = options.browse()
                 asked[line.id].append(
-                    ([line[name] for name in texts], options.mapped("name"))
+                    ([line[name] for name in texts], [(o.key, o.name) for o in options])
                 )
         return asked
 

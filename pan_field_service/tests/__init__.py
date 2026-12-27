@@ -1,3 +1,4 @@
+from . import test_approved_day
 from . import test_bad_network
 from . import test_billed_once
 from . import test_companies
@@ -11,6 +12,8 @@ from . import test_locations
 from . import test_material
 from . import test_my_work_today
 from . import test_planning
+from . import test_repeat
+from . import test_repeat_change
 from . import test_rights
 from . import test_sales_order
 from . import test_setup
@@ -24,3 +27,13 @@ from . import test_tax
 from . import test_menu_icon
 from . import test_menus
 from . import test_bookkeeper
+from . import test_portal
+from . import test_sign_online
+from . import test_customer_hears
+from . import test_catalog
+from . import test_price
+from . import test_lots
+from . import test_quotation
+from . import test_report
+from . import test_geo
+from . import test_map

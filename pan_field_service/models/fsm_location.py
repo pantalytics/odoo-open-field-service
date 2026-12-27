@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, models
 from odoo.exceptions import AccessError, UserError
+from odoo.fields import Domain
 
 
 class FSMLocation(models.Model):
@@ -92,7 +93,7 @@ class FSMLocation(models.Model):
         self.check_access("write")
         values = self._pan_own_contact(customer, {})
         values.pop("owner_id")
-        for name in ("partner_latitude", "partner_longitude"):
+        for name in ("partner_latitude", "partner_longitude", "pan_geo_state"):
             values[name] = customer[name]
         own = customer.sudo().with_context(creating_fsm_location=True)
         self.sudo().partner_id = own.create(
@@ -144,7 +145,8 @@ class FSMLocation(models.Model):
         if location:
             return location
         # Their only site is where the work is; of several nobody can tell.
-        owned = self.search([("owner_id", "=", partner.id)], limit=2)
+        mine = Domain(partner._check_company_domain(self.env.companies))
+        owned = self.search(Domain("owner_id", "=", partner.id) & mine, limit=2)
         if len(owned) == 1:
             return owned
         # OCA marks the contact as a location, which takes a right on contacts

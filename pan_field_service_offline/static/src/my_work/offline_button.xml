@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service_offline.MyWorkRenderer" t-inherit="pan_field_service.MyWorkRenderer" t-inherit-mode="extension">
+        <xpath expr="//div[@t-ref='root']" position="inside">
+            <div t-if="!props.list.isGrouped" class="o_pan_offline order-first w-100 p-2">
+                <a class="btn btn-secondary btn-lg" href="/field-service/today"><i class="fa fa-mobile me-2" />Work offline<span t-if="offline.waiting" class="badge text-bg-warning ms-2" t-out="offline.waiting" /></a>
+            </div>
+        </xpath>
+    </t>
+</templates>

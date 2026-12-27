@@ -6,6 +6,8 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { WorksheetAnswer } from "./worksheet_answer";
+import { isAnswered, isMissing } from "@pan_field_service/shared/answers";
+import { shownIn } from "./conditions";
 import { keeperOf } from "./worksheet_keeper";
 
 import {
@@ -31,8 +33,7 @@ export class WorksheetAnswersField extends Component {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
         const { model } = this.props.record;
-        const notification = useService("notification");
-        const keeper = keeperOf(model, { orm: this.orm, notification });
+        const keeper = keeperOf(model);
         this.keeper = keeper;
         this.waiting = useState(keeper.waiting);
         this.state = useState(keeper.state);
@@ -133,7 +134,8 @@ export class WorksheetAnswersField extends Component {
 
     get worksheets() {
         const worksheets = new Map();
-        for (const answer of this.props.record.data[this.props.name].records) {
+        const { records } = this.props.record.data[this.props.name];
+        for (const answer of shownIn(records, (each) => this.values(each))) {
             const { id, display_name: name } = answer.data.worksheet_id;
             if (!worksheets.has(id)) {
                 const mayRemove = !this.props.readonly && answer.data.may_remove;
@@ -143,7 +145,7 @@ export class WorksheetAnswersField extends Component {
             worksheet.answers.push(answer);
             if (answer.data.question_type !== "heading") {
                 worksheet.asked++;
-                worksheet.done += this.keeper.isAnswered(this.values(answer)) ? 1 : 0;
+                worksheet.done += isAnswered(this.values(answer)) ? 1 : 0;
             }
         }
         return [...worksheets.values()];
@@ -155,7 +157,7 @@ export class WorksheetAnswersField extends Component {
 
     isMarked(answer) {
         const { marked } = this.state;
-        return marked && !this.props.readonly && this.keeper.isMissing(this.values(answer));
+        return marked && !this.props.readonly && isMissing(this.values(answer));
     }
 
     /** Not waited for: the camera opens on the tap or not at all. */

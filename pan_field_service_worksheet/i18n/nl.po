@@ -517,6 +517,10 @@ msgid "Name missing"
 msgstr "Naam ontbreekt"
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.js:0
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__value_check__no
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
 msgid "No"
@@ -908,6 +912,10 @@ msgid "Worksheets"
 msgstr "Werkbladen"
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.js:0
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__value_check__yes
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
 msgid "Yes"
@@ -947,3 +955,93 @@ msgstr "bar"
 #: model:ir.actions.report,print_report_name:pan_field_service_worksheet.action_report_empty_worksheet
 msgid "object.name"
 msgstr "object.name"
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "%(question)s is only shown at an answer to %(other)s, so it has to come after it."
+msgstr "%(question)s zie je alleen bij een antwoord op %(other)s, dus die moet erna komen."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "%(questions)s is only shown at an answer to %(other)s. Change that first."
+msgstr "%(questions)s zie je alleen bij een antwoord op %(other)s. Verander dat eerst."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "Choose again when %s is shown."
+msgstr "Kies opnieuw wanneer je %s ziet."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "Choose at which answers to %(other)s %(question)s is shown."
+msgstr "Kies bij welke antwoorden op %(other)s je %(question)s ziet."
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "Only when %(question)s: %(answers)s"
+msgstr "Alleen bij %(question)s: %(answers)s"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__condition_key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__condition_key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__condition_key
+msgid "Only when"
+msgstr "Alleen bij"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__condition_values
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__condition_values
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__condition_values
+msgid "Only at these answers"
+msgstr "Alleen bij deze antwoorden"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__shown_answer_ids
+msgid "Answers shown"
+msgstr "Zichtbare antwoorden"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.constraint,message:pan_field_service_worksheet.constraint_pan_fsm_worksheet_option__key_once
+msgid "This option is there already."
+msgstr "Deze optie is er al."
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.constraint,message:pan_field_service_worksheet.constraint_pan_fsm_worksheet_question__key_once
+msgid "This question is there already."
+msgstr "Deze vraag is er al."
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.xml:0
+msgid "Always"
+msgstr "Altijd"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.xml:0
+msgid "Answers"
+msgstr "Antwoorden"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.xml:0
+msgid "Is filled in"
+msgstr "Is ingevuld"
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.js:0
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "filled in"
+msgstr "ingevuld"
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__options
+msgid "Its options"
+msgstr "De opties ervan"

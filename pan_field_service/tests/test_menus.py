@@ -28,7 +28,8 @@ class TestMenus(FieldServiceCase):
     def test_a_technician_comes_to_their_own_work(self):
         menus = self.menus(self.tech_user)
         self.assertEqual(
-            self.opens(menus), self.env.ref("pan_field_service.action_my_work_today").id
+            self.opens(menus),
+            self.env.ref("pan_field_service.action_my_work_today_window").id,
         )
         root = self.env.ref("fieldservice.root").id
         inside = {

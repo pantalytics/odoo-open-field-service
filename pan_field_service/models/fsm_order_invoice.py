@@ -232,6 +232,8 @@ class FSMOrder(models.Model):
                     "product_id": material.product_id.id,
                     "product_uom_id": material.product_id.uom_id.id,
                     "quantity": count,
+                    "price_unit": material.price_unit,
+                    "discount": material.discount,
                     "pan_fsm_material_id": material.id,
                 }
             )
@@ -258,6 +260,7 @@ class FSMOrder(models.Model):
                 }
             )
         )
+        move.invoice_line_ids._pan_price_for_fiscal_position()
         # Who may make the invoice may link it, also on a signed order.
         links = [Command.link(line.id) for line in move.invoice_line_ids]
         self.sudo().invoice_lines = links

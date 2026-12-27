@@ -1,0 +1,150 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_field_service_timeline
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 08:45+0000\n"
+"PO-Revision-Date: 2026-12-27 08:45+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_field_service_timeline
+#. odoo-python
+#: code:addons/pan_field_service_timeline/models/fsm_order_checks.py:0
+msgid "%s is closed."
+msgstr ""
+
+#. module: pan_field_service_timeline
+#. odoo-python
+#: code:addons/pan_field_service_timeline/models/fsm_order_checks.py:0
+msgid "%s is started."
+msgstr ""
+
+#. module: pan_field_service_timeline
+#. odoo-javascript
+#: code:addons/pan_field_service_timeline/static/src/fsm_timeline.js:0
+msgid "Cancelled"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#. odoo-python
+#: code:addons/pan_field_service_timeline/models/fsm_order_checks.py:0
+msgid "Day off"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_person__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#. odoo-python
+#: code:addons/pan_field_service_timeline/models/fsm_order_checks.py:0
+msgid "Double booked"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model,name:pan_field_service_timeline.model_fsm_order
+msgid "Field Service Order"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model,name:pan_field_service_timeline.model_fsm_person
+msgid "Field Service Worker"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_order__id
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_person__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#. odoo-python
+#: code:addons/pan_field_service_timeline/models/fsm_order_gantt.py:0
+msgid "Only a planner changes the planning."
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_order__display_name
+msgid "Order"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_order__pan_timeline_fixed
+msgid "Pan Timeline Fixed"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_order__pan_timeline_late
+msgid "Pan Timeline Late"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model_terms:ir.ui.view,arch_db:pan_field_service_timeline.fsm_order_timeline
+msgid "Phone"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_order__pan_planned_hours
+msgid "Planned hours"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.actions.act_window,name:pan_field_service_timeline.action_planning
+#: model:ir.ui.menu,name:pan_field_service_timeline.menu_planning
+msgid "Planning"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#. odoo-javascript
+#: code:addons/pan_field_service_timeline/static/src/fsm_timeline.js:0
+msgid "Running"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#. odoo-python
+#: code:addons/pan_field_service_timeline/models/fsm_order_checks.py:0
+msgid "The customer signed %s."
+msgstr ""
+
+#. module: pan_field_service_timeline
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_timeline/models/fsm_order_gantt.py:0
+#: code:addons/pan_field_service_timeline/static/src/fsm_timeline.js:0
+msgid "Unassigned"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_order__pan_timeline_warning
+msgid "Warning"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model_terms:ir.ui.view,arch_db:pan_field_service_timeline.fsm_order_timeline
+msgid "Work order"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model_terms:ir.ui.view,arch_db:pan_field_service_timeline.fsm_order_timeline
+msgid "Work orders"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_order__pan_worker_names
+msgid "Worker names"
+msgstr ""
+
+#. module: pan_field_service_timeline
+#: model:ir.model.fields,field_description:pan_field_service_timeline.field_fsm_order__pan_worker_ids
+#: model_terms:ir.ui.view,arch_db:pan_field_service_timeline.fsm_order_timeline
+msgid "Workers"
+msgstr ""
