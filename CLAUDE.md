@@ -17,6 +17,8 @@ BASE_REF=origin/main tools/ci_version_bump.sh
 ruff check . && ruff format --check .
 ```
 
+The mode `timeline` needs `OPEN_PLANNING=/path/to/odoo-open-planning`, or it says it was not run.
+
 `tools/ci_test.sh` installs twice: `alone` (the module and its
 dependencies, plus OCA fieldservice's own tests) and `with` (plus
 `hr_timesheet`, `sale_timesheet`, `sale_stock` and OCA `helpdesk_mgmt`,
@@ -37,6 +39,9 @@ did not run in the database that should have run it.
   `docs/WORKSHEETS.md`. It uses hooks of `pan_field_service` (`_pan_signed_fields`,
   `_pan_signed_models`, `_pan_resent_fields`, `_pan_check_filled_in`, and
   `PAN_BEFORE_BUTTON` on the bus of the phone form) that do nothing alone.
+- All technicians next to each other is `pan_field_service_timeline`, `auto_install` with the
+  Gantt view of `odoo-open-planning`; nothing here needs it. A drag comes in at `pan_gantt_write`
+  and goes through the normal `write`; `pan_worker_ids` is `person_id` and `person_ids` in one.
 - Timesheets, the helpdesk and stock are seams, never dependencies: check the
   model or field (`env.get(...)`, `"project_id" in ..._fields`).
 - Time worked (`pan_duration`) and the timesheet lines of the clock

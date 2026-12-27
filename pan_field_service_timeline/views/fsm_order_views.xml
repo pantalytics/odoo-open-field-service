@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="fsm_order_timeline" model="ir.ui.view">
+        <field name="name">fsm.order.pan.timeline</field>
+        <field name="model">fsm.order</field>
+        <field name="arch" type="xml">
+            <pan_gantt
+                string="Work orders"
+                js_class="pan_fsm_timeline"
+                date_start="scheduled_date_start"
+                date_stop="scheduled_date_end"
+                default_group_by="pan_worker_ids"
+                swap="pan_worker_ids"
+                scales="day,week,month"
+                default_scale="week"
+                day_start="8"
+                day_stop="17"
+                capacity="pan_planned_hours"
+                color="stage_id"
+                label_fields="pan_customer_id,pan_title,city"
+                danger="pan_timeline_late"
+                warning="pan_timeline_warning"
+                readonly="pan_timeline_fixed"
+                delete="0"
+                plan="[('is_closed', '=', False), ('pan_started_at', '=', False), ('signed_on', '=', False)]"
+            >
+                <field name="pan_timer_running" invisible="1" />
+                <field name="pan_timeline_warning" />
+                <field name="name" string="Work order" />
+                <field name="pan_address" />
+                <field name="pan_customer_phone" string="Phone" />
+                <field name="pan_worker_names" string="Workers" />
+                <field name="pan_working_names" />
+                <field name="stage_id" />
+                <field name="type" />
+                <field name="pan_planned_hours" />
+            </pan_gantt>
+        </field>
+    </record>
+</odoo>
