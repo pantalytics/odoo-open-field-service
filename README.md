@@ -155,7 +155,7 @@ Added here:
   report, the mail with it and the invoice line of the hours are in the language of the
   customer, or else that of the company. A technician gets a message in their own
   language. A stage or team you named yourself keeps its name when the Dutch comes in.
-- **Worksheets.** With `pan_field_service_worksheet` a company makes its own questions
+- **Worksheets.** With `pan_field_service_worksheet`, which a new install brings along, a company makes its own questions
   per kind of work: yes or no, text, numbers with limits, dates, choices, photos and
   signatures. An order gets the worksheets of its type. The technician fills them in on the
   phone, required ones before the customer signs, and they are on the report in the

@@ -26,5 +26,7 @@
         "web.assets_backend": ["pan_field_service_worksheet/static/src/**/*"],
     },
     "uninstall_hook": "uninstall_hook",
+    # Part of Open Field Service: comes with it.
+    "auto_install": True,
     "installable": True,
 }
