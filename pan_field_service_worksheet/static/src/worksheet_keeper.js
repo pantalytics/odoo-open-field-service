@@ -2,6 +2,8 @@ import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { ConnectionLostError, rpc } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
+import { isMissing } from "@pan_field_service/shared/answers";
+import { shownIn } from "./conditions";
 import { bothNumbers, plain, readText } from "./reading";
 import { changedNames, missingText, removedTexts } from "./messages";
 import { isPictureSaved, unsaved } from "./unsaved";
@@ -65,29 +67,13 @@ class Keeper {
         return { ...answer.data, ...this.waiting[answer.resId] };
     }
 
-    isAnswered(values) {
-        switch (values.question_type) {
-            case "heading":
-                return true;
-            case "check":
-                return values.value_check;
-            case "number":
-                return values.number_filled;
-            case "date":
-                return values.value_date;
-            case "choice":
-                return values.choice_id;
-            case "photo":
-                return values.photo;
-            case "signature":
-                return values.signature && values.signature_name;
-        }
-        return (values.value_text || "").trim();
+    /** Where something can be wrong or missing: what nobody sees stops nobody. */
+    get shown() {
+        return shownIn(this.answers, (answer) => this.values(answer));
     }
 
-    /** As the server does. */
-    isMissing(values) {
-        return !this.isAnswered(values) && Boolean(values.required || values.signature);
+    get wrong() {
+        return this.shown.map(({ resId }) => resId).filter((id) => id in this.state.raw);
     }
 
     /** It stays only when something is lost, or has to be done again. */
@@ -249,7 +235,7 @@ class Keeper {
 
     beforeSave(record, changes) {
         this.prune();
-        const wrong = Object.keys(this.state.raw);
+        const { wrong } = this;
         if (wrong.length) {
             const lines = wrong.map((id) => {
                 const value = this.state.raw[id];
@@ -408,7 +394,7 @@ class Keeper {
 
     /** Whether they chose between theirs and their own everywhere. */
     isChosen() {
-        const open = this.answers.filter(({ resId }) => this.state.theirs[resId]);
+        const open = this.shown.filter(({ resId }) => this.state.theirs[resId]);
         if (open.length) {
             const names = open.map(({ data }) => data.name).join(", ");
             this.say(_t("Choose which answer stays: %s", names), { sticky: false });
@@ -431,7 +417,7 @@ class Keeper {
     }
 
     mayGoOn() {
-        const missing = this.answers.filter((a) => this.isMissing(this.values(a)));
+        const missing = this.shown.filter((a) => isMissing(this.values(a)));
         this.state.marked = missing.length > 0;
         if (!this.isChosen()) {
             return false;
@@ -483,8 +469,7 @@ class Keeper {
 
     get wouldBeLost() {
         const isAny = Object.keys(this.entries).length > 0;
-        const isWrong = Object.keys(this.state.raw).length > 0;
-        return isAny && (this.lost || isWrong || !browser.navigator.onLine);
+        return isAny && (this.lost || this.wrong.length > 0 || !browser.navigator.onLine);
     }
 }
 

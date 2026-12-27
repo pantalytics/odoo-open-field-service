@@ -1,8 +1,9 @@
 import { Component, useState } from "@odoo/owl";
+import { isAnswered, isMissing, shownAnswers } from "@pan_field_service/shared/answers";
 import { newKey, readFile } from "../shared/store";
 import { isForgotten, readNumber, showHours, showMoment, showNumber, showTime } from "./format";
 import { imageUrl, photoOf } from "./photo";
-import { answerText, isMissing, Question } from "./question";
+import { answerText, Question } from "./question";
 import { Pad, TextBox } from "./small";
 import { _t } from "./text";
 
@@ -244,16 +245,20 @@ export class OrderScreen extends Component {
 
     // Worksheets
 
+    shown(sheet) {
+        return shownAnswers(sheet.answers);
+    }
+
     done(sheet) {
-        const asked = sheet.answers.filter((answer) => answer.question_type !== "heading");
-        const done = asked.filter((answer) => !isMissing(answer) && answerText(answer));
+        const asked = this.shown(sheet).filter((answer) => answer.question_type !== "heading");
+        const done = asked.filter(isAnswered);
         return `${done.length}/${asked.length}`;
     }
 
     setWrong(name, isWrong) {
         if (isWrong) {
             this.state.wrong[name] = true;
-        } else {
+        } else if (name in this.state.wrong) {
             delete this.state.wrong[name];
         }
     }
@@ -273,7 +278,7 @@ export class OrderScreen extends Component {
 
     /** Before somebody signs or finishes: the questions that have to be answered. */
     isFilledIn() {
-        const answers = this.order.worksheets.flatMap((sheet) => sheet.answers);
+        const answers = this.order.worksheets.flatMap((sheet) => this.shown(sheet));
         const missing = answers.filter(isMissing);
         this.state.marked = missing.map(({ id }) => id);
         if (Object.keys(this.state.wrong).length) {

@@ -59,7 +59,7 @@ class FSMOrder(models.Model):
         ]
 
     def _pan_offline_answer(self, answer):
-        names = "id name question_type required version value_check value_number number_filled has_lowest lowest has_highest highest"
+        names = "id name question_type required version value_check value_number number_filled has_lowest lowest has_highest highest key condition_key condition_values"
         return {
             **{name: answer[name] for name in names.split()},
             "help": answer.help or "",

@@ -36,7 +36,7 @@ did not run in the database that should have run it.
   the actual start and end, `invoice_lines` for the invoice link.
 - What a ticket and an order show of each other is `pan_field_service_helpdesk`,
   an `auto_install` module that depends on both.
-- Worksheets are `pan_field_service_worksheet`, not `auto_install`; its decisions are in
+- Worksheets are `pan_field_service_worksheet`, `auto_install`; its decisions are in
   `docs/WORKSHEETS.md`. It uses hooks of `pan_field_service` (`_pan_signed_fields`,
   `_pan_signed_models`, `_pan_resent_fields`, `_pan_check_filled_in`, and
   `PAN_BEFORE_BUTTON` on the bus of the phone form) that do nothing alone.

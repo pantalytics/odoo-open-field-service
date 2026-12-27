@@ -20,10 +20,11 @@
                         <h2 t-field="doc.name" />
                         <table class="table table-sm">
                             <tr t-foreach="doc.question_ids" t-as="question" style="page-break-inside: avoid;">
-                                <td t-if="question.question_type == 'heading'" colspan="2"><h5 class="mt-3" t-field="question.name" /></td>
+                                <td t-if="question.question_type == 'heading'" colspan="2"><h5 class="mt-3" t-field="question.name" /><div t-if="question.condition_key" class="small text-muted" t-out="question._pan_condition_text()" /></td>
                                 <t t-else="">
                                     <td style="width: 50%;">
                                         <span t-field="question.name" /><t t-if="question.required"> *</t>
+                                        <div t-if="question.condition_key" class="small text-muted" t-out="question._pan_condition_text()" />
                                         <div t-if="question.help" class="small text-muted" t-field="question.help" />
                                     </td>
                                     <td>

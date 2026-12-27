@@ -19,6 +19,9 @@
                 <field name="highest" readonly="1" column_invisible="1" />
                 <field name="limits" readonly="1" column_invisible="1" />
                 <field name="options" readonly="1" column_invisible="1" />
+                <field name="key" readonly="1" column_invisible="1" />
+                <field name="condition_key" readonly="1" column_invisible="1" />
+                <field name="condition_values" readonly="1" column_invisible="1" />
                 <field name="may_remove" readonly="1" column_invisible="1" />
                 <field name="value_check" />
                 <field name="value_text" />
@@ -77,7 +80,7 @@
                         <field name="order_id" readonly="1" />
                         <field name="progress" />
                     </group>
-                    <field name="answer_ids" readonly="1" context="{'list_view_ref': 'pan_field_service_worksheet.worksheet_answer_read_list'}" />
+                    <field name="shown_answer_ids" readonly="1" context="{'list_view_ref': 'pan_field_service_worksheet.worksheet_answer_read_list'}" />
                 </sheet>
             </form>
         </field>

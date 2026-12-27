@@ -2,7 +2,7 @@
 
 What people do with Field Service, what should happen, and what checks it.
 `unit` is a test in `pan_field_service/tests/` or that of another module here (the name
-after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C customer, P planner, W and X worksheets, T timeline, A appointments, O offline, M map, 46x materials, L load; one command:
+after it), `browser` a scenario in `tools/e2e/` (E engineer, S signature, C customer, P planner, W, X and B worksheets, T timeline, A appointments, O offline, M map, 46x materials, L load; one command:
 `tools/e2e/run.sh`). `✗` is not run or not there, with the reason.
 
 ## Planning (planner at a desk)
@@ -415,6 +415,21 @@ nothing goes to OpenStreetMap or Google. ✗ The real services were not asked.
 | 261 | technician | Types on after Save, and that save brings an answer of somebody else | Everything typed is there: the answer as Yours, the name, the notes and the other answers | browser W15 |
 | 262 | technician | Lost a photo with the connection, and a colleague answered the question | Told to make it again | browser W18 |
 | 263 | manager | Gives a template to another company, and changes a question | Orders of the first company keep the old questions | unit test_a_template_that_went_to_another_company |
+| 500 | manager | Makes questions with Only when, in a template that was not saved yet | Yes, No, the options or Is filled in to choose from, only of questions before it; the list says Leak found?: Yes | browser B500, unit test_on_the_form |
+| 501 | manager | Drags a question before the one it waits for | Red in the list, and refused at Save with both names | browser B501, unit test_what_a_condition_can_be |
+| 502 | technician | Says Yes to Leak found?, fills in where, says No, and Yes again | Where and the photo come, go and come back with what was filled in; required and 1/2 count what is shown | browser B502, unit test_a_chain, test_what_is_hidden_is_not_required |
+| 503 | technician | Has no number in a question that gets hidden, and lets the customer sign | It stops nobody, and is not on the report | browser B503, unit test_a_hidden_answer_is_kept_and_not_printed |
+| 504 | planner | Fills in the worksheet at the desk | The same questions come and go | browser B504 |
+| 505 | technician | The same without a network, with the page closed in between | As with one, and it is taken over by the server | browser O505, unit test_a_question_that_depends_on_another |
+| 506 | manager | Removes, or changes the type or options of, a question that others wait for | Refused, with the name of the question to change first; all in one save can | unit test_the_question_it_points_at_changes, test_two_that_change_places_in_one_save |
+| 507 | manager | Duplicates a template with conditions | They are about the questions of the copy | unit test_a_copy_points_at_its_own_questions |
+| 508 | planner | Changes the answer on a Done order, and one that was hidden comes back | A note with it, and on the report Changed after signing | unit test_the_office_brings_an_answer_back |
+| 509 | manager | Changes a condition while orders are planned, started and signed | Only the ones where nobody did anything ask the new questions | unit test_another_condition_goes_to_planned_orders, test_what_was_signed_before_stays_the_same |
+| 510 | technician | Two of the same worksheet on one order | Each has its own answers and hidden questions | unit test_twice_on_one_order |
+| 511 | somebody who tries | Changes a condition on an order over RPC | Refused | unit test_the_technician_changes_no_condition |
+| 512 | manager | Prints an empty worksheet with conditions | Only when Leak found?: Yes under the question | unit test_on_paper |
+| 513 | manager | Updates a database with worksheets that are planned, begun and signed | Everything is shown as before, the signed report is the same, and old questions can be waited for | by hand, from the version before; unit test_an_update_gives_the_old_ones_a_key |
+| 514 | manager | Brings in worksheets with conditions from another system | Kept, also on a signed order | unit test_from_another_system; ✗ not run with data of a real one |
 | 213 | technician | Fills in on a real iPhone or Android phone | As in the browser | ✗ Chromium with the size and touch of a phone only |
 
 ## Materials and stock

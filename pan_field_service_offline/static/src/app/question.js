@@ -1,29 +1,8 @@
-import { Component, useState } from "@odoo/owl";
+import { Component, onWillUnmount, useState } from "@odoo/owl";
 import { bothNumbers, readNumber, showDate, showNumber } from "./format";
 import { imageUrl, photoOf } from "./photo";
 import { Pad, TextBox } from "./small";
 import { _t } from "./text";
-
-export function isAnswered(answer) {
-    const { question_type: type } = answer;
-    if (type === "number") {
-        return answer.number_filled;
-    }
-    if (type === "signature") {
-        return Boolean(answer.signature && answer.signature_name);
-    }
-    const names = { check: "value_check", date: "value_date", choice: "choice_id", photo: "photo" };
-    return Boolean(String(answer[names[type] || "value_text"] || "").trim());
-}
-
-/** As the server sees it: a signature without a name is of nobody. */
-export function isMissing(answer) {
-    return (
-        answer.question_type !== "heading" &&
-        !isAnswered(answer) &&
-        Boolean(answer.required || answer.signature)
-    );
-}
 
 export function answerText(answer) {
     const { question_type: type } = answer;
@@ -66,6 +45,8 @@ export class Question extends Component {
         this.imageUrl = imageUrl;
         this.answerText = answerText;
         this.state = useState({ raw: null, isSigning: false });
+        // Another answer hides the question, and with it what is no number.
+        onWillUnmount(() => this.props.wrong(false));
     }
 
     get type() {
