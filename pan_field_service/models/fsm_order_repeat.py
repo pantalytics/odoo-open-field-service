@@ -15,7 +15,6 @@ from .pan_fsm_repeat import MAKING, PATTERN, RULE
 from .repeat_dates import DAYS, days_after, to_local
 
 FIELDS = {f"pan_{name}": name for name in RULE}
-TODO = "mail.mail_activity_data_todo"
 # A moment belongs to one visit, and so do its photos, its times and its lines.
 NOT_REPEATED = {"date", "datetime", "one2many", "binary", "image"}
 
@@ -103,13 +102,6 @@ class FSMOrder(models.Model):
     pan_repeat_count = fields.Integer(
         string="Planned visits", related="pan_repeat_id.visit_count"
     )
-    pan_on_holiday = fields.Boolean(
-        string="On a holiday",
-        compute="_compute_pan_on_holiday",
-        search="_search_pan_on_holiday",
-        compute_sudo=True,
-    )
-
     # Two jobs that do not see each other: the database does.
     _pan_one_per_day = models.UniqueIndex(
         "(pan_repeat_id, pan_repeat_date) WHERE pan_repeat_id IS NOT NULL",
@@ -159,6 +151,14 @@ class FSMOrder(models.Model):
             return {}
         return {DAYS[to_local(start, self._pan_repeat_tz()).weekday()]: True}
 
+    @api.onchange("scheduled_date_start")
+    def _onchange_pan_own_day(self):
+        """The day of the week goes along, unless several were chosen."""
+        chosen = [day for day in DAYS if self[f"pan_{day}"]]
+        if self.pan_recurring and not self.pan_repeat_active and len(chosen) < 2:
+            for day in DAYS:
+                self[f"pan_{day}"] = self._pan_own_day().get(day, False)
+
     @api.depends("scheduled_date_start", "person_id", "pan_recurring", *FIELDS)
     def _compute_pan_repeat_next(self):
         """Before it is saved; after that the visits themselves are there."""
@@ -196,31 +196,6 @@ class FSMOrder(models.Model):
             if tz:
                 return tz
         return "UTC"
-
-    @api.depends("scheduled_date_start", "scheduled_date_end", "stage_id")
-    def _compute_pan_on_holiday(self):
-        for order in self:
-            order.pan_on_holiday = not order.is_closed and bool(order._pan_holidays())
-
-    @api.model
-    def _search_pan_on_holiday(self, operator, value):
-        if operator != "in":
-            return NotImplemented
-        leaves = (
-            self.env["resource.calendar.leaves"]
-            .sudo()
-            .search(
-                [("resource_id", "=", False), ("date_to", ">", fields.Datetime.now())]
-            )
-        )
-        maybe = Domain.OR(
-            Domain("scheduled_date_start", "<=", leave.date_to)
-            & Domain("scheduled_date_end", ">=", leave.date_from)
-            for leave in leaves
-        )
-        orders = self.sudo().search(maybe & Domain("is_closed", "=", False))
-        ids = orders.filtered("pan_on_holiday").ids
-        return Domain("id", "in" if True in value else "not in", ids)
 
     def _pan_is_only_planned(self):
         """Nobody began, signed or closed it: it may still change with its series."""
@@ -456,46 +431,6 @@ class FSMOrder(models.Model):
                 body=Markup("").join(Markup("<p>%s</p>") % line for line in lines),
                 email_layout_xmlid="mail.mail_notification_layout",
             )
-
-    # A visit that falls on a holiday
-
-    def _pan_refuse_holidays(self, known=()):
-        """The series goes on: the visit is made, and the planner finds another day."""
-        if self.env.context.get("pan_repeat_making") is MAKING:
-            return
-        return super()._pan_refuse_holidays(known)
-
-    def _pan_ask_another_day(self):
-        self._pan_other_day_found()
-        for order in self.sudo():
-            if order.company_id.fsm_order_allow_schedule_on_leave:
-                continue
-            for leave in order._pan_holidays()[:1]:
-                planner = order.pan_repeat_id.create_uid
-                planner = planner.filtered(lambda u: u.active and not u.share)
-                lang = languages.reads(
-                    self.env, (planner or self.env.user).partner_id, order.company_id
-                )
-                reader = order.with_context(lang=lang, pan_repeat_making=None)
-                reader.activity_schedule(
-                    TODO,
-                    user_id=(planner or self.env.user).id,
-                    summary=reader.env._("Plan another day"),
-                    note=reader.env._(
-                        "%(day)s is a holiday: %(name)s",
-                        day=reader._pan_leave_days(leave),
-                        name=leave.name,
-                    ),
-                )
-
-    def _pan_other_day_found(self):
-        """It was moved, or there is no visit any more."""
-        orders = self.sudo().filtered("pan_repeat_id")
-        asked = orders.activity_search([TODO]) if orders else ()
-        for activity in asked:
-            order = orders.browse(activity.res_id)
-            if order.is_closed or not order.pan_on_holiday:
-                activity.unlink()
 
     # Buttons
 

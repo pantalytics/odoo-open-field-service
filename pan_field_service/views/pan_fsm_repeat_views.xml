@@ -12,7 +12,7 @@
                 <field name="rhythm" />
                 <field name="repeat_until" optional="hide" />
                 <field name="next_visit" />
-                <field name="visit_count" />
+                <field name="visit_count" string="Planned" />
                 <field name="problem" optional="hide" />
                 <field name="company_id" groups="base.group_multi_company" optional="show" />
             </list>

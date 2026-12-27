@@ -247,6 +247,7 @@ class PanFsmRepeat(models.Model):
                 order.pan_repeat_date = day
         self.write(
             {
+                "company_id": last.company_id.id,
                 "start_at": last.scheduled_date_start,
                 "tz": tz,
                 "made": len(self.order_ids),

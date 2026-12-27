@@ -32,7 +32,7 @@ class PanFsmRepeatStop(models.TransientModel):
         )
         return {
             "type": "ir.actions.act_window",
-            "name": self.env._("Cancel") if order else self.env._("Stop"),
+            "name": self.env._("Cancel Order") if order else self.env._("Stop"),
             "res_model": self._name,
             "res_id": asked.id,
             "views": [(False, "form")],

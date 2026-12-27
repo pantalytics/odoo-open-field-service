@@ -123,13 +123,21 @@ class TestSetup(FieldServiceCase):
         with self.assertRaisesRegex(ValidationError, "needs an open stage"):
             self.order()
 
-    def test_no_cron_of_our_own(self):
-        """So none that mails about old orders."""
-        self.assertFalse(
-            self.env["ir.model.data"].search_count(
-                [("module", "=", "pan_field_service"), ("model", "=", "ir.cron")]
-            )
+    def test_one_cron_of_our_own(self):
+        """It makes the recurring visits, and mails nobody about old orders."""
+        jobs = self.env["ir.model.data"].search(
+            [("module", "=", "pan_field_service"), ("model", "=", "ir.cron")]
         )
+        self.assertEqual(jobs.mapped("name"), ["cron_make_visits"])
+        self.order(person=self.tech, start="2020-01-01 08:00:00")
+        mails = self.env["mail.mail"].search_count([])
+        messages = self.env["mail.message"].search_count([])
+        orders = self.env["fsm.order"].search_count([])
+        with self.enter_registry_test_mode():
+            self.env.ref(jobs.complete_name).method_direct_trigger()
+        self.assertEqual(self.env["mail.mail"].search_count([]), mails)
+        self.assertEqual(self.env["mail.message"].search_count([]), messages)
+        self.assertEqual(self.env["fsm.order"].search_count([]), orders)
 
     def employee_for_tech(self):
         if "project_id" in self.env["account.analytic.line"]._fields:

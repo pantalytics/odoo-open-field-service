@@ -17,6 +17,7 @@ from . import fsm_order_helpdesk
 from . import fsm_order_signed
 from . import fsm_order_customer
 from . import fsm_order_resend  # after fsm_order_signed
+from . import fsm_order_repeat_holiday
 from . import fsm_order_repeat  # last of the order
 from . import pan_fsm_repeat
 from . import res_config_settings
