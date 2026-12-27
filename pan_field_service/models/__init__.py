@@ -24,3 +24,7 @@ from . import product_product
 from . import res_company
 from . import res_users
 from . import ir_ui_menu
+from . import res_partner_geo
+from . import fsm_order_map
+from . import pan_map_view
+from . import res_config_settings

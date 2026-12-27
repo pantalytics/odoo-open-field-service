@@ -13,6 +13,7 @@ def post_init_hook(env):
 def uninstall_hook(env):
     """Orders in the two stages that go with this module are open work: they
     go back to New instead of having no stage."""
+    env["ir.actions.act_window"]._pan_take_map_away()
     ours = env["fsm.stage"]
     for name in ("fsm_stage_scheduled", "fsm_stage_in_progress"):  # may be deleted
         ours |= env.ref(f"pan_field_service.{name}", raise_if_not_found=False) or ours

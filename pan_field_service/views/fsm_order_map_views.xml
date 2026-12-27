@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="fsm_order_map" model="ir.ui.view">
+        <field name="name">fsm.order.map.pan</field>
+        <field name="model">fsm.order</field>
+        <field name="arch" type="xml">
+            <pan_map string="Map" route="person">
+                <field name="stage_id" />
+                <field name="team_id" groups="fieldservice.group_fsm_team" />
+            </pan_map>
+        </field>
+    </record>
+
+    <!-- The technician's: everything on it is their own. -->
+    <record id="fsm_order_map_mine" model="ir.ui.view">
+        <field name="name">fsm.order.map.pan.mine</field>
+        <field name="model">fsm.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pan_map string="Map" route="day">
+                <field name="stage_id" />
+            </pan_map>
+        </field>
+    </record>
+
+    <!-- The first view is the one for a phone too. With kanban named here, as Odoo fills
+         in, the back button of the phone went to the cards and not to the map. -->
+    <record id="action_my_work_today_window" model="ir.actions.act_window">
+        <field name="mobile_view_mode" eval="False" />
+    </record>
+    <record id="action_my_work_window" model="ir.actions.act_window">
+        <field name="mobile_view_mode" eval="False" />
+    </record>
+    <record id="action_my_work_today_map" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_my_work_today_window" />
+        <field name="view_mode">pan_map</field>
+        <field name="view_id" ref="fsm_order_map_mine" />
+    </record>
+    <record id="action_my_work_map" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_my_work_window" />
+        <field name="view_mode">pan_map</field>
+        <field name="view_id" ref="fsm_order_map_mine" />
+    </record>
+    <function model="ir.actions.act_window" name="_pan_add_map" />
+
+    <record id="fsm_order_search_map" model="ir.ui.view">
+        <field name="name">fsm.order.search.pan.map</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="fieldservice.fsm_order_search_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='order_today']" position="before">
+                <filter
+                    string="Today"
+                    name="pan_today"
+                    domain="[('scheduled_date_start', '&gt;=', 'today'), ('scheduled_date_start', '&lt;', 'today +1d')]"
+                />
+            </xpath>
+            <xpath expr="//filter[@name='done']" position="after">
+                <filter
+                    string="Address not found"
+                    name="pan_address_not_found"
+                    domain="[('location_id.pan_geo_state', '=', 'not_found'), ('is_closed', '=', False)]"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_map" model="ir.actions.act_window">
+        <field name="name">Map</field>
+        <field name="res_model">fsm.order</field>
+        <field name="view_mode">pan_map,list,form</field>
+        <field name="search_view_id" ref="fieldservice.fsm_order_search_view" />
+        <field name="context">{'search_default_pan_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No work orders here.</p>
+        </field>
+    </record>
+    <menuitem
+        id="menu_map"
+        name="Map"
+        parent="fieldservice.operations"
+        action="action_map"
+        groups="fieldservice.group_fsm_user_own"
+        sequence="35"
+    />
+
+    <record id="fsm_location_form_map" model="ir.ui.view">
+        <field name="name">fsm.location.form.pan.map</field>
+        <field name="model">fsm.location</field>
+        <field name="inherit_id" ref="fieldservice.fsm_location_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="pan_geo_state != 'not_found'">
+                    The address was not found on the map.
+                </div>
+            </xpath>
+            <xpath expr="//page[@name='geo_location']//label[@for='date_localization']" position="before">
+                <field name="pan_geo_state" invisible="not pan_geo_state" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fsm_location_search_map" model="ir.ui.view">
+        <field name="name">fsm.location.search.pan.map</field>
+        <field name="model">fsm.location</field>
+        <field name="inherit_id" ref="fieldservice.fsm_location_search_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ref']" position="after">
+                <filter
+                    string="Address not found"
+                    name="pan_address_not_found"
+                    domain="[('pan_geo_state', '=', 'not_found')]"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_map" model="ir.ui.view">
+        <field name="name">res.config.settings.pan.map</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="fieldservice.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='locations_setting_container']" position="after">
+                <block title="Map" name="pan_map_setting_container" groups="base.group_system">
+                    <setting id="pan_geo" help="Sends the address, without a name, to the geolocation service">
+                        <field name="pan_geo_when" widget="radio" />
+                    </setting>
+                    <setting id="pan_map_tiles" help="The browser gets the pictures from this server">
+                        <field name="pan_map_tiles" widget="radio" />
+                        <div class="content-group" invisible="pan_map_tiles != 'own'">
+                            <label for="pan_map_tile_url" />
+                            <field name="pan_map_tile_url" placeholder="https://tiles.example.com/{z}/{x}/{y}.png" />
+                            <label for="pan_map_tile_credit" />
+                            <field name="pan_map_tile_credit" />
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

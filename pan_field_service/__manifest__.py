@@ -25,9 +25,15 @@
         "views/res_partner_views.xml",
         "views/fsm_person_views.xml",
         "views/menus.xml",
+        "data/pan_map_data.xml",
+        "views/fsm_order_map_views.xml",
     ],
     "assets": {
-        "web.assets_backend": ["pan_field_service/static/src/**/*"],
+        "web.assets_backend": [
+            "pan_field_service/static/src/**/*",
+            ("remove", "pan_field_service/static/src/map/**/*"),
+        ],
+        "web.assets_backend_lazy": ["pan_field_service/static/src/map/**/*"],
     },
     "pre_init_hook": "pre_init_hook",
     "post_init_hook": "post_init_hook",

@@ -24,3 +24,5 @@ from . import test_tax
 from . import test_menu_icon
 from . import test_menus
 from . import test_bookkeeper
+from . import test_geo
+from . import test_map

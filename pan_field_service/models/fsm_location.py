@@ -92,7 +92,7 @@ class FSMLocation(models.Model):
         self.check_access("write")
         values = self._pan_own_contact(customer, {})
         values.pop("owner_id")
-        for name in ("partner_latitude", "partner_longitude"):
+        for name in ("partner_latitude", "partner_longitude", "pan_geo_state"):
             values[name] = customer[name]
         own = customer.sudo().with_context(creating_fsm_location=True)
         self.sudo().partner_id = own.create(
