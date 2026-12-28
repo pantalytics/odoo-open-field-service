@@ -27,7 +27,7 @@
 
     <template id="portal_work_order_status">
         <t t-set="colors" t-value="{'planned': 'info', 'in_progress': 'info', 'to_sign': 'warning', 'done': 'success'}" />
-        <span t-attf-class="badge rounded-pill text-bg-#{colors.get(order.pan_portal_status, 'secondary')}" t-field="order.pan_portal_status" />
+        <span t-attf-class="badge rounded-pill text-bg-#{colors.get(visit.pan_portal_status, 'secondary')}" t-field="visit.pan_portal_status" />
     </template>
 
     <template id="portal_my_work_orders" name="My Work Orders">
@@ -46,11 +46,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr t-foreach="work_orders" t-as="order">
-                        <td><a t-attf-href="/my/work_orders/#{order.id}" t-out="order.name" /></td>
-                        <td class="text-wrap" t-out="order.pan_title or ''" />
-                        <td t-out="order._pan_when_short()" />
-                        <td class="d-none d-md-table-cell" t-out="order.pan_address or order.location_id.display_name" />
+                    <tr t-foreach="work_orders" t-as="visit">
+                        <td><a t-attf-href="/my/work_orders/#{visit.id}" t-out="visit.name" /></td>
+                        <td class="text-wrap" t-out="visit.pan_title or ''" />
+                        <td t-out="visit._pan_when_short()" />
+                        <td class="d-none d-md-table-cell" t-out="visit.pan_address or visit.location_id.display_name" />
                         <td class="text-end"><t t-call="pan_field_service.portal_work_order_status" /></td>
                     </tr>
                 </tbody>
@@ -62,13 +62,14 @@
         <t t-call="portal.portal_layout">
             <!-- Without website nothing says the language, and the pad of Odoo is English. -->
             <t t-set="html_data" t-value="{'lang': (request.env.lang or 'en_US').replace('_', '-')}" />
-            <t t-set="order" t-value="work_order" />
+            <!-- Not `order`: the breadcrumbs see it too, and those of Purchase take it for theirs. -->
+            <t t-set="visit" t-value="work_order" />
             <div class="o_pan_portal_work_order mx-auto" style="max-width: 900px;">
-                <div t-if="message == 'signed' and order.pan_signed" class="alert alert-success" role="status">Thank you. Your signature is saved.</div>
+                <div t-if="message == 'signed' and visit.pan_signed" class="alert alert-success" role="status">Thank you. Your signature is saved.</div>
                 <div t-if="message == 'already'" class="alert alert-info" role="status">There is nothing to sign any more.</div>
                 <div t-if="message == 'changed' and to_sign" class="alert alert-warning" role="alert">The report was changed while you were reading it. Read it again, then sign.</div>
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                    <h2 class="mb-0">Work order <span t-out="order.name" /></h2>
+                    <h2 class="mb-0">Work order <span t-out="visit.name" /></h2>
                     <t t-call="pan_field_service.portal_work_order_status" />
                 </div>
                 <div t-if="report" class="d-flex flex-wrap gap-2 mb-4 d-print-none">
@@ -78,23 +79,23 @@
                 <div t-if="report" class="o_pan_portal_report text-break" t-out="report" />
                 <t t-else="">
                     <table class="table table-sm">
-                        <tr t-if="order.scheduled_date_start">
+                        <tr t-if="visit.scheduled_date_start">
                             <th class="w-25">When</th>
-                            <td t-out="order._pan_when(order.scheduled_date_start, order.scheduled_date_end)" />
+                            <td t-out="visit._pan_when(visit.scheduled_date_start, visit.scheduled_date_end)" />
                         </tr>
-                        <tr t-if="order.person_id or order.person_ids">
+                        <tr t-if="visit.person_id or visit.person_ids">
                             <th>Technician</th>
-                            <td t-out="', '.join((order.person_id | order.person_ids).mapped('name'))" />
+                            <td t-out="', '.join((visit.person_id | visit.person_ids).mapped('name'))" />
                         </tr>
                         <tr>
                             <th class="w-25">Location</th>
-                            <td><span t-out="order.location_id.display_name" /><br /><span t-out="order.pan_address" /></td>
+                            <td><span t-out="visit.location_id.display_name" /><br /><span t-out="visit.pan_address" /></td>
                         </tr>
                     </table>
-                    <div t-if="order.pan_title or not is_html_empty(order.description)" class="text-break mt-4">
+                    <div t-if="visit.pan_title or not is_html_empty(visit.description)" class="text-break mt-4">
                         <h4>The request</h4>
-                        <strong t-if="order.pan_title" t-out="order.pan_title" />
-                        <div t-if="order.description" t-out="order.description" />
+                        <strong t-if="visit.pan_title" t-out="visit.pan_title" />
+                        <div t-if="visit.description" t-out="visit.description" />
                     </div>
                 </t>
                 <div t-if="to_sign" id="sign" class="card mt-4 d-print-none">

@@ -61,7 +61,9 @@ class TestEdges(MaterialCase):
         self.assertNotIn("o_pan_materials", html.decode())
 
     def test_nothing_for_the_portal(self):
-        portal = new_test_user(self.env, login="portal", groups="base.group_portal")
+        portal = new_test_user(
+            self.env, login="of_customer", groups="base.group_portal"
+        )
         portal.partner_id.parent_id = self.customer
         order = self.order(person=self.tech)
         material = self.used(order, self.pump, 1)

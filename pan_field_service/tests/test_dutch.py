@@ -51,6 +51,8 @@ class TestDutchComplete(FieldServiceCase):
         """A new label, error or button without Dutch stops here. Add it to i18n/nl.po."""
         dutch = dutch_entries()
         rows = TranslationModuleReader(self.env.cr, modules=[MODULE])
+        # The name of a model on a web form belongs to the app that offers the form.
+        rows = [row for row in rows if row[2] != "ir.model,website_form_label"]
         self.assertFalse({row[4] for row in rows} - set(dutch))
 
     def test_dutch_keeps_the_placeholders(self):

@@ -80,6 +80,23 @@ class PortalCase(FieldServiceCase, HttpCase):
 
 @tagged("post_install", "-at_install")
 class TestPortal(PortalCase):
+    def test_next_to_an_app_with_orders_of_its_own(self):
+        """The breadcrumbs of every app read the variables of our page. Purchase takes `order` for one of its own and
+        asks for its state."""
+        self.env["ir.ui.view"].create(
+            {
+                "name": "Breadcrumbs of another app",
+                "type": "qweb",
+                "mode": "extension",
+                "inherit_id": self.env.ref("portal.portal_breadcrumbs").id,
+                "arch": """<xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+                    <li t-if="order and order.state == 'sent'">Quotation</li>
+                </xpath>""",
+            }
+        )
+        order = self.asked(pan_title="Boiler")
+        self.assertIn("Boiler", self.get(self.link(order)))
+
     def test_who_sees_an_order(self):
         order = self.order(person=self.tech, pan_title="Boiler")
         Order = self.env["fsm.order"]
