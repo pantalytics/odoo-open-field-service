@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import float_compare, format_datetime
+from odoo.tools import float_compare, format_date, format_datetime
 
 from .fsm_order import STAGE_IN_PROGRESS
 
@@ -152,9 +152,18 @@ class FSMOrder(models.Model):
             fields_ |= {"date_start", "date_end"}
         return fields_
 
+    @api.model
+    def _pan_moment(self):
+        """When a button was pressed. For another module: that can be earlier than
+        when the server heard of it."""
+        return fields.Datetime.now()
+
+    def _pan_worked(self, user, start, stop):
+        """For another module: ``user`` worked on this order from start to stop."""
+
     def pan_action_start(self):
         self.check_access("write")
-        now = fields.Datetime.now()
+        now = self._pan_moment()
         for order in self:
             if order.is_closed:
                 raise UserError(self.env._("%s is closed.", order.name))
@@ -261,7 +270,7 @@ class FSMOrder(models.Model):
 
         A forgotten one, stopped by somebody who cannot say when the work
         ended (``at``), adds no time: a week on the invoice is worse."""
-        known, at = bool(at), at or fields.Datetime.now()
+        known, at = bool(at), at or self._pan_moment()
         for order in self.sudo().with_context(pan_clock=True):
             stopping = order.pan_clock_ids
             if clocks is not None:
@@ -287,7 +296,9 @@ class FSMOrder(models.Model):
                 order.write(vals)
                 if forgotten:
                     order._pan_note_forgotten(user, start)
-                elif order._pan_timesheets_enabled():
+                    continue
+                order._pan_worked(user, start, at)
+                if order._pan_timesheets_enabled():
                     order._pan_log_timesheet(user, start, hours)
 
     def _pan_note_forgotten(self, user, start):
@@ -323,19 +334,48 @@ class FSMOrder(models.Model):
                 subtype_xmlid="mail.mt_note",
             )
             return
+        date = self._pan_open_day(user, employee, start)
+        if not date:
+            return
         line = self.env["account.analytic.line"]
         vals = {
             "name": self.env._("Work order %s", self.name),
             "project_id": self._pan_timesheet_project(company).id,
             "employee_id": employee.id,
             "unit_amount": hours,
-            "date": self._pan_local_date(user, start),
+            "date": date,
             "pan_fsm_order_id": self.id,
             "pan_from_clock": True,
         }
         if "fsm_order_id" in line._fields:  # OCA fieldservice_timesheet
             vals["fsm_order_id"] = self.id
         line.sudo().create(vals)
+
+    def _pan_open_day(self, user, employee, start):
+        """The day of the start. Open Timesheets can have approved it meanwhile: Stop
+        then takes the nearest day that is open, and the order says so."""
+        day = self._pan_local_date(user, start)
+        approval = self.env.get("pan.timesheet.approval")
+        if approval is None:
+            return day
+        today = self._pan_local_date(user, fields.Datetime.now())
+        open_day = approval.sudo()._get_open_day(employee.sudo(), day, today)
+        if open_day == day:
+            return day
+        if open_day:
+            text = self.env._(
+                "The hours of %(day)s are on %(other)s: that day was approved already.",
+                day=format_date(self.env, day),
+                other=format_date(self.env, open_day),
+            )
+        else:
+            text = self.env._(
+                "No timesheet line was made: the hours of %(name)s are approved up to %(day)s.",
+                name=user.name,
+                day=format_date(self.env, max(day, today)),
+            )
+        self.sudo().message_post(body=text, subtype_xmlid="mail.mt_note")
+        return open_day
 
     @api.model
     def _pan_local_date(self, user, moment):

@@ -31,7 +31,11 @@ const leave = async (page, accept) => {
 // Only the calls: the page itself loads.
 const cut = async (page, on) => {
     if (on) await page.route("**/*", (route) => (route.request().method() === "POST" ? route.abort("internetdisconnected") : route.continue()));
-    else await page.unroute("**/*");
+    else {
+        await page.unroute("**/*");
+        // A screen that opened in between could not read: that is what was asked for here.
+        page.errors = page.errors.filter((text) => !/Caused by: ConnectionLostError/.test(text));
+    }
 };
 const sizes = (locator) => locator.evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.top, r.width, r.height].map(Math.round)));
 
@@ -133,8 +137,8 @@ L.run([
     }],
     ["X05", "leaving the order with an answer that was not taken", async (ok) => {
         const id = await fresh({ person_ids: [[4, s.otto]] });
-        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work`);
-        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work/${id}`);
+        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_window`);
+        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_window/${id}`);
         await tess.waitForSelector(".o_form_view h1");
         await put(otto, id, "Remarks", { value_text: "Gas smell" });
         await boxOf(tess).fill("All fine");
@@ -444,10 +448,10 @@ L.run([
         await put(tess, id, "Remarks", { value_text: "Saved after all" });
         await put(tess, id, "Valve closed", { value_check: "yes" });
         await cut(tess, false);
-        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_today`);
+        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_today_window`);
         ok(await until(async () => /2.1/.test(await tess.evaluate((key) => localStorage.getItem(key), (await kept(tess, id))[0])) && !/Saved after all/.test(await tess.evaluate(() => JSON.stringify(localStorage)))), "what was saved is gone, the pressure is not");
         await put(tess, id, "Pressure", { value_number: 2.1 });
-        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_today`);
+        await tess.goto(`${L.U}/odoo/action-pan_field_service.action_my_work_today_window`);
         ok(await until(async () => !(await kept(tess, id)).length), "and then all of it");
     }],
     ["X23", "to another screen while the phone reads the photo", async (ok) => {

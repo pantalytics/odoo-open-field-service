@@ -38,6 +38,7 @@ class PanFsmPhoto(models.Model):
         self.sudo().order_id.with_env(self.env)._pan_check_not_signed_off()
         before = [(photo, photo.order_id, photo._pan_text()) for photo in self]
         res = super().write(vals)
+        self.check_access("write")
         # On the order it went to as well.
         self.sudo().order_id.with_env(self.env)._pan_check_not_signed_off()
         for photo, order, old in before:

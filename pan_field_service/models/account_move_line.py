@@ -51,3 +51,14 @@ class AccountMoveLine(models.Model):
             if hours
             else 0
         )
+
+    def _pan_price_for_fiscal_position(self):
+        """A price with the tax in it, for a customer who pays another tax, as
+        Odoo does for the sales price of a product."""
+        for line in self.filtered("pan_fsm_material_id"):
+            product, position = line.product_id, line.move_id.fiscal_position_id
+            taxes = product.sudo().taxes_id._filter_taxes_by_company(line.company_id)
+            if taxes and position:
+                line.price_unit = product._get_tax_included_unit_price_from_price(
+                    line.price_unit, taxes, fiscal_position=position
+                )

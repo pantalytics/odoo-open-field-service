@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="rule_pan_fsm_report_company" model="ir.rule">
+        <field name="name">Work Orders Analysis: the order's company</field>
+        <field name="model_id" ref="model_pan_fsm_report" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="pan_fsm_report_pivot" model="ir.ui.view">
+        <field name="name">pan.fsm.report.pivot</field>
+        <field name="model">pan.fsm.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Work Orders Analysis" display_quantity="1" sample="1">
+                <field name="person_id" type="row" />
+                <field name="hours_planned" type="measure" widget="float_time" />
+                <field name="hours_worked" type="measure" widget="float_time" />
+                <field name="hours_over" widget="float_time" />
+                <field name="hours_invoiced" widget="float_time" />
+                <field name="hours_to_invoice" type="measure" widget="float_time" />
+                <field name="material_to_invoice" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="pan_fsm_report_graph" model="ir.ui.view">
+        <field name="name">pan.fsm.report.graph</field>
+        <field name="model">pan.fsm.report</field>
+        <field name="arch" type="xml">
+            <graph string="Work Orders Analysis" type="bar" sample="1">
+                <field name="date" interval="month" />
+                <field name="punctuality" />
+                <field name="hours_planned" widget="float_time" />
+                <field name="hours_worked" widget="float_time" />
+                <field name="hours_over" widget="float_time" />
+                <field name="hours_invoiced" widget="float_time" />
+                <field name="hours_to_invoice" widget="float_time" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="pan_fsm_report_list" model="ir.ui.view">
+        <field name="name">pan.fsm.report.list</field>
+        <field name="model">pan.fsm.report</field>
+        <field name="arch" type="xml">
+            <list string="Work Orders Analysis" action="pan_action_open_order" type="object" sample="1">
+                <field name="currency_id" column_invisible="1" />
+                <field name="order_id" />
+                <field name="date" />
+                <field name="person_id" />
+                <field name="customer_id" />
+                <field name="type_id" optional="hide" />
+                <field name="team_id" optional="hide" groups="fieldservice.group_fsm_team" />
+                <field name="company_id" optional="hide" groups="base.group_multi_company" />
+                <field name="stage_id" />
+                <field name="punctuality" widget="badge" decoration-danger="punctuality == 'late'" decoration-success="punctuality == 'on_time'" />
+                <field name="hours_planned" widget="float_time" sum="Total" />
+                <field name="hours_worked" widget="float_time" sum="Total" />
+                <field name="hours_invoiced" widget="float_time" sum="Total" optional="hide" />
+                <field name="hours_to_invoice" widget="float_time" sum="Total" />
+                <field name="material_invoiced" sum="Total" optional="hide" />
+                <field name="material_to_invoice" sum="Total" />
+            </list>
+        </field>
+    </record>
+
+    <record id="pan_fsm_report_search" model="ir.ui.view">
+        <field name="name">pan.fsm.report.search</field>
+        <field name="model">pan.fsm.report</field>
+        <field name="arch" type="xml">
+            <search string="Work Orders Analysis">
+                <field name="order_id" />
+                <field name="person_id" />
+                <field name="customer_id" />
+                <field name="type_id" />
+                <filter name="closed" string="Closed" domain="[('is_closed', '=', True)]" />
+                <filter name="open" string="Open" domain="[('is_closed', '!=', True)]" />
+                <separator />
+                <filter name="late" string="Late" domain="[('punctuality', '=', 'late')]" />
+                <separator />
+                <filter name="to_invoice" string="To invoice" domain="['|', ('hours_to_invoice', '>', 0), ('material_to_invoice', '>', 0)]" />
+                <separator />
+                <filter name="filter_date" date="date" />
+                <filter name="filter_date_done" date="date_done" />
+                <group>
+                    <filter name="by_worker" string="Worker" context="{'group_by': 'person_id'}" />
+                    <filter name="by_type" string="Type" context="{'group_by': 'type_id'}" />
+                    <filter name="by_customer" string="Customer" context="{'group_by': 'customer_id'}" />
+                    <filter name="by_stage" string="Stage" context="{'group_by': 'stage_id'}" />
+                    <filter name="by_punctuality" string="Punctuality" context="{'group_by': 'punctuality'}" />
+                    <filter name="by_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company" />
+                    <filter name="by_date" string="Planned Date" context="{'group_by': 'date:month'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pan_fsm_report" model="ir.actions.act_window">
+        <field name="name">Work Orders Analysis</field>
+        <field name="res_model">pan.fsm.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No data yet!</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_pan_fsm_report"
+        name="Work Orders Analysis"
+        parent="fieldservice.reporting"
+        action="action_pan_fsm_report"
+        groups="fieldservice.group_fsm_manager"
+        sequence="5"
+    />
+</odoo>

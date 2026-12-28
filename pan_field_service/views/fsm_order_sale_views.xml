@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Only with Sales, for who may make a quotation. -->
+    <record id="fsm_order_form_sale" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.sale</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="fsm_order_form_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancel']" position="before">
+                <field name="pan_can_quote" invisible="1" />
+                <button name="pan_action_new_quotation" type="object" string="New Quotation" invisible="not pan_can_quote" />
+            </xpath>
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="pan_action_view_quotations" type="object" class="oe_stat_button" icon="fa-usd" invisible="not pan_quotation_count">
+                    <field name="pan_quotation_count" widget="statinfo" string="Quotations" />
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fsm_order_form_mobile_sale" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.mobile.sale</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="fsm_order_form_mobile" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='pan_materials']" position="after">
+                <field name="pan_can_quote" invisible="1" />
+                <div name="pan_quotation" class="mb-4" invisible="not pan_can_quote and not pan_quotation_count">
+                    <button name="pan_action_new_quotation" type="object" class="btn btn-secondary btn-lg w-100 mb-2" icon="fa-usd" string="New Quotation" invisible="not pan_can_quote" />
+                    <button name="pan_action_view_quotations" type="object" class="btn btn-secondary btn-lg w-100" invisible="not pan_quotation_count">
+                        <span>Quotations</span> <field name="pan_quotation_count" class="w-auto ms-1" />
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

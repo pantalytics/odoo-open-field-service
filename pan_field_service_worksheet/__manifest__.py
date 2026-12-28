@@ -3,7 +3,7 @@
 {
     "name": "Field Service Pro: Worksheets",
     "summary": "Your own questions per kind of work, filled in on the phone and on the report",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Services/Field Service",
     "author": "Pantalytics",
     "website": "https://github.com/pantalytics/odoo-open-field-service",

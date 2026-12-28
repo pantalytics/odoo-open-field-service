@@ -2,13 +2,31 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from markupsafe import Markup
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare, html2plaintext
 
 OFFICE = "fieldservice.group_fsm_dispatcher"
 # Whose order it is and who pays for it.
-OF_THE_OFFICE = {"company_id", "project_id", "sale_id", "sale_line_id", "ticket_id"}
+OF_THE_OFFICE = {
+    "company_id",
+    "location_id",
+    "pan_customer_id",
+    "project_id",
+    "sale_id",
+    "sale_line_id",
+    "ticket_id",
+}
+# When, and who: the customer hears of it.
+PLANNING = {
+    "request_early",
+    "scheduled_date_start",
+    "scheduled_date_end",
+    "scheduled_duration",
+    "person_id",
+    "person_ids",
+    "team_id",
+}
 # What the customer reads on the report they sign.
 SIGNED = {
     "pan_title",
@@ -63,6 +81,11 @@ class FSMOrder(models.Model):
         """What a signature covers. Another module adds what it puts on the report."""
         return SIGNED
 
+    @api.model
+    def _pan_planning_fields(self):
+        """What only the office plans. Another module adds its own."""
+        return PLANNING
+
     def _pan_check_filled_in(self):
         """For another module: what has to be there before the customer signs, and
         before Finish."""
@@ -109,6 +132,8 @@ class FSMOrder(models.Model):
     def pan_action_sign_office(self):
         """OCA's dialog to sign, after the clocks."""
         self.ensure_one()
+        if self.is_closed and self._pan_is_signed():
+            self._pan_raise_signed()
         if not self.is_closed:
             asked = self.pan_action_sign()
             if asked is not True:
@@ -117,6 +142,9 @@ class FSMOrder(models.Model):
             "fieldservice.fsm_order_sign_wizard_action"
         )
         return {**action, "context": {"active_id": self.id}}
+
+    def _pan_raise_signed(self):
+        raise UserError(self.env._("%s is signed already.", self.name))
 
     def _pan_technician_only(self):
         """Whether the user has no more right on work orders than Technician."""
@@ -142,6 +170,9 @@ class FSMOrder(models.Model):
             raise AccessError(
                 self.env._("Ask the office to change whose work order this is.")
             )
+        planned = self._pan_planning_fields() & set(vals)
+        if planned and self._pan_technician_only() and not self._pan_follows_sale(vals):
+            raise AccessError(self.env._("Only a planner changes the planning."))
         if not self.env.user.has_group(OFFICE):
             if "pan_unsigned_reason" in vals or (
                 "signed_on" in vals and "signature" not in vals
@@ -154,6 +185,8 @@ class FSMOrder(models.Model):
         removed = "signature" in vals and not vals["signature"]
         for order in self.sudo().filtered(lambda o: o._pan_is_signed()):
             if order.is_closed:
+                if vals.get("signature"):
+                    order._pan_raise_signed()
                 order.with_env(self.env)._pan_check_not_signed_off()
             elif not removed and (
                 vals.get("signature")
@@ -166,6 +199,21 @@ class FSMOrder(models.Model):
             ):
                 order.with_env(self.env)._pan_check_not_signed_off()
         return vals
+
+    def _pan_follows_sale(self, vals):
+        """OCA moves the visit along with the delivery date of its sales order, as the user
+        who changed that date."""
+        if set(vals) != {"scheduled_date_start"} or "sale_id" not in self._fields:
+            return False
+        moment = fields.Datetime.to_datetime(vals["scheduled_date_start"])
+        sales = self.sale_id
+        return (
+            all(order.sale_id for order in self)
+            and sales.has_access("write")
+            and all(
+                moment == (sale.commitment_date or sale.expected_date) for sale in sales
+            )
+        )
 
     def _pan_check_not_signed_off(self, office=False):
         """Also for what hangs on the order: a tab that was still open, a

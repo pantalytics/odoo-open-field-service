@@ -16,6 +16,9 @@ class TestTax(FieldServiceCase):
         super().setUpClass()
         cls.make_employees()
         cls.company = cls.env.company
+        # Demo data has companies with a tax of their own; here is one.
+        others = cls.env["res.company"].search([]) - cls.company
+        others.account_sale_tax_id = False
         if not cls.company.account_sale_tax_id:
             cls.env["account.chart.template"].try_loading("generic_coa", cls.company)
         cls.tax = cls.company.account_sale_tax_id

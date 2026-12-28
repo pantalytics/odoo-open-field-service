@@ -66,7 +66,7 @@ class FSMOrder(models.Model):
         if "signature" in vals and "signed_on" not in vals:
             # The moment they signed, not Finish; and a new one has its own.
             vals = dict(vals)
-            vals["signed_on"] = vals["signature"] and fields.Datetime.now()
+            vals["signed_on"] = vals["signature"] and self._pan_moment()
         return super().write(vals)
 
     def _pan_open_finish(self, name, **asked):
@@ -124,7 +124,7 @@ class FSMOrder(models.Model):
         self._pan_check_filled_in()
         order = self.sudo()  # still the user's name on it
         if order.signature and not order.signed_on:
-            order.signed_on = fields.Datetime.now()
+            order.signed_on = self._pan_moment()
         if order.signature and order.pan_unsigned_reason:
             order.pan_unsigned_reason = False
         order.action_complete()  # stops the clocks

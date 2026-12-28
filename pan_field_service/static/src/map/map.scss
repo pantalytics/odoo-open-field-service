@@ -1,0 +1,155 @@
+.o_pan_map_content {
+    overflow: hidden;
+}
+
+.o_pan_map {
+    display: flex;
+    height: 100%;
+
+    .o_pan_map_list {
+        display: flex;
+        flex: 0 0 360px;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .o_pan_map_stops {
+        flex: 1 1 auto;
+        overflow: auto;
+    }
+
+    .o_pan_map_bar {
+        display: none;
+        touch-action: none;
+
+        span {
+            display: block;
+            width: 48px;
+            height: 5px;
+            margin: 5px auto;
+            border-radius: 3px;
+            background-color: $gray-400;
+        }
+    }
+
+    .o_pan_map_place {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        // Leaflet goes up to 1000: keep that under the menus of Odoo.
+        isolation: isolate;
+    }
+
+    .o_pan_map_canvas {
+        width: 100%;
+        height: 100%;
+        background-color: $gray-200;
+        font: inherit;
+    }
+
+    .o_pan_map_section > header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    .o_pan_map_color {
+        width: 12px;
+        height: 12px;
+    }
+
+    .o_pan_map_number {
+        width: 24px;
+        height: 24px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 24px;
+        text-align: center;
+    }
+
+    .o_pan_map_open {
+        background-color: rgba($o-action, 0.08);
+        box-shadow: inset 3px 0 0 $o-action;
+    }
+
+    .o_pan_map_note {
+        position: absolute;
+        bottom: 28px;
+        left: 50%;
+        z-index: 1000;
+        transform: translateX(-50%);
+    }
+
+    .o_pan_map_moving {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        z-index: 1000;
+        max-width: calc(100% - 120px);
+        transform: translateX(-50%);
+    }
+
+    // A drop: a round corner less, turned until that corner points at the place.
+    .o_pan_map_pin {
+        width: 28px;
+        height: 28px;
+        border: 2px solid #fff;
+        border-radius: 50% 50% 0 50%;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        transform: rotate(45deg);
+        transform-origin: center;
+
+        span {
+            display: block;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 24px;
+            text-align: center;
+            transform: rotate(-45deg);
+        }
+    }
+
+    .o_pan_map_done .o_pan_map_pin {
+        opacity: 0.6;
+    }
+
+    .o_pan_map_cancelled .o_pan_map_pin {
+        opacity: 0.3;
+    }
+
+    .o_pan_map_selected .o_pan_map_pin,
+    .o_pan_map_mover .o_pan_map_pin {
+        outline: 3px solid $o-action;
+        transform: rotate(45deg) scale(1.15);
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_pan_map {
+        flex-direction: column-reverse;
+
+        .o_pan_map_list {
+            flex: 0 0 var(--o-pan-map-list, 50%);
+            min-height: 0;
+            border-right: 0 !important;
+        }
+
+        .o_pan_map_bar {
+            display: block;
+            min-height: 32px;
+            flex: 0 0 auto;
+        }
+
+        .o_pan_map_place {
+            min-height: 0;
+        }
+
+        .o_pan_map_moving {
+            max-width: calc(100% - 70px);
+            left: 8px;
+            transform: none;
+        }
+    }
+}

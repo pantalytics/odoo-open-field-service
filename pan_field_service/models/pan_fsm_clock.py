@@ -39,7 +39,7 @@ class PanFsmClock(models.Model):
     def _pan_is_forgotten(self):
         """Whether to ask when the work ended, instead of billing the night."""
         self.ensure_one()
-        now = fields.Datetime.now()
+        now = self.env["fsm.order"]._pan_moment()
         hours = (now - self.started_at).total_seconds() / 3600
         day = self.order_id._pan_local_date
         overnight = day(self.user_id, now) != day(self.user_id, self.started_at)

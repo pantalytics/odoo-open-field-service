@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="pan_fsm_repeat_list" model="ir.ui.view">
+        <field name="name">pan.fsm.repeat.list</field>
+        <field name="model">pan.fsm.repeat</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" duplicate="0" decoration-danger="problem" decoration-muted="not active">
+                <field name="active" column_invisible="1" />
+                <field name="customer_id" />
+                <field name="title" />
+                <field name="person_id" optional="show" />
+                <field name="rhythm" />
+                <field name="repeat_until" optional="hide" />
+                <field name="next_visit" />
+                <field name="visit_count" string="Planned" />
+                <field name="problem" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="pan_fsm_repeat_form" model="ir.ui.view">
+        <field name="name">pan.fsm.repeat.form</field>
+        <field name="model">pan.fsm.repeat</field>
+        <field name="arch" type="xml">
+            <form string="Recurring visit" create="0" edit="0" delete="0" duplicate="0">
+                <field name="active" invisible="1" />
+                <header>
+                    <button
+                        name="pan_action_stop"
+                        type="object"
+                        string="Stop"
+                        groups="fieldservice.group_fsm_dispatcher"
+                        invisible="not active"
+                    />
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not problem">
+                    <field name="problem" nolabel="1" />
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="Stopped" bg_color="text-bg-danger" invisible="active" />
+                    <div class="oe_title">
+                        <h1><field name="display_name" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="customer_id" />
+                            <field name="location_id" />
+                            <field name="person_id" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                        </group>
+                        <group>
+                            <field name="repeat_type" invisible="1" />
+                            <field name="rhythm" />
+                            <field name="repeat_until" invisible="repeat_type != 'until'" />
+                            <field name="repeat_number" invisible="repeat_type != 'after'" />
+                            <field name="next_visit" />
+                            <field name="tz" />
+                        </group>
+                    </group>
+                    <field name="order_ids">
+                        <list default_order="scheduled_date_start" decoration-warning="pan_on_holiday" decoration-muted="is_closed">
+                            <field name="is_closed" column_invisible="1" />
+                            <field name="scheduled_date_start" />
+                            <field name="name" />
+                            <field name="pan_title" />
+                            <field name="person_id" />
+                            <field name="stage_id" />
+                            <field name="pan_on_holiday" optional="show" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pan_fsm_repeat_search" model="ir.ui.view">
+        <field name="name">pan.fsm.repeat.search</field>
+        <field name="model">pan.fsm.repeat</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title" filter_domain="['|', '|', ('title', 'ilike', self), ('location_id', 'ilike', self), ('customer_id', 'ilike', self)]" />
+                <field name="person_id" />
+                <filter string="Not made" name="problem" domain="[('problem', '!=', False)]" />
+                <separator />
+                <filter string="Stopped" name="stopped" domain="[('active', '=', False)]" />
+                <group>
+                    <filter string="Worker" name="by_worker" context="{'group_by': 'person_id'}" />
+                    <filter string="Unit" name="by_unit" context="{'group_by': 'repeat_unit'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pan_fsm_repeat" model="ir.actions.act_window">
+        <field name="name">Recurring visits</field>
+        <field name="res_model">pan.fsm.repeat</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No recurring visits yet.</p>
+            <p>Switch on Recurring on a work order.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_pan_fsm_repeat"
+        name="Recurring visits"
+        parent="fieldservice.operations"
+        action="action_pan_fsm_repeat"
+        groups="fieldservice.group_fsm_user_own"
+        sequence="40"
+    />
+
+    <record id="fsm_order_form_repeat" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.repeat</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="pan_field_service.fsm_order_form_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">is_closed or pan_repeat_active</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="after">
+                <button
+                    name="pan_action_cancel_visits"
+                    string="Cancel Order"
+                    type="object"
+                    groups="fieldservice.group_fsm_dispatcher"
+                    invisible="is_closed or not pan_repeat_active"
+                />
+            </xpath>
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button
+                    name="pan_action_open_series"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-repeat"
+                    groups="fieldservice.group_fsm_user_own"
+                    invisible="not pan_repeat_id"
+                >
+                    <field name="pan_repeat_id" invisible="1" />
+                    <field name="pan_repeat_count" string="Recurring visits" widget="statinfo" />
+                </button>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="pan_repeat_active" invisible="1" />
+                <group groups="fieldservice.group_fsm_dispatcher" invisible="not pan_repeat_active">
+                    <field name="pan_repeat_update" widget="radio" options="{'horizontal': true}" />
+                </group>
+            </xpath>
+            <xpath expr="//group[@id='schedule']" position="inside">
+                <field
+                    name="pan_recurring"
+                    widget="boolean_toggle"
+                    options="{'autosave': False}"
+                    readonly="pan_repeat_active"
+                    groups="fieldservice.group_fsm_dispatcher"
+                />
+                <label for="pan_repeat_interval" invisible="not pan_recurring" groups="fieldservice.group_fsm_dispatcher" />
+                <div class="d-flex gap-2" name="pan_repeat_every" invisible="not pan_recurring" groups="fieldservice.group_fsm_dispatcher">
+                    <field name="pan_repeat_interval" required="pan_recurring" class="oe_inline" style="max-width: 3rem" />
+                    <field name="pan_repeat_unit" required="pan_recurring" class="oe_inline" />
+                </div>
+                <label for="pan_mon" string="On" invisible="not pan_recurring or pan_repeat_unit != 'week'" groups="fieldservice.group_fsm_dispatcher" />
+                <div class="d-flex flex-wrap gap-2" name="pan_repeat_days" invisible="not pan_recurring or pan_repeat_unit != 'week'" groups="fieldservice.group_fsm_dispatcher">
+                    <span class="text-nowrap"><field name="pan_mon" /><label for="pan_mon" /></span>
+                    <span class="text-nowrap"><field name="pan_tue" /><label for="pan_tue" /></span>
+                    <span class="text-nowrap"><field name="pan_wed" /><label for="pan_wed" /></span>
+                    <span class="text-nowrap"><field name="pan_thu" /><label for="pan_thu" /></span>
+                    <span class="text-nowrap"><field name="pan_fri" /><label for="pan_fri" /></span>
+                    <span class="text-nowrap"><field name="pan_sat" /><label for="pan_sat" /></span>
+                    <span class="text-nowrap"><field name="pan_sun" /><label for="pan_sun" /></span>
+                </div>
+                <field name="pan_repeat_type" required="pan_recurring" invisible="not pan_recurring" groups="fieldservice.group_fsm_dispatcher" />
+                <field name="pan_repeat_until" required="pan_recurring and pan_repeat_type == 'until'" invisible="not pan_recurring or pan_repeat_type != 'until'" groups="fieldservice.group_fsm_dispatcher" />
+                <field name="pan_repeat_number" required="pan_recurring and pan_repeat_type == 'after'" invisible="not pan_recurring or pan_repeat_type != 'after'" groups="fieldservice.group_fsm_dispatcher" />
+                <field name="pan_repeat_next" invisible="not pan_repeat_next" groups="fieldservice.group_fsm_dispatcher" />
+            </xpath>
+            <xpath expr="//field[@name='scheduled_date_start']" position="attributes">
+                <attribute name="required">pan_recurring and not pan_repeat_active</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fsm_order_search_repeat" model="ir.ui.view">
+        <field name="name">fsm.order.search.pan.repeat</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="pan_field_service.fsm_order_search_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='pan_working']" position="after">
+                <filter string="On a holiday" name="pan_on_holiday" domain="[('pan_on_holiday', '=', True)]" />
+                <filter string="Recurring" name="pan_recurring" domain="[('pan_repeat_id', '!=', False)]" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_form_repeat" model="ir.ui.view">
+        <field name="name">res.config.settings.form.pan.repeat</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="fieldservice.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='order_setting_container']" position="inside">
+                <setting string="Recurring visits" help="Months ahead that work orders are made" company_dependent="1">
+                    <field name="pan_repeat_ahead" />
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

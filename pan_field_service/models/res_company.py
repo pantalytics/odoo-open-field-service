@@ -11,6 +11,7 @@ class ResCompany(models.Model):
         string="Own work order stages",
         help="Work orders start in this company's own first stage, not in New.",
     )
+    pan_mail_appointment = fields.Boolean(string="Mail appointments")
 
     def write(self, vals):
         """A chart of accounts, or somebody, gives a company its first sales

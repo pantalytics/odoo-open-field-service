@@ -18,8 +18,15 @@ class WorkOrderRecord extends RelationalModel.Record {
 }
 
 class WorkOrderModel extends RelationalModel {
+    // Odoo shows what the browser kept from last time first. What somebody types or taps in
+    // that moment is lost when the real order comes in.
+    static withCache = false;
     static Record = WorkOrderRecord;
 }
+
+// Stop comes where Start was: the second tap of a double tap is not for it.
+const TWICE = 700;
+const CLOCK = ["pan_action_start", "pan_action_stop"];
 
 /** The technician's screen of one work order, on a phone. */
 export class WorkOrderController extends FormController {
@@ -138,6 +145,15 @@ export class WorkOrderController extends FormController {
         const proms = [];
         this.model.bus.trigger("PAN_BEFORE_BUTTON", { name: clickParams.name, proms });
         return (await Promise.all(proms)).includes(false) ? false : saved;
+    }
+
+    async afterExecuteActionButton(clickParams) {
+        await super.afterExecuteActionButton(clickParams);
+        const { el } = this.rootRef;
+        if (CLOCK.includes(clickParams.name) && el) {
+            el.classList.add("o_pan_just_pressed");
+            setTimeout(() => el.classList.remove("o_pan_just_pressed"), TWICE);
+        }
     }
 }
 

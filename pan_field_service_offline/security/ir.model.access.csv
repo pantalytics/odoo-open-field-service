@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pan_fsm_offline_action,pan.fsm.offline.action nobody,model_pan_fsm_offline_action,base.group_user,0,0,0,0
+access_pan_fsm_offline_stretch,pan.fsm.offline.stretch nobody,model_pan_fsm_offline_stretch,base.group_user,0,0,0,0

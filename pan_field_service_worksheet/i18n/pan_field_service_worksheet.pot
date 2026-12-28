@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 20:08+0000\n"
-"PO-Revision-Date: 2026-12-26 20:08+0000\n"
+"POT-Creation-Date: 2026-12-27 07:56+0000\n"
+"PO-Revision-Date: 2026-12-27 07:56+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -28,6 +28,14 @@ msgid "%(question)s has the option %(option)s twice."
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid ""
+"%(question)s is only shown at an answer to %(other)s, so it has to come "
+"after it."
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
 msgid "%(question)s, %(value)s: is this %(one)s or %(other)s?"
@@ -37,6 +45,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
 msgid "%(question)s: %(value)s is not a number."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid ""
+"%(questions)s is only shown at an answer to %(other)s. Change that first."
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -162,6 +177,12 @@ msgid "Added to 1 open work order."
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.xml:0
+msgid "Always"
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__answer_ids
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__answer
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__answer_id
@@ -180,6 +201,17 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_keeper.js:0
 msgid "Answer these questions first. %s"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.xml:0
+msgid "Answers"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__shown_answer_ids
+msgid "Answers shown"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -244,6 +276,18 @@ msgstr ""
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__choice_ids
 msgid "Choices"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "Choose again when %s is shown."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "Choose at which answers to %(other)s %(question)s is shown."
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -419,8 +463,19 @@ msgstr ""
 
 #. module: pan_field_service_worksheet
 #. odoo-javascript
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.xml:0
+msgid "Is filled in"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answer.js:0
 msgid "Is this %(one)s or %(other)s?"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__options
+msgid "Its options"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -431,6 +486,11 @@ msgstr ""
 
 #. module: pan_field_service_worksheet
 #: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet__pan_key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_choice__key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_option__key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__key
 msgid "Key"
 msgstr ""
 
@@ -512,6 +572,10 @@ msgid "Name missing"
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.js:0
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__value_check__no
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
 msgid "No"
@@ -566,9 +630,29 @@ msgid "Of Office"
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__condition_values
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__condition_values
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__condition_values
+msgid "Only at these answers"
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #. odoo-python
 #: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_answer.py:0
 msgid "Only the answers of a worksheet can be changed."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_answer__condition_key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_line__condition_key
+#: model:ir.model.fields,field_description:pan_field_service_worksheet.field_pan_fsm_worksheet_question__condition_key
+msgid "Only when"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+msgid "Only when %(question)s: %(answers)s"
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -786,9 +870,19 @@ msgid "This is saved already."
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#: model:ir.model.constraint,message:pan_field_service_worksheet.constraint_pan_fsm_worksheet_option_key_once
+msgid "This option is there already."
+msgstr ""
+
+#. module: pan_field_service_worksheet
 #. odoo-javascript
 #: code:addons/pan_field_service_worksheet/static/src/worksheet_answers.xml:0
 msgid "This photo cannot be used."
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#: model:ir.model.constraint,message:pan_field_service_worksheet.constraint_pan_fsm_worksheet_question_key_once
+msgid "This question is there already."
 msgstr ""
 
 #. module: pan_field_service_worksheet
@@ -903,6 +997,10 @@ msgid "Worksheets"
 msgstr ""
 
 #. module: pan_field_service_worksheet
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.js:0
 #: model:ir.model.fields.selection,name:pan_field_service_worksheet.selection__pan_fsm_worksheet_answer__value_check__yes
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.report_empty_worksheet
 msgid "Yes"
@@ -936,6 +1034,14 @@ msgstr ""
 #. module: pan_field_service_worksheet
 #: model_terms:ir.ui.view,arch_db:pan_field_service_worksheet.worksheet_question_form
 msgid "bar"
+msgstr ""
+
+#. module: pan_field_service_worksheet
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_field_service_worksheet/models/pan_fsm_worksheet_condition.py:0
+#: code:addons/pan_field_service_worksheet/static/src/condition_field.js:0
+msgid "filled in"
 msgstr ""
 
 #. module: pan_field_service_worksheet
