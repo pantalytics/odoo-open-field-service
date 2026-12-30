@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_field_service_offline.Today">
+        <header class="o_pan_top sticky-top border-bottom bg-view">
+            <div class="container d-flex align-items-center gap-2 py-2">
+                <button t-if="state.id" type="button" class="btn btn-secondary btn-lg" aria-label="Back" title="Back" t-on-click="back"><i class="fa fa-arrow-left" /></button>
+                <h1 class="h4 mb-0 flex-grow-1 text-truncate"><t t-if="state.id and current" t-out="current.name" /><t t-else="">My work today</t></h1>
+                <button type="button" class="o_pan_refresh btn btn-secondary btn-lg" aria-label="Refresh" title="Refresh" t-att-disabled="data.busy" t-on-click="() => this.work.refresh()"><i class="fa fa-refresh" t-att-class="{ 'fa-spin': data.busy }" /></button>
+            </div>
+            <div class="o_pan_state container d-flex flex-wrap align-items-center gap-2 pb-2 small" role="status">
+                <span t-if="data.connected" class="o_pan_connected badge rounded-pill text-bg-success">Connected</span>
+                <span t-else="" class="o_pan_not_connected badge rounded-pill text-bg-secondary">No connection</span>
+                <span t-if="waiting" class="o_pan_waiting badge rounded-pill text-bg-warning" t-out="waiting" />
+                <a t-if="refused.length" class="o_pan_refused_count badge rounded-pill text-bg-danger" t-attf-href="##{refused[0].order}" t-on-click="() => this.toTop()"><t t-out="refused.length" /> not taken over</a>
+                <span t-if="data.list" class="o_pan_refreshed text-muted">Refreshed <t t-out="showMoment(data.list.at)" /></span>
+            </div>
+        </header>
+        <main class="container py-3">
+            <div t-if="data.login or (!data.owner and data.connected and !data.busy)" class="o_pan_login alert alert-warning d-flex align-items-center gap-3">
+                <span class="flex-grow-1">You are logged out.</span>
+                <a class="btn btn-primary btn-lg" href="/web/login?redirect=/field-service/today">Log in</a>
+            </div>
+            <div t-elif="data.denied" class="o_pan_denied alert alert-warning">This page is for who works on work orders.</div>
+            <div t-if="data.trouble" class="alert alert-warning">The server had a problem with this.</div>
+            <div t-if="data.others" class="o_pan_others alert alert-info">Somebody else still has changes to send on this phone.</div>
+            <div t-if="!data.list and !data.connected" class="o_pan_nothing alert alert-info">Open this page once with a connection.</div>
+
+            <OrderScreen t-if="state.id and current" t-key="state.id" work="work" id="state.id" back="back" />
+            <t t-else="">
+                <section t-foreach="groups" t-as="group" t-key="group.key" class="mb-4" t-att-class="{ 'pe-none': data.pressed.end }">
+                    <h2 class="h5 mb-2" t-out="group.title" />
+                    <a t-foreach="group.orders" t-as="order" t-key="order.id" class="o_pan_card card mb-2 text-reset text-decoration-none" t-attf-href="##{order.id}" t-att-data-id="order.id">
+                        <div class="card-body p-3">
+                            <div class="d-flex gap-2">
+                                <strong class="flex-grow-1"><t t-out="order.title or order.name" /></strong>
+                                <span t-if="order.planned" class="text-nowrap" t-out="isOtherDay(order) ? showMoment(order.planned) : showTime(order.planned)" />
+                            </div>
+                            <div t-if="order.customer" t-out="order.customer" />
+                            <div t-if="order.address" class="text-muted" t-out="order.address" />
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <span t-if="order.clock" class="badge text-bg-success">Working on it now</span>
+                                <span t-elif="order.stage" class="badge text-bg-light border" t-out="order.stage" />
+                                <span t-if="order.signed" class="badge text-bg-info">Signed</span>
+                                <span t-if="has(order, true)" class="badge text-bg-danger">Not taken over</span>
+                                <span t-elif="has(order, false)" class="badge text-bg-warning">Waits</span>
+                            </div>
+                        </div>
+                    </a>
+                </section>
+                <p t-if="data.list and !data.orders.length" class="o_pan_empty text-muted">Nothing is planned for you.</p>
+                <a t-if="data.connected and data.owner and !data.login" class="btn btn-link btn-lg px-0" href="/odoo">Open Odoo</a>
+            </t>
+        </main>
+        <div t-if="data.message" class="o_pan_message position-fixed bottom-0 start-0 end-0 p-3">
+            <div t-attf-class="alert alert-#{data.message.kind} shadow mb-0" role="alert" t-out="data.message.text" />
+        </div>
+        <Ask t-if="data.ask" t-key="data.ask.title" ask="data.ask" />
+    </t>
+
+    <t t-name="pan_field_service_offline.Ask">
+        <div class="o_pan_over position-fixed top-0 bottom-0 start-0 end-0 d-flex align-items-center justify-content-center p-3" role="dialog" aria-modal="true" t-att-aria-label="props.ask.title">
+            <form class="card shadow p-3 w-100" t-on-submit.prevent="ok">
+                <h2 class="h4" t-out="props.ask.title" />
+                <label class="o_pan_ask_text mb-2" for="ask" t-out="props.ask.text" />
+                <textarea t-if="props.ask.input === 'text'" t-ref="input" id="ask" class="form-control form-control-lg" rows="3" maxlength="2000" t-on-input="(ev) => this.state.value = ev.target.value" />
+                <input t-if="props.ask.input === 'moment'" t-ref="input" id="ask" type="datetime-local" class="form-control form-control-lg" t-on-input="(ev) => this.state.value = ev.target.value" />
+                <div t-if="state.isMissing" class="text-danger mt-1" t-out="props.ask.missing" />
+                <div class="d-grid gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg py-3" t-out="props.ask.ok" />
+                    <button type="button" class="btn btn-link btn-lg" t-on-click="() => props.ask.answer(null)">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </t>
+
+    <t t-name="pan_field_service_offline.TextBox">
+        <textarea t-if="props.rows" t-ref="input" class="form-control form-control-lg" t-att-id="props.id" t-att-rows="props.rows" t-att-placeholder="props.placeholder" t-on-input="(ev) => props.onInput(ev.target.value)" t-on-blur="onBlur" />
+        <input t-else="" t-ref="input" autocomplete="off" class="form-control form-control-lg" t-att-class="{ 'is-invalid': props.isWrong }" t-att-type="props.type or 'text'" t-att-inputmode="props.inputmode" t-att-id="props.id" t-att-placeholder="props.placeholder" t-on-input="(ev) => props.onInput(ev.target.value)" t-on-blur="onBlur" />
+    </t>
+
+    <t t-name="pan_field_service_offline.Pad">
+        <div class="o_pan_pad position-fixed top-0 bottom-0 start-0 end-0 d-flex flex-column bg-view p-3" role="dialog" aria-modal="true" aria-label="Sign">
+            <div t-if="props.hours !== undefined" class="mb-2">Time worked: <strong t-out="showHours(props.hours)" /></div>
+            <input class="o_pan_signer form-control form-control-lg mb-2" autocomplete="off" maxlength="200" placeholder="The customer's name" aria-label="Name" t-model="state.name" />
+            <div t-if="state.missing === 'name'" class="text-danger mb-2">Fill in the customer's name.</div>
+            <div t-if="state.missing === 'signature'" class="text-danger mb-2">Let the customer sign here.</div>
+            <canvas t-ref="canvas" class="flex-grow-1 w-100 border rounded bg-white" aria-label="Customer signature" />
+            <div class="d-flex gap-2 mt-3">
+                <button type="button" class="btn btn-secondary btn-lg py-3" t-on-click="() => props.close()">Cancel</button>
+                <button type="button" class="btn btn-secondary btn-lg py-3" t-on-click="clear">Clear</button>
+                <button type="button" class="o_pan_save_signature btn btn-primary btn-lg py-3 flex-grow-1" t-on-click="save">Save</button>
+            </div>
+        </div>
+    </t>
+</templates>

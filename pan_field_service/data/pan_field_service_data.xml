@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <!-- The stages and the team are in models/fsm_stage.py.
+
+         What Create invoice puts on the invoice: the hours worked. Set the
+         price to your hourly rate. forcecreate: an update does not bring it
+         back when somebody deleted it. -->
+    <record
+        id="product_field_service_hour"
+        model="product.product"
+        forcecreate="False"
+    >
+        <field name="name">Field service work</field>
+        <field name="type">service</field>
+        <field name="uom_id" ref="uom.product_uom_hour" />
+        <field name="list_price">0.0</field>
+        <field name="sale_ok" eval="True" />
+        <field name="purchase_ok" eval="False" />
+    </record>
+</odoo>

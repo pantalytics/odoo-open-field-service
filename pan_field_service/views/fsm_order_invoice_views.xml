@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- For who invoices and has no right on field service: only what is on
+         the invoice, from Done orders (see the record rules). -->
+    <record id="fsm_order_list_invoice" model="ir.ui.view">
+        <field name="name">fsm.order.list.pan.invoice</field>
+        <field name="model">fsm.order</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="date_end desc, id desc">
+                <field name="name" />
+                <field name="pan_title" />
+                <field name="pan_customer_id" />
+                <field name="date_end" />
+                <field name="pan_duration" widget="float_time" />
+                <field name="company_id" groups="base.group_multi_company" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="fsm_order_form_invoice" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.invoice</field>
+        <field name="model">fsm.order</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <form string="Work order" create="0" edit="0" delete="0">
+                <header>
+                    <field name="pan_to_invoice" invisible="1" />
+                    <button
+                        name="pan_action_create_invoice"
+                        type="object"
+                        string="Create invoice"
+                        class="oe_highlight"
+                        groups="account.group_account_invoice"
+                        invisible="not pan_to_invoice"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_view_invoices"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-pencil-square-o"
+                            invisible="not invoice_count"
+                        >
+                            <field name="invoice_count" widget="statinfo" string="Invoices" />
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" /></h1>
+                        <h3><field name="pan_title" invisible="not pan_title" /></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="pan_customer_id" />
+                            <field name="pan_address" />
+                        </group>
+                        <group>
+                            <field name="person_id" options="{'no_open': True}" />
+                            <field name="date_end" />
+                            <field name="pan_duration" widget="float_time" />
+                        </group>
+                    </group>
+                    <group string="What was done">
+                        <field name="resolution" nolabel="1" colspan="2" />
+                    </group>
+                    <group string="Materials">
+                        <field name="pan_material_ids" nolabel="1" colspan="2">
+                            <list>
+                                <field name="product_id" />
+                                <field name="quantity" />
+                                <field name="uom_id" groups="uom.group_uom" />
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fsm_order_search_invoice" model="ir.ui.view">
+        <field name="name">fsm.order.search.pan.invoice</field>
+        <field name="model">fsm.order</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <search string="Work orders">
+                <field
+                    name="name"
+                    string="Order"
+                    filter_domain="['|', '|', ('name', 'ilike', self), ('pan_title', 'ilike', self), ('pan_customer_id', 'ilike', self)]"
+                />
+                <field name="pan_customer_id" />
+                <filter string="To invoice" name="pan_to_invoice" domain="[('pan_to_invoice', '=', True)]" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_work_orders_invoice" model="ir.actions.act_window">
+        <field name="name">Work orders</field>
+        <field name="res_model">fsm.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="fsm_order_search_invoice" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                   (0, 0, {'view_mode': 'list', 'view_id': ref('fsm_order_list_invoice')}),
+                   (0, 0, {'view_mode': 'form', 'view_id': ref('fsm_order_form_invoice')})]"
+        />
+        <field name="context">{'search_default_pan_to_invoice': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No work orders to invoice.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_work_orders_invoice"
+        name="Work orders"
+        parent="account.menu_finance_receivables"
+        action="action_work_orders_invoice"
+        groups="account.group_account_invoice"
+        sequence="5"
+    />
+
+    <!-- The reports read photos, workers and locations. -->
+    <record id="fieldservice.action_report_fsm_order" model="ir.actions.report">
+        <field name="group_ids" eval="[(4, ref('group_technician')), (4, ref('fieldservice.group_fsm_user_own'))]" />
+    </record>
+</odoo>

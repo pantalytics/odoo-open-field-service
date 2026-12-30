@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="fsm_person_form_inherit" model="ir.ui.view">
+        <field name="name">fsm.person.form.pan</field>
+        <field name="model">fsm.person</field>
+        <field name="inherit_id" ref="fieldservice.fsm_person_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="before">
+                <field name="pan_user_id" options="{'no_create': True}" />
+            </xpath>
+            <!-- A user's name and address are the user's own. -->
+            <xpath expr="//h1/field[@name='name']" position="attributes">
+                <attribute name="readonly">pan_user_id</attribute>
+            </xpath>
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="readonly">pan_user_id</attribute>
+            </xpath>
+            <xpath expr="//field[@name='email']" position="attributes">
+                <attribute name="readonly">pan_user_id</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="fsm_person_list_inherit" model="ir.ui.view">
+        <field name="name">fsm.person.list.pan</field>
+        <field name="model">fsm.person</field>
+        <field name="inherit_id" ref="fieldservice.fsm_person_list" />
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="pan_user_id" />
+            </field>
+        </field>
+    </record>
+</odoo>

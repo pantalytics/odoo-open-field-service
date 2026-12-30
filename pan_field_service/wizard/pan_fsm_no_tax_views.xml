@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="pan_fsm_no_tax_form" model="ir.ui.view">
+        <field name="name">pan.fsm.no.tax.form</field>
+        <field name="model">pan.fsm.no.tax</field>
+        <field name="arch" type="xml">
+            <form string="No sales tax">
+                <field name="can_set" invisible="1" />
+                <group>
+                    <field name="product_ids" widget="many2many_tags" readonly="1" />
+                </group>
+                <footer>
+                    <button name="action_set_tax" type="object" string="Set the tax" class="btn-primary" invisible="not can_set" data-hotkey="q" />
+                    <button name="action_without_tax" type="object" string="Invoice without tax" class="btn-secondary" data-hotkey="w" />
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

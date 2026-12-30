@@ -1,0 +1,20 @@
+# One ruff for CI and laptops (the version is pinned in .github/workflows/ci.yml).
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I"]
+# Long user-facing sentences stay on one line; the formatter wraps the code.
+ignore = ["E501"]
+
+[lint.isort]
+known-first-party = ["odoo"]
+
+[lint.per-file-ignores]
+# Odoo loads a module's files through these imports, in this order.
+"__init__.py" = ["F401", "I001"]
+# Odoo's shell gives these their env.
+"tools/update_*.py" = ["F821"]
+"tools/worksheet_*.py" = ["F821"]
+"tools/timeline_*.py" = ["F821"]
+"tools/appointment_*.py" = ["F821"]
+"tools/repeat_*.py" = ["F821"]

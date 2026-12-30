@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="fsm_order_form" model="ir.ui.view">
+        <field name="name">fsm.order.form.pan.helpdesk</field>
+        <field name="model">fsm.order</field>
+        <field name="inherit_id" ref="pan_field_service.fsm_order_form_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='pan_customer_id']" position="before">
+                <field
+                    name="pan_ticket_id"
+                    groups="helpdesk_mgmt.group_helpdesk_user_own"
+                    invisible="not pan_ticket_id"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

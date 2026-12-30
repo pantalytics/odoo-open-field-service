@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <function model="ir.ui.menu" name="_pan_field_service_icon" />
+    <menuitem
+        id="menu_fsm_my_work_today"
+        name="My work today"
+        parent="fieldservice.operations"
+        action="action_my_work_today_window"
+        groups="group_technician,fieldservice.group_fsm_user_own"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_my_work"
+        name="All my work"
+        parent="fieldservice.operations"
+        action="action_my_work_window"
+        groups="group_technician,fieldservice.group_fsm_user_own"
+        sequence="20"
+    />
+    <function model="ir.ui.menu" name="_pan_open_to_technicians" />
+</odoo>

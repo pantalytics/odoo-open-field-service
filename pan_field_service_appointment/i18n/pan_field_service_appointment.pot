@@ -1,0 +1,176 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_field_service_appointment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 08:46+0000\n"
+"PO-Revision-Date: 2026-12-27 08:46+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+msgid "%s belongs to another company."
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+msgid "%s was started, signed or closed already."
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model_terms:ir.ui.view,arch_db:pan_field_service_appointment.fsm_order_form
+msgid "<span class=\"o_stat_text\">Appointment</span>"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model_terms:ir.ui.view,arch_db:pan_field_service_appointment.booking_form
+msgid "<span class=\"o_stat_text\">Work Order</span>"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/fsm_order.py:0
+#: model:ir.model,name:pan_field_service_appointment.model_pan_appointment_booking
+msgid "Appointment"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model,name:pan_field_service_appointment.model_pan_appointment_type
+msgid "Appointment Type"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+msgid "Appointment cancelled"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+msgid "Appointment changed"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_fsm_order__pan_booking_ids
+msgid "Appointments"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+msgid "Ask the office to make the work order."
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+msgid "Confirm the appointment first."
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model_terms:ir.ui.view,arch_db:pan_field_service_appointment.booking_form
+msgid "Create Work Order"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_booking__create_work_order
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_type__create_work_order
+msgid "Create Work Orders"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_booking__display_name
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_type__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model_terms:ir.ui.view,arch_db:pan_field_service_appointment.appointment_type_form
+msgid "Field Service"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model,name:pan_field_service_appointment.model_fsm_order
+msgid "Field Service Order"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_type__work_order_team_id
+msgid "Field Service Team"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_fsm_order__id
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_booking__id
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_type__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+msgid "No work order for this appointment"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_fsm_order__pan_booking_count
+msgid "Number of appointments"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_fsm_order__display_name
+msgid "Order"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_type__work_order_template_id
+msgid "Order Template"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_type__work_order_type_id
+msgid "Order Type"
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+msgid "The appointment makes its own work order."
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/fsm_order.py:0
+msgid ""
+"The customer has an appointment for %s. Cancel the work order or the "
+"appointment first."
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/fsm_order.py:0
+msgid "The customer has an appointment on %s."
+msgstr ""
+
+#. module: pan_field_service_appointment
+#: model:ir.model.constraint,message:pan_field_service_appointment.constraint_pan_appointment_booking_work_order_unique
+msgid "This work order belongs to another appointment."
+msgstr ""
+
+#. module: pan_field_service_appointment
+#. odoo-python
+#: code:addons/pan_field_service_appointment/models/booking.py:0
+#: model:ir.model.fields,field_description:pan_field_service_appointment.field_pan_appointment_booking__work_order_id
+msgid "Work Order"
+msgstr ""
